@@ -1,0 +1,9 @@
+test,event,device,variant,scoreAboveMaxBackground,withinLimit,runs,medianEventScore,maxBackgroundScore
+"walking 8s, clean fibre",walking,1,v0,12,12,12,91.791047181278,6.18923455450292
+"walking 8s, noisy channels",walking,1,v0,2,10,12,69.8841363935755,102.989432909307
+"walking 8s, clean fibre",walking,1,A,2,3,12,1.02713840197189,1.03154298515223
+"walking 8s, noisy channels",walking,1,A,2,4,12,1.02879193525347,1.04781620706851
+"walking 8s, clean fibre",walking,1,B,12,12,12,139.065807057679,7.14178681014144
+"walking 8s, noisy channels",walking,1,B,4,12,12,107.589740431434,129.862440874607
+"walking 8s, clean fibre",walking,1,AB,10,11,12,1.47343624562433,1.33464247096708
+"walking 8s, noisy channels",walking,1,AB,8,9,12,1.43467320919099,1.40686093484376

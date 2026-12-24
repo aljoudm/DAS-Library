@@ -3,7 +3,7 @@ function probeScenario(script, origRoot, dasimRoot, outDir, outMat)
 here = fileparts(mfilename('fullpath'));  addpath(here);
 t = zeros(1, 5);
 for i = 1:5
-    tic;  runOnce(script, origRoot, dasimRoot, outDir);  t(i) = toc;
+    t0 = tic;  runOnce(script, origRoot, dasimRoot, outDir);  t(i) = toc(t0);   % toc(t0): the original engine calls tic itself, which resets the global timer
 end
 profile on;  runOnce(script, origRoot, dasimRoot, outDir);  profile off;
 ft = profile('info').FunctionTable;

@@ -1,5 +1,5 @@
 script,userLines,filesExecuted,codeLinesOfThoseFiles,numericLiterals,toolboxesCheckedOut,timeMedian_s,timeMin_s,timeMax_s,fiveRuns_s
-orig_walking,4,12,409,103,signal_toolbox,0.6433441,0.5383763,1.5818568,1.58 0.64 0.63 0.54 0.74
-dasim_walking,5,16,755,137,,0.6855815,0.5653519,1.6933951,1.69 0.74 0.69 0.57 0.58
-orig_dataset,14,12,409,103,signal_toolbox,0.8510527,0.6726387,1.467357,1.47 0.68 0.67 0.85 0.86
-dasim_dataset,4,18,866,164,,3.6865533,3.5976025,5.5237539,5.52 3.80 3.69 3.60 3.68
+orig_walking,4,12,409,103,signal_toolbox,1.0314885,0.9140869,2.1408594,2.14 1.14 0.99 0.91 1.03
+dasim_walking,5,16,807,139,,0.3226577,0.266847,0.9579734,0.96 0.32 0.28 0.27 0.37
+orig_dataset,14,12,409,103,signal_toolbox,4.8403133,4.7703803,7.2859856,7.29 5.02 4.81 4.77 4.84
+dasim_dataset,4,18,879,165,,3.6376832,3.5063017,5.4610405,5.46 3.67 3.51 3.59 3.64

@@ -19,6 +19,7 @@ arguments
     opts.Duration (1,1) double = 2
     opts.Devices (1,:) double = 1:3
     opts.Print (1,1) logical = true
+    opts.DetectArgs (1,:) cell = {}       % options of dasim.detect (default: none, the gate as before); used for both the events and the background
 end
 warning('off', 'dasim:device:wavelengthNotUpdated');
 restore = onCleanup(@() warning('on', 'dasim:device:wavelengthNotUpdated'));
@@ -41,11 +42,11 @@ for d = 1:nD
     for s = 1:nS
         seed = opts.Seeds(s);
         rec = dasim.simulate(devs{d}, [], Duration=opts.Duration, Seed=seed, StartDistance=opts.StartDistance);
-        R.bg(d, s) = dasim.detect(dasim.process(rec)).score;
+        R.bg(d, s) = dasim.detect(dasim.process(rec), opts.DetectArgs{:}).score;
         for e = 1:nE
             rec = dasim.simulate(devs{d}, dasim.event(R.events(e), Position=200), ...
                 Duration=opts.Duration, Seed=seed, StartDistance=opts.StartDistance);
-            hit = dasim.detect(dasim.process(rec));
+            hit = dasim.detect(dasim.process(rec), opts.DetectArgs{:});
             R.err(d, e, s) = hit.position - 200;
             R.score(d, e, s) = hit.score;
         end

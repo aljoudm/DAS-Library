@@ -108,6 +108,12 @@ is about 2.3e-5 per recording, which needs at least 43,200 calibration runs. In 
 5 % target, 199 calibration runs, 300 new background runs) 6.7 % were false alarms (95 % interval 4.4-10.1 %), and every
 one of 360 events with random position and coupling was found; this is only a check of the code, not a performance claim.
 
+### Options for real recordings (off by default)
+`dasim.detect(out, BlockSeconds=0.5, Pool="max")` scores 0.5 s blocks and takes the best block; `Normalize=true` divides each channel by its own median block energy (it can hide an event that fills the
+whole recording); `dasim.calibrate(..., Rule="robust")` sets the threshold from the median and MAD of ln(score); `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))` adds fixed noisy channels
+(values assumed). On the Brno recordings (validation/DETECTOR_V2_RESULTS.md) blocks + robust threshold found 15 of 31 dev events (default: 7) and 12 of 24 on the locked check (default: 3), but the false-alarm rate on
+15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected. Normalisation did not help. The default is unchanged.
+
 ## Labelled data
 
 ```matlab

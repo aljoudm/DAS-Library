@@ -25,6 +25,10 @@ function cal = calibrate(dev, opts)
 %   calibration. Only "fibre at rest" is calibrated: environmental noise (e.g. the "background"
 %   event) is not included.
 %
+%   Rule="robust" (default "quantile", the rule above): threshold = exp(m + z s) with m = median(ln scores), s = 1.4826 MAD(ln scores) and z the one-sided
+%   normal point of 1-FalseAlarmRate (no score is removed). It has no exact guarantee; it is less moved by a few very large scores (validation/DETECTOR_V2_RULES.md).
+%   BlockSeconds, Pool, Normalize are the options of dasim.detect and are used for the calibration scores.
+%
 %   cal.Threshold, cal.FalseAlarmRate, cal.NumRuns, cal.MinRuns, cal.RunsToVerify, cal.Scores,
 %   cal.Seeds, cal.Duration, cal.StartDistance, cal.Detect (options used), cal.Profile.
 
@@ -38,6 +42,10 @@ arguments
     opts.Band (1,2) double {mustBePositive} = [8 200]
     opts.EdgeChannels (1,1) double {mustBeNonnegative, mustBeInteger} = 8
     opts.Smooth (1,1) double {mustBePositive, mustBeInteger} = 5
+    opts.BlockSeconds (1,1) double {mustBeNonnegative} = 0
+    opts.Pool (1,1) string {mustBeMember(opts.Pool, ["max" "mean"])} = "max"
+    opts.Normalize (1,1) logical = false
+    opts.Rule (1,1) string {mustBeMember(opts.Rule, ["quantile" "robust"])} = "quantile"
     opts.Verbose (1,1) logical = false
 end
 p = opts.FalseAlarmRate;
@@ -65,7 +73,8 @@ scores = zeros(N, 1);
 seeds  = opts.SeedStart + (0:N-1)';
 for i = 1:N
     rec = dasim.simulate(dev, [], Duration=opts.Duration, Seed=seeds(i), StartDistance=opts.StartDistance);
-    hit = dasim.detect(dasim.process(rec), Band=opts.Band, EdgeChannels=opts.EdgeChannels, Smooth=opts.Smooth);
+    hit = dasim.detect(dasim.process(rec), Band=opts.Band, EdgeChannels=opts.EdgeChannels, Smooth=opts.Smooth, ...
+        BlockSeconds=opts.BlockSeconds, Pool=opts.Pool, Normalize=opts.Normalize);
     scores(i) = hit.score;
     if opts.Verbose && mod(i, max(1, round(N/10))) == 0
         fprintf('calibrate: %d/%d runs\n', i, N);
@@ -75,6 +84,7 @@ sorted = sort(scores);
 k = ceil((N + 1) * (1 - p));
 
 cal.Threshold       = sorted(k);
+if opts.Rule == "robust", cal.Threshold = dasim.internal.robustThreshold(scores, p); end
 cal.FalseAlarmRate  = p;
 cal.NumRuns         = N;
 cal.MinRuns         = minRuns;
@@ -83,7 +93,8 @@ cal.Scores          = scores;
 cal.Seeds           = seeds;
 cal.Duration        = opts.Duration;
 cal.StartDistance   = opts.StartDistance;
-cal.Detect          = struct('Band', opts.Band, 'EdgeChannels', opts.EdgeChannels, 'Smooth', opts.Smooth);
+cal.Detect          = struct('Band', opts.Band, 'EdgeChannels', opts.EdgeChannels, 'Smooth', opts.Smooth, ...
+                             'BlockSeconds', opts.BlockSeconds, 'Pool', opts.Pool, 'Normalize', opts.Normalize, 'Rule', opts.Rule);
 cal.Profile         = dev.Profile;
 if opts.Verbose
     fprintf('calibrate: threshold %.2f for a false-alarm rate of %g per recording (%d runs, minimum %d; checking needs about %d)\n', ...

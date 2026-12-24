@@ -17,6 +17,9 @@ function rec = simulate(dev, events, opts)
 %   StartDistance  [m] the window starts this far along a longer fibre: launched power is lowered by
 %                  exp(-2*alpha*StartDistance); positions stay relative to the window start (0)
 %   Noise          false = no receiver noise (for tests); default true
+%   NoisyChannels  struct(Fraction=0.05, Boost=10) or [] (default, off). Fixed noisy channels, as in real recordings (fading points, bad
+%                  connectors): a fraction of the channels, chosen once from the Seed (a separate random stream Seed+3), get a receiver noise
+%                  amplitude Boost times larger for the whole recording. Values [ASSUMED], not fitted to any recording. Off = identical to before.
 %   Verbose        true prints progress
 %
 %   rec.field  complex single [NumChannels x pulses], measured field (sqrt(W)), rows = distance
@@ -27,6 +30,7 @@ function rec = simulate(dev, events, opts)
 %              OnFiber (1 x pulses, true while the stretched section overlaps the fibre),
 %              StepTimes, StepPositions (impact types: time and position of every impact; empty for the others).
 %              Position is where the source is at mid-recording. A moving event (dasim.event Speed > 0) may leave the fibre.
+%   rec.NoisyChannels  indices of the noisy channels ([] when the option is off)
 %   rec.dev, rec.Seed, rec.Duration, rec.StartDistance, rec.Noise
 
 arguments
@@ -36,6 +40,7 @@ arguments
     opts.Seed = 1
     opts.StartDistance = 0
     opts.Noise (1,1) logical = true
+    opts.NoisyChannels = []
     opts.Verbose (1,1) logical = false
 end
 
@@ -145,6 +150,7 @@ for m = 1:Np
 end
 
 %% ---- receiver noise (coherent detection) ----
+noisyIdx = [];
 if opts.Noise
     sNoise = RandStream('mt19937ar', 'Seed', opts.Seed + 2);
     nz = size(E, 1);
@@ -152,9 +158,20 @@ if opts.Noise
     im = randn(sNoise, nz, Np, 'single');
     n  = complex(re, im);
     re = [];  im = [];
-    E  = E + sqrt(dev.NoisePower/2) * n;
+    gain = ones(nz, 1, 'single');
+    if ~isempty(opts.NoisyChannels)
+        nc = opts.NoisyChannels;
+        if ~(isstruct(nc) && isscalar(nc) && all(isfield(nc, {'Fraction', 'Boost'})) && nc.Fraction > 0 && nc.Fraction < 1 && nc.Boost >= 1)
+            error('dasim:simulate:badNoisyChannels', 'NoisyChannels must be [] or struct(Fraction=0.05, Boost=10) with 0 < Fraction < 1 and Boost >= 1.');
+        end
+        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 3);
+        noisyIdx = sort(randperm(sN, nz, max(1, round(nc.Fraction * nz))));
+        gain(noisyIdx) = nc.Boost;
+    end
+    E  = E + sqrt(dev.NoisePower/2) * (gain .* n);
 end
 
+rec.NoisyChannels = noisyIdx;
 rec.field = E;
 rec.z     = dev.Z;
 rec.t     = t;

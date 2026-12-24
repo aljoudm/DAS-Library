@@ -84,3 +84,7 @@ Files: `results/*.csv` (feature tables, parameter proposals), `figures/*.png` (r
 ## Detector on real recordings
 `DETECTOR_RULES.md` (written before the run) and `DETECTOR_RESULTS.md`: `dasim.detect` unchanged on 8 s x 300-channel windows of the Brno recordings; 4 of 55 events detected
 correctly at a 5 % false-alarm threshold taken from quiet windows of the other recordings (the scores themselves separate events from quiet windows with AUC 0.89). Nothing was tuned or fixed.
+
+## Detector options for real recordings
+`DETECTOR_V2_RULES.md` (before) and `DETECTOR_V2_RESULTS.md`: normalisation, short windows and a robust threshold, separately and combined; chosen on dev recordings only, run once on the locked ones as a check.
+The baseline files of the first study are unchanged.

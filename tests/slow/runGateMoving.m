@@ -10,6 +10,7 @@ arguments
     opts.Seeds (1,:) double = 1:6
     opts.Duration (1,1) double = 4
     opts.Print (1,1) logical = true
+    opts.DetectArgs (1,:) cell = {}       % options of dasim.detect (default: none, the gate as before); used for both the events and the background
 end
 warning('off', 'dasim:device:wavelengthNotUpdated');
 restore = onCleanup(@() warning('on', 'dasim:device:wavelengthNotUpdated'));
@@ -27,13 +28,13 @@ R.dPath = NaN(nD, nC, nV, nS);  R.dMid = R.dPath;  R.score = R.dPath;  R.pathLen
 for d = 1:nD
     for s = 1:nS
         seed = opts.Seeds(s);
-        R.bg(d, s) = dasim.detect(dasim.process(dasim.simulate(devs{d}, [], Duration=opts.Duration, Seed=seed))).score;
+        R.bg(d, s) = dasim.detect(dasim.process(dasim.simulate(devs{d}, [], Duration=opts.Duration, Seed=seed)), opts.DetectArgs{:}).score;
         dirn = 2 * (mod(s, 2) == 1) - 1;
         for c = 1:nC
             for v = 1:nV
                 e = dasim.event(R.classes(c), Position=200, Speed=R.speeds(c, v), Direction=dirn);
                 rec = dasim.simulate(devs{d}, e, Duration=opts.Duration, Seed=seed);
-                hit = dasim.detect(dasim.process(rec));
+                hit = dasim.detect(dasim.process(rec), opts.DetectArgs{:});
                 p = dasim.comparePath(hit, rec.truth);
                 R.dPath(d, c, v, s) = p.DistanceToPath;  R.dMid(d, c, v, s) = p.DistanceToPosition;
                 R.score(d, c, v, s) = hit.score;  R.pathLen(d, c, v, s) = diff(p.PathRange);
