@@ -85,6 +85,13 @@ for k = setdiff(dasim.internal.profileKeys(), {'SNR', 'BackscatterCoefficient', 
     end
 end
 
+if ~isempty(prof.referenceWavelength) && abs(v.Wavelength - prof.referenceWavelength) > 1e-9 * prof.referenceWavelength
+    warning('dasim:device:wavelengthNotUpdated', ...
+        ['Wavelength %.6g nm differs from %.6g nm, where GroupIndex and BackscatterCoefficient of profile "%s" hold. ' ...
+         'They are NOT updated: set them yourself if they matter.'], ...
+        v.Wavelength*1e9, prof.referenceWavelength*1e9, prof.name);
+end
+
 %% ---- derived values (formulas of das_params.m / params.m) ----
 c  = 299792458;
 n  = v.GroupIndex;

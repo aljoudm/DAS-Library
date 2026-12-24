@@ -1,6 +1,7 @@
 {
   "name": "template",
   "description": "Copy this file, then fill in EVERY value. Set 'tag' to [TYPICAL: source], [ASSUMED] or [SIM SETTING]. Never invent a source. Give exactly one of each pair: PulseWidth OR Resolution, SamplingRate OR ChannelSpacing. NoisePower and SNR may both stay null (noise then follows NoiseRefPower). Use the file with dasim.device('path/to/your.json').",
+  "referenceWavelength": null,
   "parameters": {
     "Wavelength":             {"value": null, "unit": "m",     "tag": "", "note": "FILL IN."},
     "FiberLength":            {"value": null, "unit": "m",     "tag": "", "note": "FILL IN."},

@@ -39,6 +39,11 @@ if ~isempty(missing)
 end
 
 prof.name = string(raw.name);
+% wavelength at which GroupIndex and BackscatterCoefficient hold (optional; empty = not stated)
+prof.referenceWavelength = [];
+if isfield(raw, 'referenceWavelength') && isnumeric(raw.referenceWavelength)
+    prof.referenceWavelength = raw.referenceWavelength;
+end
 prof.value = struct();  prof.tag = struct();  prof.unit = struct();  prof.note = struct();
 for i = 1:numel(keys)
     k = keys{i};  e = raw.parameters.(k);

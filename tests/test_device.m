@@ -8,6 +8,8 @@ root = fileparts(fileparts(mfilename('fullpath')));
 tc.TestData.root = root;
 tc.TestData.oldPath = addpath(root);
 tc.TestData.c = 299792458;
+% a changed Wavelength warns by design (tested in testWavelengthWarning); keep the other tests quiet
+tc.applyFixture(matlab.unittest.fixtures.SuppressedWarningsFixture('dasim:device:wavelengthNotUpdated'));
 end
 
 function teardownOnce(tc)
@@ -29,6 +31,14 @@ for i = 1:size(pairs, 1)
     verifyEqual(tc, dev.(pairs{i,1}), P.(pairs{i,2}), 'RelTol', 1e-12, ...
         sprintf('%s differs from original %s', pairs{i,1}, pairs{i,2}));
 end
+end
+
+function testWavelengthWarning(tc)
+% GroupIndex and BackscatterCoefficient hold at 1550 nm only: changing Wavelength must warn
+warning('on', 'dasim:device:wavelengthNotUpdated');
+verifyWarning(tc, @() dasim.device('generic', FiberLength=2000, PulseRate=2000, Wavelength=1310e-9), 'dasim:device:wavelengthNotUpdated');
+verifyWarningFree(tc, @() dasim.device('generic', FiberLength=2000, PulseRate=2000));
+verifyWarningFree(tc, @() dasim.device('generic', FiberLength=2000, PulseRate=2000, Wavelength=1550e-9));
 end
 
 %% ---------------------------------------------------------------- one field at a time
@@ -115,6 +125,8 @@ for i = 1:numel(fn)
 end
 verifyEqual(tc, d.Source.FiberLength, "user");
 verifyEqual(tc, d.Source.Attenuation, "[ASSUMED]");
+verifyEqual(tc, d.Source.GroupIndex, "[TYPICAL: Corning SMF-28 Ultra, PI-1424]");
+verifyEqual(tc, d.Source.BackscatterCoefficient, "[TYPICAL: Corning SMF-28 Ultra, PI-1424]");
 verifyEqual(tc, d.Source.Oversampling, "[SIM SETTING]");
 verifyEqual(tc, d.Source.Z, "DERIVED");
 end
@@ -168,8 +180,8 @@ end
 
 function testMemoryLimit(tc)
 d = dasim.device("generic", PulseRate=2000);                       % 20 km, 10000 channels
-gb = dasim.internal.checkMemory(d, 2);                             % 2 s: 10000 x 4000 x 8 B = 0.32 GB, x4
-verifyEqual(tc, gb, 4*10000*4000*8/1e9, 'RelTol', 1e-12);
+gb = dasim.internal.checkMemory(d, 2);                             % 2 s: 10000 x 4000 x 8 B = 0.32 GB, x MemoryFactor
+verifyEqual(tc, gb, d.MemoryFactor*10000*4000*8/1e9, 'RelTol', 1e-12);
 verifyError(tc, @() dasim.internal.checkMemory(d, 500), 'dasim:device:memory');
 verifyError(tc, @() dasim.internal.checkMemory(d, 1e-5), 'dasim:device:durationTooShort');
 end
