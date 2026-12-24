@@ -1,4 +1,4 @@
-function T = brnoEvents(root)
+function T = brnoEvents(root, opts)
 %BRNOEVENTS  Annotated events (curves) of the public Brno DAS dataset, from the label files and h5 sizes only.
 %   T = brnoEvents(root)     root = folder that holds extract/ (labels) and raw/ (h5), see validation/README.md
 %
@@ -10,11 +10,15 @@ function T = brnoEvents(root)
 %   full-das: walking_2023-04-17T121933, fence_2023-04-17T123117, auto4_2023-06-06T144655); "dev" = the others.
 arguments
     root (1,1) string
+    opts.AllFolders (1,1) logical = false     % true: also the folders longboard, manipulation, openclose, regular (classes of the same names)
 end
 labDir = fullfile(root, 'extract', 'DAS-dataset', 'data');
 rawDir = fullfile(root, 'raw', 'DAS-dataset', 'data');
 folders = ["walk" "running" "car" "fence" "construction"];
 classes = ["walking" "running" "vehicle" "fence" "construction"];
+if opts.AllFolders
+    folders = [folders "longboard" "manipulation" "openclose" "regular"];  classes = [classes "longboard" "manipulation" "openclose" "regular"];
+end
 locked = ["walking_2023-04-17T121933+0100" "fence_2023-04-17T123117+0100" "auto4_2023-06-06T144655+0100"];
 rows = {};
 for fi = 1:numel(folders)
@@ -43,7 +47,7 @@ for fi = 1:numel(folders)
                 if any(m), tr(q) = mean(x(m)); end
             end
             good = ~isnan(tr);
-            tr = interp1(rr(good), tr(good), rr, 'linear', 'extrap') + 1;       % 1-based channel
+            if nnz(good) < 2, tr = repmat(mean(x), size(rr)) + 1; else, tr = interp1(rr(good), tr(good), rr, 'linear', 'extrap') + 1; end      % 1-based channel
             rows(end+1, :) = {name, folders(fi), classes(fi), role, c-1, floor(min(x))+1, ceil(max(x))+1, r0, r1, spr, nt, nch, fs, spacing, h5, {tr}}; %#ok<AGROW>
         end
     end

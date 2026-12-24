@@ -80,3 +80,7 @@ real sources that move versus simulated sources that stay in one place, unknown 
 Device B and its power are assumptions. These tables describe this dataset; they do not show that the simulator is right for other sites or instruments.
 
 Files: `results/*.csv` (feature tables, parameter proposals), `figures/*.png` (real and simulated waterfalls and spectra).
+
+## Detector on real recordings
+`DETECTOR_RULES.md` (written before the run) and `DETECTOR_RESULTS.md`: `dasim.detect` unchanged on 8 s x 300-channel windows of the Brno recordings; 4 of 55 events detected
+correctly at a 5 % false-alarm threshold taken from quiet windows of the other recordings (the scores themselves separate events from quiet windows with AUC 0.89). Nothing was tuned or fixed.
