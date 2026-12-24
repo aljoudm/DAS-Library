@@ -174,6 +174,8 @@ energy below 8 Hz; see `validation/README.md`), polarization and laser-noise eff
 
 ## Tests
 
+Two gates are reported separately: the static gate (180 runs, `tests/slow/runGate.m`) and the moving gate (162 runs: walking, running, vehicle, 3 devices, 3 speeds, 6 seeds, `tests/slow/runGateMoving.m`, result in `tests/slow/gate_moving_result.txt`): the detected position is within the device limit of the true path in 100 % of the runs, and within the limit of the mid-recording position in 96.9 % (the fast vehicle, 15 m/s, passes 60 m in 4 s: 13 of its 18 runs).
+
 One command runs everything (several minutes):
 
 ```matlab
