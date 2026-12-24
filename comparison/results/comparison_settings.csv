@@ -1,0 +1,16 @@
+setting,originalByArgument,dasimByArgument
+event type,1,1
+event position,0,1
+coupling,1,1
+step interval,0,1
+ring frequency,0,1
+fibre length,1,1
+pulse rate,1,1
+duration,1,1
+gauge length,0,1
+seed,1,1
+windows per class,0,1
+class list,0,1
+position changes between windows,0,1
+output rate,1,1
+train/validation/test split,0,1
