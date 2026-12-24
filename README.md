@@ -119,8 +119,26 @@ A classifier trained on this data has not seen real recordings.
 
 Data check, not a result: with fixed waveform parameters a rule that only uses the peak frequency (nearest class median)
 labels 96.3 % of held-out windows correctly (six intrusion classes, chance 16.7 %), which would make a classifier circular;
-with the natural variation on it gets 49.1 %. Run `tests/slow/test_peak_frequency_rule.m` to repeat it. This does not
+with the natural variation on it gets 46.3 % (49.1 % before the walking ring range was changed to 8-39 Hz). Run `tests/slow/test_peak_frequency_rule.m` to repeat it. This does not
 mean the classes are hard to separate by other means.
+
+## Validation against real recordings
+
+Compared with the public Brno DAS dataset (Tomasov et al. 2025, doi 10.1038/s41597-025-05088-4, CC BY) using features that do not depend on
+the instrument scale; code, tables and figures are in `validation/` (the recordings are not). Another interrogator, another site (a telecom cable buried
+about 1 m deep beside a pavement) and few recordings: this is a check, not a proof.
+
+| class | status | summary |
+|---|---|---|
+| walking | partly validated | step interval, burst width, spectrum centroid and slope match; the ring frequency was too high, so the data-set range is now 8-39 Hz `[FITTED: Brno, 6 events; checked on 5]`. Spatial width does not match (real 1-3 m, simulated 6-22 m; depends on the assumed gauge length) |
+| running | not changed | one recording; step interval matches, the rest is too uncertain to change |
+| vehicle | **not validated** | passage time and spectrum are wrong (events do not move; a moving source with a speed is planned) |
+| climbing | **not validated** | the dataset's fence class mixes climbing and knocking; no climbing event could be identified |
+| digging | **not validated** | the dataset's construction recording is machine work, not hand digging |
+| animal, background | not tested | no real data |
+
+Not tested: other sites and instruments, detection performance on real recordings, the effect of the 8 Hz lower limit (real walking has most of its
+energy below 8 Hz; see `validation/README.md`), polarization and laser-noise effects (not modelled).
 
 ## Limits (version 0.1)
 

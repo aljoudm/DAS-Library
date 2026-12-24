@@ -1,0 +1,4 @@
+class,parameter,feature,R2,curLo,curHi,propLo,propHi,nLocked,lockedInCurrent,lockedInProposed
+walking,StepInterval,interval,0.984384194564734,0.454545454545455,0.714285714285714,0.467463811159298,0.96478084583346,5,5,5
+walking,RingFrequency,peakHz,0.993008489030599,8,39,6.49176545762916,39.3341643703513,5,5,5
+walking,DecayTime,tau,0.477402553667802,0.03,0.07,NaN,NaN,5,3,NaN

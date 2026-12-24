@@ -4,7 +4,11 @@ function P = eventParams(type)
 %
 %   Defaults are the fixed values of DAS-Simulation define_events.m (walking, digging, vehicle) and of
 %   full-das das_waveform.m (running, climbing, animal), so the match with the original stays exact.
-%   RANGES are [ASSUMED]: no source. They are chosen to OVERLAP between similar classes (walking/running/
+%   RANGES are [ASSUMED]: no source, except walking RingFrequency:
+%     walking RingFrequency [8 39] Hz  [FITTED: Brno, 6 events; checked on 5]  fitted on the 6 walking events of one Brno recording, checked on the
+%     5 events of another (validation/). The lower limit 8 Hz is the lower edge of our analysis band: below it nothing is measured.
+%     The default (30 Hz) is unchanged. Vehicle ranges are NOT validated (passage time and spectrum are wrong, see validation/).
+%   The other ranges are [ASSUMED]: no source. They are chosen to OVERLAP between similar classes (walking/running/
 %   animal in step rate and ring frequency; climbing/walking/vehicle at 10-45 Hz; digging/running in ring
 %   frequency), so that no single frequency identifies a class.
 %     StepInterval    [s]  time between steps / strikes (step rate = 1/StepInterval)
@@ -16,7 +20,7 @@ function P = eventParams(type)
 type = lower(string(type));
 switch type
     case "walking"
-        d = {'StepInterval', 1/1.8, [1/2.2 1/1.4]; 'RingFrequency', 30, [20 45]; 'DecayTime', 0.04, [0.03 0.07]};
+        d = {'StepInterval', 1/1.8, [1/2.2 1/1.4]; 'RingFrequency', 30, [8 39]; 'DecayTime', 0.04, [0.03 0.07]};
     case "running"
         d = {'StepInterval', 1/2.8, [1/3.6 1/2.2]; 'RingFrequency', 40, [28 60]; 'DecayTime', 0.03, [0.02 0.05]};
     case "digging"

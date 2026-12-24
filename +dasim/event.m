@@ -21,7 +21,7 @@ function ev = event(type, opts)
 %     sine      calibration (default 100 Hz, 30 nm, width 10 m)           DAS-Simulation define_events.m
 %     walking   footsteps 1.8/s, 30 Hz damped rings, width 5 m           DAS-Simulation define_events.m (model assumption)
 %     digging   strikes every 1.2 s, 120 Hz rings, width 3 m             DAS-Simulation define_events.m (model assumption)
-%     vehicle   Gaussian pass + 25 Hz engine, width 30 m                 DAS-Simulation define_events.m (model assumption)
+%     vehicle   Gaussian pass + 25 Hz engine, width 30 m                 DAS-Simulation define_events.m (model assumption); NOT validated against real recordings: passage time and spectrum are wrong (validation/)
 %     running   faster, stronger, higher-frequency steps, width 5 m      full-das das_waveform.m  [ASSUMED] no source
 %     climbing  irregular grips plus a 2 Hz sway, width 3 m              full-das das_waveform.m  [ASSUMED] no source
 %     animal    weak fast steps, width 4 m                               full-das das_waveform.m  [ASSUMED] no source
