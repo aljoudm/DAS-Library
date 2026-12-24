@@ -1,0 +1,62 @@
+function fig = plotWaterfall(out, hit, opts)
+%DASIM.PLOTWATERFALL  Waterfall of |dL| and band energy per channel, with the detection marked.
+%
+%   fig = dasim.plotWaterfall(out)
+%   fig = dasim.plotWaterfall(out, hit)
+%   fig = dasim.plotWaterfall(out, hit, Truth=rec.truth, Visible=false)
+%
+%   Top: |dL| in nm against distance (x) and time (y). Bottom: band energy per channel (nm^2) from
+%   dasim.detect, with the detected position. Truth (optional, rec.truth): true event positions are
+%   drawn as dashed lines. Visible=false creates the figure without showing it (for saving).
+
+arguments
+    out (1,1) struct
+    hit = []
+    opts.Truth = []
+    opts.Visible (1,1) logical = true
+end
+if isempty(hit), hit = dasim.detect(out); end
+nm = 1e9;
+
+% display only: block maximum over channels if there are many
+A = abs(double(out.dL)) * nm;                       % channels x pulses
+z = out.z(:);
+blk = max(1, ceil(size(A, 1) / 1500));
+if blk > 1
+    nb = floor(size(A, 1) / blk);
+    A = squeeze(max(reshape(A(1:nb*blk, :), blk, nb, []), [], 1));
+    z = z(round(blk/2) : blk : nb*blk);
+end
+
+vis = 'on';  if ~opts.Visible, vis = 'off'; end
+fig = figure('Visible', vis, 'Position', [100 100 900 720], 'Color', 'w');
+tl = tiledlayout(fig, 2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
+
+ax1 = nexttile(tl);
+imagesc(ax1, z, out.t, A.');
+axis(ax1, 'xy');
+colormap(ax1, turbo);
+cb = colorbar(ax1);  cb.Label.String = '|dL| [nm]';
+clim(ax1, [0, max(20, 10*median(A(:)))]);
+xlabel(ax1, 'distance along the fibre [m]');  ylabel(ax1, 'time [s]');
+title(ax1, 'Recovered elongation   (red v: detected position, white ^: true position)', 'Interpreter', 'none');
+hold(ax1, 'on');                                          % markers on the edges, nothing drawn through the data
+plot(ax1, hit.position, out.t(end), 'v', 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'w', 'MarkerSize', 10);
+if ~isempty(opts.Truth)
+    for i = 1:numel(opts.Truth)
+        plot(ax1, opts.Truth(i).Position, out.t(1), '^', 'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'k', 'MarkerSize', 9);
+    end
+end
+
+ax2 = nexttile(tl);
+plot(ax2, out.z, hit.E * nm^2, 'Color', [0.2 0.3 0.7], 'LineWidth', 1);
+hold(ax2, 'on');
+xline(ax2, hit.position, 'r-', sprintf('detected %.1f m, score %.1f', hit.position, hit.score), 'LineWidth', 1.5, 'LabelOrientation', 'horizontal', 'LabelHorizontalAlignment', 'left');
+xline(ax2, [out.z(hit.EdgeChannels + 1), out.z(end - hit.EdgeChannels)], 'Color', [0.45 0.45 0.45], 'LineStyle', '--');   % range searched by detect
+set(ax2, 'YScale', 'log');
+grid(ax2, 'on');
+xlabel(ax2, 'distance along the fibre [m]');
+ylabel(ax2, sprintf('energy %g-%g Hz [nm^2]', hit.Band(1), hit.Band(2)));
+title(ax2, 'Band energy per channel (dashed grey: the range searched, edge channels excluded)');
+xlim(ax2, [out.z(1) out.z(end)]);
+end

@@ -11,14 +11,17 @@ function out = process(rec, opts)
 %     4) dL = angle(Z) / k_strain
 %   The local phase change must stay within +-pi: |dL| < pi/k_strain (out.MaxDL).
 %
-%   PositionCorrection (default true): the causal pulse filter refers each sample to the END of the
-%   pulse, so positions come out about Resolution/2 too large. true subtracts Resolution/2 from
-%   out.z; false returns the original positions (gauge centres), as process_das.m does.
+%   PositionCorrection (default true): the causal pulse filter refers each sample to the delayed centre of
+%   its pulse kernel, so positions come out too large by that delay: about Resolution/2 for a rectangular
+%   pulse (slightly less: the centre of the kernel, 4.75 m at 10 m resolution and 2 m spacing) and about
+%   1.85 x Resolution for the Gaussian pulse. true subtracts the delay of the kernel centre (out.PositionShift);
+%   false returns the original positions (gauge centres), as process_das.m does.
+%   Positions refer to the centre of the gauge: GaugeSamples*ChannelSpacing/2 after the first channel.
 %   Verbose (default false) prints the original's summary lines.
 %
 %   out.dL [m] (single) [(N-G) x pulses]   out.z [m] positions   out.zUncorrected [m]   out.t [s]
 %   out.rms [m]  std over time              out.act [m]  std after removing < ~5 Hz (locates events)
-%   out.fs [Hz]  slow-time sampling rate    out.MaxDL [m]   out.dev, out.PositionCorrection
+%   out.fs [Hz]  slow-time sampling rate    out.MaxDL [m]   out.PositionShift [m]   out.dev, out.PositionCorrection
 
 arguments
     rec (1,1) struct
@@ -40,17 +43,14 @@ Z = conv2(Z, ones(Nw, 1, 'single'), 'same');
 
 out.dL = angle(Z) / dev.StrainPhaseFactor;
 Z = [];
-out.zUncorrected = rec.z(1:end-G) + dev.GaugeLength/2;
+out.zUncorrected = rec.z(1:end-G) + G * dev.ChannelSpacing / 2;     % centre of the gauge actually used
 out.z = out.zUncorrected;
+out.PositionShift = 0;
 if opts.PositionCorrection
-    out.z = out.zUncorrected - dev.Resolution/2;
-    if strcmpi(dev.PulseShape, 'gauss')
-        p  = dasim.internal.pulseShape(dev);
-        kd = sum((0:numel(p)-1)' .* p.^2) / sum(p.^2) * dev.FineSpacing;   % delay of the kernel centre [m]
-        warning('dasim:process:gaussPositionOffset', ...
-            ['Resolution/2 = %.3g m is the delay of a rectangular pulse. The Gaussian pulse kernel is delayed by about %.3g m, ' ...
-             'so positions stay about %.3g m too large.'], dev.Resolution/2, kd, kd - dev.Resolution/2);
-    end
+    p  = dasim.internal.pulseShape(dev);
+    kd = sum((0:numel(p)-1)' .* p.^2) / sum(p.^2) * dev.FineSpacing;   % delay of the kernel centre [m]
+    out.PositionShift = kd;
+    out.z = out.zUncorrected - kd;
 end
 out.t   = rec.t;
 out.fs  = dev.PulseRate;
@@ -66,6 +66,6 @@ if opts.Verbose
     fprintf('process: gauge = %.0f m (%d samples), window = %d samples\n', dev.GaugeLength, G, Nw);
     fprintf('process: max measurable |dL| = %.0f nm\n', out.MaxDL*1e9);
     fprintf('process: background activity ~ %.2f nm rms\n', median(out.act)*1e9);
-    if opts.PositionCorrection, fprintf('process: positions shifted by -Resolution/2 = %.2f m\n', -dev.Resolution/2); end
+    if opts.PositionCorrection, fprintf('process: positions shifted by -%.2f m (centre of the pulse kernel)\n', out.PositionShift); end
 end
 end

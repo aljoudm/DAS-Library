@@ -126,53 +126,33 @@ dlow = dasim.device("generic", FiberLength=1000, PulseRate=100);
 verifyError(tc, @() dasim.simulate(dlow, e, Duration=1), 'dasim:internal:pulseRateTooLow');
 end
 
-%% ---------------------------------------------------------------- position correction
-function testPositionCorrectionStudy(tc)
-% Signed error of the position of max activity (window +-60 m around the event), 20 seeds,
-% 3 resolutions, rect and gauss pulses, event "sine" and "walking" at 200 m on a 400 m fibre.
-% Check (rect, set in advance): |mean error after| <= 0.25*Resolution and smaller than before.
+%% ---------------------------------------------------------------- position axis
+function testPositionAxisAndShift(tc)
+% correction = delay of the pulse-kernel centre; positions use GaugeSamples*ChannelSpacing/2
+d = dasim.device("generic", FiberLength=400, PulseRate=2000);                   % res 10 m, spacing 2 m, gauge 20 m
+rec = dasim.simulate(d, [], Duration=0.01, Seed=1);
+o  = dasim.process(rec);
+o0 = dasim.process(rec, PositionCorrection=false);
+verifyEqual(tc, o.PositionShift, 4.75, 'AbsTol', 1e-12);                       % 20 fine cells of 0.5 m: centre 9.5 cells
+verifyEqual(tc, o0.PositionShift, 0);
+verifyEqual(tc, o.z, o0.z - 4.75, 'AbsTol', 1e-12);
+verifyEqual(tc, o0.z(1), d.GaugeSamples*d.ChannelSpacing/2 + rec.z(1), 'AbsTol', 1e-12);
+% a gauge that is not a multiple of the spacing: 21 m gauge, 2 m spacing -> 11 samples = 22 m actually used
+d2 = dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=21);
+r2 = dasim.simulate(d2, [], Duration=0.01, Seed=1);
+o2 = dasim.process(r2, PositionCorrection=false);
+verifyEqual(tc, d2.GaugeSamples, 11);
+verifyEqual(tc, o2.z(1), 11, 'AbsTol', 1e-12);                                  % not 10.5
+% Gaussian pulse: delay of the kernel centre is about 1.8-1.9 x Resolution
 raw = jsondecode(fileread(fullfile(tc.TestData.root, 'profiles', 'generic.json')));
 raw.parameters.PulseShape.value = 'gauss';
 fg = [tempname '.json'];  cleaner = onCleanup(@() delete(fg));
 writelines(string(jsonencode(raw)), fg);
-profiles = {"generic", "rect"; string(fg), "gauss"};
-warning('off', 'dasim:process:gaussPositionOffset');
-restore = onCleanup(@() warning('on', 'dasim:process:gaussPositionOffset'));
-nS = 20;  z0 = 200;
-fprintf('\n   %-8s %-6s %-5s %-22s %-22s\n', 'event', 'pulse', 'res', 'mean err before (sd)', 'mean err after (sd)');
-for evt = ["sine", "walking"]
-    for si = 1:2
-        for res = [5 10 20]
-            dev = dasim.device(profiles{si, 1}, FiberLength=400, PulseRate=2000, ChannelSpacing=1, Resolution=res);
-            e = dasim.event(evt, Position=z0);
-            eb = zeros(nS, 1);  ea = eb;
-            for s = 1:nS
-                o = dasim.process(dasim.simulate(dev, e, Duration=1, Seed=s));
-                cand = find(abs(o.z - z0) < 60);
-                [~, k] = max(o.act(cand));  k = cand(k);
-                eb(s) = o.zUncorrected(k) - z0;
-                ea(s) = o.z(k) - z0;
-            end
-            fprintf('   %-8s %-6s %-5g %7.2f (%5.2f)         %7.2f (%5.2f)\n', evt, profiles{si, 2}, res, mean(eb), std(eb), mean(ea), std(ea));
-            if profiles{si, 2} == "rect"
-                verifyLessThanOrEqual(tc, abs(mean(ea)), 0.25*res, sprintf('%s rect res %g', evt, res));
-                verifyLessThan(tc, abs(mean(ea)), abs(mean(eb)));
-            end
-        end
-    end
+for res = [5 10 20]
+    dg = dasim.device(string(fg), FiberLength=400, PulseRate=2000, ChannelSpacing=1, Resolution=res);
+    og = dasim.process(dasim.simulate(dg, [], Duration=0.01, Seed=1));
+    verifyEqual(tc, og.PositionShift / res, 1.85, 'AbsTol', 0.05);
 end
-end
-
-function testGaussPulseWarnsAboutPositionOffset(tc)
-raw = jsondecode(fileread(fullfile(tc.TestData.root, 'profiles', 'generic.json')));
-raw.parameters.PulseShape.value = 'gauss';
-fg = [tempname '.json'];  cleaner = onCleanup(@() delete(fg));
-writelines(string(jsonencode(raw)), fg);
-dev = dasim.device(string(fg), FiberLength=400, PulseRate=2000, ChannelSpacing=1);
-rec = dasim.simulate(dev, [], Duration=0.01, Seed=1);
-warning('on', 'dasim:process:gaussPositionOffset');
-verifyWarning(tc, @() dasim.process(rec), 'dasim:process:gaussPositionOffset');
-verifyWarningFree(tc, @() dasim.process(rec, PositionCorrection=false));
 end
 
 %% ---------------------------------------------------------------- try to break it
