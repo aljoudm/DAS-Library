@@ -1,0 +1,29 @@
+{
+  "name": "generic",
+  "description": "Generic phase-sensitive OTDR (DAS) interrogator on standard single-mode fibre. Not a model of any commercial device. Every value carries a tag: [TYPICAL: source], [ASSUMED] or [SIM SETTING].",
+  "parameters": {
+    "Wavelength":            {"value": 1.55e-6,  "unit": "m",       "tag": "[ASSUMED]",     "note": "1550 nm band; chosen default."},
+    "FiberLength":           {"value": 20000,    "unit": "m",       "tag": "[SIM SETTING]", "note": "Length of the simulated fibre."},
+    "Attenuation":           {"value": 0.2,      "unit": "dB/km",   "tag": "[ASSUMED]",     "note": "Order of magnitude of standard single-mode fibre at 1550 nm. No source verified."},
+    "GroupIndex":            {"value": 1.4682,   "unit": "-",       "tag": "[ASSUMED]",     "note": "Inherited from the original DAS-Simulation code; its origin was not re-verified here and must be confirmed before it is tagged [TYPICAL: source]."},
+    "PeakPower":             {"value": 0.1,      "unit": "W",       "tag": "[ASSUMED]",     "note": "Original code cites Thevenaz 2025 and Liu 2016 (not re-verified here)."},
+    "PulseWidth":            {"value": null,     "unit": "s",       "tag": "",              "note": "Give PulseWidth OR Resolution, not both. Empty in this profile: Resolution is used."},
+    "Resolution":            {"value": 10,       "unit": "m",       "tag": "[ASSUMED]",     "note": "Spatial resolution = group velocity * pulse width / 2. Original code cites Zeng 2024 for 10 m (not re-verified here)."},
+    "SamplingRate":          {"value": null,     "unit": "Hz",      "tag": "",              "note": "Give SamplingRate OR ChannelSpacing, not both. Empty in this profile: ChannelSpacing is used."},
+    "ChannelSpacing":        {"value": 2,        "unit": "m",       "tag": "[ASSUMED]",     "note": "Distance between samples along the fibre = group velocity / (2 * sampling rate)."},
+    "PulseRate":             {"value": 2000,     "unit": "Hz",      "tag": "[SIM SETTING]", "note": "Must stay below c/(2 n L). This default is NOT the original default (0.9 of the maximum); it keeps short-fibre runs small."},
+    "GaugeLength":           {"value": 20,       "unit": "m",       "tag": "[ASSUMED]",     "note": "Chosen by the original code's gauge study; original code cites Wang 2020 (not re-verified here). With gauge = resolution the recovered amplitudes are too low."},
+    "NoisePower":            {"value": null,     "unit": "W",       "tag": "",              "note": "Give NoisePower OR SNR, not both. Empty in this profile: noise follows NoiseRefPower scaled by pulse bandwidth."},
+    "SNR":                   {"value": null,     "unit": "dB",      "tag": "",              "note": "SNR at the fibre start, relative to the mean backscattered power."},
+    "BackscatterCoefficient": {"value": -82,     "unit": "dB",      "tag": "[ASSUMED]",     "note": "Rayleigh backscatter ratio for a 1 ns pulse, scaled with pulse width; wavelength dependence is ignored. Inherited from the original code; its origin was not re-verified here and must be confirmed before it is tagged [TYPICAL: source]."},
+    "NoiseRefPower":         {"value": 2e-10,    "unit": "W",       "tag": "[ASSUMED]",     "note": "Coherent noise floor at NoiseRefBandwidth; original code cites Thevenaz 2025 (not re-verified here)."},
+    "NoiseRefBandwidth":     {"value": 1e8,      "unit": "Hz",      "tag": "[ASSUMED]",     "note": "Receiver bandwidth for NoiseRefPower; noise scales with 1/pulse width (original code cites Palmieri 2013, not re-verified here)."},
+    "StrainOpticFactor":     {"value": 0.78,     "unit": "-",       "tag": "[ASSUMED]",     "note": "Original code cites He and Liu 2021 (not re-verified here)."},
+    "ScatterersPerMetre":    {"value": 5,        "unit": "1/m",     "tag": "[SIM SETTING]", "note": "Number of random Rayleigh scatterers per metre."},
+    "PulseShape":            {"value": "rect",   "unit": "-",       "tag": "[SIM SETTING]", "note": "rect or gauss."},
+    "Oversampling":          {"value": 4,        "unit": "-",       "tag": "[SIM SETTING]", "note": "Fine physical grid = channel spacing / Oversampling."},
+    "DefaultDuration":       {"value": 2,        "unit": "s",       "tag": "[SIM SETTING]", "note": "Recording length used by dasim.simulate when Duration is not given."},
+    "MemoryFactor":          {"value": 4,        "unit": "-",       "tag": "[ASSUMED]",     "note": "Peak memory = this factor * size of the stored complex single waterfall. To be measured in Step 2."},
+    "MemoryLimitGB":         {"value": 8,        "unit": "GB",      "tag": "[SIM SETTING]", "note": "Estimated peak memory above this gives an error."}
+  }
+}

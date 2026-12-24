@@ -1,0 +1,5 @@
+PLAN_das_library.md
+*.asv
+*.autosave
+slprj/
+.DS_Store

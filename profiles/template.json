@@ -1,0 +1,29 @@
+{
+  "name": "template",
+  "description": "Copy this file, then fill in EVERY value. Set 'tag' to [TYPICAL: source], [ASSUMED] or [SIM SETTING]. Never invent a source. Give exactly one of each pair: PulseWidth OR Resolution, SamplingRate OR ChannelSpacing. NoisePower and SNR may both stay null (noise then follows NoiseRefPower). Use the file with dasim.device('path/to/your.json').",
+  "parameters": {
+    "Wavelength":             {"value": null, "unit": "m",     "tag": "", "note": "FILL IN."},
+    "FiberLength":            {"value": null, "unit": "m",     "tag": "", "note": "FILL IN."},
+    "Attenuation":            {"value": null, "unit": "dB/km", "tag": "", "note": "FILL IN."},
+    "GroupIndex":             {"value": null, "unit": "-",     "tag": "", "note": "FILL IN."},
+    "PeakPower":              {"value": null, "unit": "W",     "tag": "", "note": "FILL IN."},
+    "PulseWidth":             {"value": null, "unit": "s",     "tag": "", "note": "FILL IN this OR Resolution."},
+    "Resolution":             {"value": null, "unit": "m",     "tag": "", "note": "FILL IN this OR PulseWidth."},
+    "SamplingRate":           {"value": null, "unit": "Hz",    "tag": "", "note": "FILL IN this OR ChannelSpacing."},
+    "ChannelSpacing":         {"value": null, "unit": "m",     "tag": "", "note": "FILL IN this OR SamplingRate."},
+    "PulseRate":              {"value": null, "unit": "Hz",    "tag": "", "note": "FILL IN. Must stay below c/(2 n L)."},
+    "GaugeLength":            {"value": null, "unit": "m",     "tag": "", "note": "FILL IN."},
+    "NoisePower":             {"value": null, "unit": "W",     "tag": "", "note": "Optional: NoisePower OR SNR."},
+    "SNR":                    {"value": null, "unit": "dB",    "tag": "", "note": "Optional: SNR at the fibre start."},
+    "BackscatterCoefficient": {"value": null, "unit": "dB",    "tag": "", "note": "FILL IN. Rayleigh backscatter ratio for a 1 ns pulse."},
+    "NoiseRefPower":          {"value": null, "unit": "W",     "tag": "", "note": "FILL IN. Noise floor at NoiseRefBandwidth."},
+    "NoiseRefBandwidth":      {"value": null, "unit": "Hz",    "tag": "", "note": "FILL IN."},
+    "StrainOpticFactor":      {"value": null, "unit": "-",     "tag": "", "note": "FILL IN."},
+    "ScatterersPerMetre":     {"value": null, "unit": "1/m",   "tag": "", "note": "FILL IN."},
+    "PulseShape":             {"value": null, "unit": "-",     "tag": "", "note": "FILL IN: rect or gauss."},
+    "Oversampling":           {"value": null, "unit": "-",     "tag": "", "note": "FILL IN."},
+    "DefaultDuration":        {"value": null, "unit": "s",     "tag": "", "note": "FILL IN."},
+    "MemoryFactor":           {"value": null, "unit": "-",     "tag": "", "note": "FILL IN."},
+    "MemoryLimitGB":          {"value": null, "unit": "GB",    "tag": "", "note": "FILL IN."}
+  }
+}
