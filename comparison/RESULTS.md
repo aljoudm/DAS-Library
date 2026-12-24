@@ -24,7 +24,7 @@ Not reachable in the original helper (needs a file edit): event position (fixed 
 | files executed / their code lines | **12 / 409** | 18 / 879 |
 | numeric literals on the call path | **103** | 165 |
 | toolboxes checked out | 1 (Signal Processing) | **0** |
-| run time, median (min-max) [s] | 4.84 (4.77-7.29) | **3.64 (3.51-5.46)** |
+| run time, median (min-max) [s] | 4.84 (4.77-7.29) | 3.64 (3.51-5.46) (similar: the spread is larger than the gap) |
 | settings reachable by an argument, of 15 | 7 | **15** |
 | label columns written / columns that vary between windows | 6 / 2 | **20 / 12** |
 | array size (window x time x channel) | 18 x 1000 x 140 | 18 x 1000 x 140 |
@@ -56,6 +56,6 @@ Median over the 3 windows of each class of the largest rms over channels [nm], a
 ## Where the original is better (every row above in bold on the original side)
 - fewer files, lines and numeric literals on the call path (scenario A: 409 against 807 code lines; B: 409 against 879), and a smaller library: 561 against 1150 code lines;
 - scenario A: 4 user lines against 5;
-(The run-time rows are no longer in this list: after the correction dasim is faster in both scenarios, 0.32 against 1.03 s and 3.64 against 4.84 s; the spread of the runs is 0.27-0.96 and 3.51-5.46 s for dasim, 0.91-2.14 and 4.77-7.29 s for the original, which is larger than the gap in B.)
-Where dasim is better by the numbers: run time (both scenarios), lines in B (4 against 14), toolboxes (0 against 1), settings reachable by an argument (10 and 15 against 6 and 7), label columns (20 against 6), position axis within 1 m of the true position at 20 m gauge (149.3 m) against 6 m (156 m; the original axis is not corrected for the pulse-kernel delay).
+(The run-time rows are no longer in this list: after the correction the two are similar in scenario B (3.64 against 4.84 s, spread larger than the gap) and dasim is faster in scenario A (0.32 against 1.03 s, which includes about 0.5 s of path set-up in the original); the spread of the runs is 0.27-0.96 and 3.51-5.46 s for dasim, 0.91-2.14 and 4.77-7.29 s for the original, which is larger than the gap in B.)
+Where dasim is better by the numbers: run time in scenario A, lines in B (4 against 14), toolboxes (0 against 1), settings reachable by an argument (10 and 15 against 6 and 7), label columns (20 against 6), position axis within 1 m of the true position at 20 m gauge (149.3 m) against 6 m (156 m; the original axis is not corrected for the pulse-kernel delay).
 Not measured: correctness against physics, documentation, learning time.

@@ -10,6 +10,8 @@ function rec = simulate(dev, events, opts)
 %       Seed      fibre (positions, then real, then imaginary reflection parts)
 %       Seed+1    events, ONE stream drawn in the order of the event list
 %       Seed+2    receiver noise (real parts, then imaginary parts)
+%       (Seed+3 is used by dasim.dataset for the window values, Seed+4 by NoisyChannels.) Neighbouring seeds therefore share streams:
+%       use seeds at least 10 apart for independent runs (dasim.dataset does).
 %
 %   dev            from dasim.device         ev   one or several dasim.event structs (or [])
 %   Duration [s]   recording length, default dev.DefaultDuration
@@ -18,7 +20,7 @@ function rec = simulate(dev, events, opts)
 %                  exp(-2*alpha*StartDistance); positions stay relative to the window start (0)
 %   Noise          false = no receiver noise (for tests); default true
 %   NoisyChannels  struct(Fraction=0.05, Boost=10) or [] (default, off). Fixed noisy channels, as in real recordings (fading points, bad
-%                  connectors): a fraction of the channels, chosen once from the Seed (a separate random stream Seed+3), get a receiver noise
+%                  connectors): a fraction of the channels, chosen once from the Seed (a separate random stream Seed+4), get a receiver noise
 %                  amplitude Boost times larger for the whole recording. Values [ASSUMED], not fitted to any recording. Off = identical to before.
 %   Verbose        true prints progress
 %
@@ -164,7 +166,7 @@ if opts.Noise
         if ~(isstruct(nc) && isscalar(nc) && all(isfield(nc, {'Fraction', 'Boost'})) && nc.Fraction > 0 && nc.Fraction < 1 && nc.Boost >= 1)
             error('dasim:simulate:badNoisyChannels', 'NoisyChannels must be [] or struct(Fraction=0.05, Boost=10) with 0 < Fraction < 1 and Boost >= 1.');
         end
-        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 3);
+        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 4);
         noisyIdx = sort(randperm(sN, nz, max(1, round(nc.Fraction * nz))));
         gain(noisyIdx) = nc.Boost;
     end

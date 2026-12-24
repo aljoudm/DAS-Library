@@ -30,7 +30,8 @@ Thresholds from all dev quiet windows. 24 locked event windows (walking 5, runni
 | chosen (B, R) | **12 (31-69 %)** | 3 | 9 | 3/15 = 20 % (7-45 %) |
 By class (B+R): walking 0/5, running 5/5, vehicle 2/2, fence 5/12 (baseline 0, 2, 1, 0). Median position error of the correct ones 0.6 m. AUC 0.87 (baseline 0.81).
 **False alarms 20 % on 15 quiet windows are far above the 5 % target** (both rules; few windows, wide interval); the improvement in detections is real in count but the false-alarm control is not shown on the locked recordings.
-Dev + locked together (different protocols, 55 events, 76 quiet windows): baseline 10 correct and 5 false alarms (6.6 %), chosen 27 correct and 7 false alarms (9.2 %), against 4 of 55 in the earlier study (leave-one-recording-out over all).
+Dev + locked together (same protocol for both detectors: thresholds from dev quiet windows; 55 events, 76 quiet windows): baseline 10/55 correct with 5/76 false alarms; chosen (B+R) 27/55 correct with 7/76 false alarms.
+The 4/55 of the first study (`DETECTOR_RESULTS.md`) used another protocol (leave-one-recording-out over all recordings) and is reported separately; it is not compared with 27/55.
 
 ## 3. Simulated checks of the option (B, 0.5 s blocks, max)
 - **Old gates, default**: unchanged, 180/180 within limit (static), 100 % to the path and 96.9 % to the mid position (moving); every score above the highest background. All old tests pass.
@@ -47,3 +48,5 @@ Dev + locked together (different protocols, 55 events, 76 quiet windows): baseli
 - Something improved on dev (7 -> 15 correct of 31 at 6.6 % false alarms) and on the locked check (3 -> 12 of 24), mainly because of the robust threshold; the block score keeps false alarms down; the normalisation does not help.
 - Still 9 of 31 dev events and 9 of 24 locked events are missed, walking is not detected at all (0/11), and the false-alarm rate on the 15 locked quiet windows is 20 %, not 5 %. Not claimed: that the detector works on real recordings.
 - Limits: 8 combinations were compared on 31 dev events (some selection effect); the locked recordings had been seen before; one interrogator, hand-drawn labels, a 10 m tolerance chosen beforehand; the robust rule is not exact for 5 %.
+
+Note (2026-12-25): the noisy-channel simulations in section 3 were run when the option used the random stream Seed+3; it now uses Seed+4 (Seed+3 belongs to the dataset metadata), so the chosen channels of a given seed differ. Those runs were not repeated; the large study (`LARGE_STUDY_RULES.md`) uses Seed+4.

@@ -91,3 +91,14 @@ c3 = dasim.calibrate(dev, FalseAlarmRate=0.2, Duration=0.5, BlockSeconds=0.1, Po
 verifyEqual(tc, c3.Detect.BlockSeconds, 0.1);
 verifyNotEqual(tc, c3.Scores, c1.Scores);
 end
+
+function testNoisyChannelsStreamAndSeedLimit(tc)
+% the noisy channels use their own stream Seed+4 (Seed+3 belongs to the dataset metadata); the largest valid seed leaves room for it
+dev = dasim.device("generic", FiberLength=100, PulseRate=1000);
+nc = struct('Fraction', 0.1, 'Boost', 10);
+a = dasim.simulate(dev, [], Duration=0.1, Seed=10, NoisyChannels=nc);
+s = RandStream('mt19937ar', 'Seed', 14);
+verifyEqual(tc, a.NoisyChannels, sort(randperm(s, dev.NumChannels, round(0.1 * dev.NumChannels))));
+dasim.simulate(dev, [], Duration=0.1, Seed=2^32 - 5, NoisyChannels=nc);                 % must not error
+verifyError(tc, @() dasim.simulate(dev, [], Duration=0.1, Seed=2^32 - 4), 'dasim:simulate:badSeed');
+end

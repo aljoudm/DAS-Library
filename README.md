@@ -112,7 +112,7 @@ one of 360 events with random position and coupling was found; this is only a ch
 `dasim.detect(out, BlockSeconds=0.5, Pool="max")` scores 0.5 s blocks and takes the best block; `Normalize=true` divides each channel by its own median block energy (it can hide an event that fills the
 whole recording); `dasim.calibrate(..., Rule="robust")` sets the threshold from the median and MAD of ln(score); `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))` adds fixed noisy channels
 (values assumed). On the Brno recordings (validation/DETECTOR_V2_RESULTS.md) blocks + robust threshold found 15 of 31 dev events (default: 7) and 12 of 24 on the locked check (default: 3), but the false-alarm rate on
-15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected. Normalisation did not help. The default is unchanged.
+15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected (0 of 11 on dev and locked together). Normalisation did not help. The default is unchanged.
 
 ## Labelled data
 
@@ -180,6 +180,8 @@ energy below 8 Hz; see `validation/README.md`), polarization and laser-noise eff
 
 ## Tests
 
+**Seeds.** One simulation uses the random streams Seed to Seed+4 (fibre; events; receiver noise; Seed+3 = dataset window values; Seed+4 = noisy channels), so runs with neighbouring seeds share streams. The static gate (180 runs) uses 12 seeds (1 to 12, neighbouring) and ONE event position (200 m); the moving gate uses 6 seeds. They are kept unchanged. The studies added later space their seeds by at least 10 (validation/LARGE_STUDY_RULES.md).
+
 Two gates are reported separately: the static gate (180 runs, `tests/slow/runGate.m`) and the moving gate (162 runs: walking, running, vehicle, 3 devices, 3 speeds, 6 seeds, `tests/slow/runGateMoving.m`, result in `tests/slow/gate_moving_result.txt`): the detected position is within the device limit of the true path in 100 % of the runs, and within the limit of the mid-recording position in 96.9 % (the fast vehicle, 15 m/s, passes 60 m in 4 s: 13 of its 18 runs).
 
 One command runs everything (several minutes):
@@ -196,3 +198,6 @@ Both error if any test fails. From a shell: `matlab -batch "cd tests; runAllTest
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Large simulated study
+`validation/LARGE_STUDY_RULES.md` and `LARGE_STUDY_RESULTS.md`: 2400 event runs (8 event types, 3 devices, random positions, 5 strengths, noisy channels off and on) and 2400 background runs, default detector against B+R. Clean fibre: all events found within the device limit from Coupling 0.3 (B+R) or 1 (default); with the assumed noisy channels the rate falls to 37-58 % even at Coupling 1.
