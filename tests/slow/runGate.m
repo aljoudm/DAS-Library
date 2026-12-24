@@ -8,6 +8,7 @@ function R = runGate(opts)
 %     2  channel spacing 1 m, peak power 0.2 W, 5 m / 10 m / 15 m
 %     3  1310 nm, 0.35 dB/km, 10 m / 20 m / 30 m   (the wavelength warning is silenced here: the group
 %        index and the backscatter coefficient are kept on purpose)
+%     4  generic wavelength 1550 nm, 0.2 dB/km, 10 m / 20 m / 30 m (information only, not part of the gate)
 %   Pulse rate 2000 Hz, Duration 2 s. Position error = detected position - 200 m (position correction on).
 %   Background-only score: the same seeds without any event.
 %   Devices=[3] runs only device 3. R.devices lists the device numbers of the first index.
@@ -24,8 +25,9 @@ restore = onCleanup(@() warning('on', 'dasim:device:wavelengthNotUpdated'));
 
 devsAll = {dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=10), ...
         dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=10, Resolution=5, ChannelSpacing=1, PeakPower=0.2), ...
-        dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=20, Wavelength=1310e-9, Attenuation=0.35)};
-limitAll = [20 15 30];
+        dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=20, Wavelength=1310e-9, Attenuation=0.35), ...
+        dasim.device("generic", FiberLength=400, PulseRate=2000, GaugeLength=20, Resolution=10, Attenuation=0.2)};
+limitAll = [20 15 30 30];
 R.devices = opts.Devices;
 devs = devsAll(opts.Devices);
 R.limit = limitAll(opts.Devices);

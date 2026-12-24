@@ -3,3 +3,7 @@ PLAN_das_library.md
 *.autosave
 slprj/
 .DS_Store
+data/*
+!data/sample/
+*.h5
+!data/sample/*.h5

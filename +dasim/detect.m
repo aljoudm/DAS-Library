@@ -3,6 +3,7 @@ function hit = detect(out, opts)
 %
 %   hit = dasim.detect(out)
 %   hit = dasim.detect(out, Band=[8 200], EdgeChannels=8, Smooth=5)
+%   hit = dasim.detect(out, Threshold=cal.Threshold)        cal from dasim.calibrate
 %
 %   Adapted from full-das das_detect.m, with a true FFT band-pass (base MATLAB) instead of
 %   butter/filtfilt. Steps:
@@ -14,10 +15,16 @@ function hit = detect(out, opts)
 %        divided by median(E): a recording without event gives a few; an event raises it.
 %   Version 0.1 returns only the strongest event.
 %
+%   Without a Threshold the function ALWAYS returns a position, even when there is no event, and
+%   hit.detected is empty (never true). With Threshold, hit.detected = (hit.score > Threshold). Get a
+%   threshold for a chosen false-alarm rate from dasim.calibrate, with the same device, Duration,
+%   StartDistance and detect options.
+%
 %   The pulse rate must reach twice the upper band edge (400 Hz for the default band): otherwise a
 %   clear error is raised (the original silently clipped the band edge instead).
 %
 %   hit.position [m] (out.z of the maximum)   hit.score   hit.channel (index in out.z)
+%   hit.detected (true/false, or [] without Threshold)   hit.Threshold
 %   hit.E [m^2] band energy per channel       hit.Band, hit.EdgeChannels, hit.Smooth
 
 arguments
@@ -25,12 +32,16 @@ arguments
     opts.Band (1,2) double {mustBePositive} = [8 200]
     opts.EdgeChannels (1,1) double {mustBeNonnegative, mustBeInteger} = 8
     opts.Smooth (1,1) double {mustBePositive, mustBeInteger} = 5
+    opts.Threshold double = []
 end
 if ~all(isfield(out, {'dL', 'z', 'fs'}))
     error('dasim:detect:badInput', 'Input must be the output of dasim.process.');
 end
 if opts.Band(1) >= opts.Band(2)
     error('dasim:detect:badBand', 'Band must be [low high] with low < high.');
+end
+if ~isempty(opts.Threshold) && ~(isscalar(opts.Threshold) && isreal(opts.Threshold) && isfinite(opts.Threshold) && opts.Threshold > 0)
+    error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrate).');
 end
 nCh = size(out.dL, 1);
 ed  = opts.EdgeChannels;
@@ -57,4 +68,9 @@ hit.E        = E;
 hit.Band     = opts.Band;
 hit.EdgeChannels = ed;
 hit.Smooth   = opts.Smooth;
+hit.Threshold = opts.Threshold;
+hit.detected  = [];
+if ~isempty(opts.Threshold)
+    hit.detected = hit.score > opts.Threshold;
+end
 end
