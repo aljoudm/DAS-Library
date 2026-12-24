@@ -13,6 +13,10 @@ function ev = event(type, opts)
 %   (default 1). Frequency [Hz], Amplitude [m]: sine only. Waveform: custom only, either a vector
 %   with one elongation value [m] per pulse, or a function handle dL = f(t) with t in seconds.
 %
+%   Params: optional struct overriding fixed waveform parameters (StepInterval, RingFrequency, DecayTime, SwayFrequency,
+%   VehicleSpeed, EngineFrequency; see dasim.internal.eventParams for which type has which). Off by default: without
+%   Params the waveforms are those of the original. dasim.dataset draws them per window.
+%
 %   Types and status of their model:
 %     sine      calibration (default 100 Hz, 30 nm, width 10 m)           DAS-Simulation define_events.m
 %     walking   footsteps 1.8/s, 30 Hz damped rings, width 5 m           DAS-Simulation define_events.m (model assumption)
@@ -32,6 +36,7 @@ arguments
     opts.Frequency = []
     opts.Amplitude = []
     opts.Waveform = []
+    opts.Params = []
 end
 
 types  = ["sine" "walking" "digging" "vehicle" "running" "climbing" "animal" "background" "custom"];
@@ -59,6 +64,22 @@ if ~isNum(opts.Coupling) || opts.Coupling < 0
     error('dasim:event:badValue', 'Coupling must be one number >= 0.');
 end
 
+% natural variation: Params overrides the fixed waveform parameters (names in dasim.internal.eventParams)
+params = [];
+if ~isempty(opts.Params)
+    P = dasim.internal.eventParams(type);
+    if ~isstruct(opts.Params) || ~isscalar(opts.Params) || ~all(ismember(fieldnames(opts.Params), P.Names))
+        error('dasim:event:badParams', 'Params must be a struct with fields from: %s (type "%s").', strjoin(P.Names, ', '), type);
+    end
+    for f = fieldnames(opts.Params).'
+        v = opts.Params.(f{1});
+        if ~isNum(v) || v <= 0
+            error('dasim:event:badParams', 'Params.%s must be one positive number.', f{1});
+        end
+    end
+    params = opts.Params;
+end
+
 % type-specific parameters
 freq = [];  amp = [];
 if type == "sine"
@@ -83,5 +104,5 @@ elseif ~isempty(opts.Waveform)
 end
 
 ev = struct('Type', type, 'Position', opts.Position, 'Width', width, 'Coupling', opts.Coupling, ...
-            'Frequency', freq, 'Amplitude', amp, 'Waveform', {opts.Waveform});
+            'Frequency', freq, 'Amplitude', amp, 'Waveform', {opts.Waveform}, 'Params', {params});
 end

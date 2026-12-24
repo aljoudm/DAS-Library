@@ -237,6 +237,36 @@ verifyError(tc, @() dasim.simulate(d, struct('a', 1)), 'dasim:simulate:badEvents
 verifyError(tc, @() dasim.simulate(struct('a', 1), e), 'dasim:simulate:badDevice');
 end
 
+function testEventParams(tc)
+% Params off: the waveform is the original one; Params equal to the defaults change nothing; a changed value does
+d = dasim.device("generic", FiberLength=200, PulseRate=2000);
+for type = ["walking" "running" "digging" "climbing" "vehicle" "animal"]
+    P = dasim.internal.eventParams(type);
+    a = dasim.simulate(d, dasim.event(type, Position=100), Duration=2, Seed=3, Noise=false).truth.dL;
+    b = dasim.simulate(d, dasim.event(type, Position=100, Params=P.Default), Duration=2, Seed=3, Noise=false).truth.dL;
+    verifyEqual(tc, b, a, char(type));                                   % bit-identical
+    q = P.Default;  q.(P.Names(1)) = mean(P.Range.(P.Names(1)));
+    if q.(P.Names(1)) == P.Default.(P.Names(1)), q.(P.Names(1)) = P.Range.(P.Names(1))(2); end
+    c = dasim.simulate(d, dasim.event(type, Position=100, Params=q), Duration=2, Seed=3, Noise=false).truth.dL;
+    verifyNotEqual(tc, c, a, char(type));
+    for j = 1:numel(P.Names)
+        r = P.Range.(P.Names(j));
+        verifyTrue(tc, r(1) < P.Default.(P.Names(j)) + eps && P.Default.(P.Names(j)) <= r(2) + eps, 'default inside its range');
+    end
+end
+verifyError(tc, @() dasim.event("walking", Position=100, Params=struct('EngineFrequency', 30)), 'dasim:event:badParams');
+verifyError(tc, @() dasim.event("walking", Position=100, Params=struct('RingFrequency', -1)), 'dasim:event:badParams');
+verifyError(tc, @() dasim.event("walking", Position=100, Params=5), 'dasim:event:badParams');
+% the ring frequency really moves the spectral peak
+d2 = dasim.device("generic", FiberLength=200, PulseRate=2000);
+for f0 = [25 60]
+    x = dasim.simulate(d2, dasim.event("digging", Position=100, Params=struct('RingFrequency', f0)), Duration=2, Seed=1, Noise=false).truth.dL;
+    Pw = abs(fft(x)).^2;  fr = (0:numel(x)-1) * 2000 / numel(x);  Pw(fr < 8 | fr > 200) = 0;
+    [~, k] = max(Pw(1:floor(end/2)));
+    verifyEqual(tc, fr(k), f0, 'AbsTol', 12);
+end
+end
+
 function testInvalidEventsAndRecordings(tc)
 verifyError(tc, @() dasim.event("teleporting", Position=1), 'dasim:event:unknownType');
 verifyError(tc, @() dasim.event("walking"), 'dasim:event:noPosition');

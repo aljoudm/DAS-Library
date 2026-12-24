@@ -116,6 +116,39 @@ classdef test_dataset < matlab.unittest.TestCase
             verifyNotEqual(tc, a.labels.position_m, d.labels.position_m);
         end
 
+        function testWaveformVariationIsDrawnAndSaved(tc)
+            L = tc.D.labels;
+            cols = ["step_interval_s" "ring_hz" "decay_s" "sway_hz" "vehicle_speed_ms" "engine_hz"];
+            verifyTrue(tc, all(ismember(cols, string(L.Properties.VariableNames))));
+            names = ["StepInterval" "RingFrequency" "DecayTime" "SwayFrequency" "VehicleSpeed" "EngineFrequency"];
+            for cls = ["walking" "running" "digging" "climbing" "vehicle" "animal"]
+                P = dasim.internal.eventParams(cls);
+                rows = L.class == cls;
+                for j = 1:numel(cols)
+                    v = L.(cols(j))(rows);
+                    if any(names(j) == P.Names)
+                        r = P.Range.(names(j));
+                        verifyGreaterThanOrEqual(tc, min(v), r(1), sprintf('%s %s', cls, names(j)));
+                        verifyLessThanOrEqual(tc, max(v), r(2), sprintf('%s %s', cls, names(j)));
+                        verifyGreaterThan(tc, numel(unique(v)), 8);                % really varying
+                    else
+                        verifyTrue(tc, all(isnan(v)));
+                    end
+                end
+            end
+            verifyTrue(tc, all(isnan(L.ring_hz(L.class == "rest" | L.class == "background"))));
+        end
+
+        function testVariationOffUsesTheOriginalValues(tc)
+            f = fullfile(tc.Dir, 'novar.h5');
+            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Variation=false);
+            L = dasim.readDataset(f).labels;
+            verifyEqual(tc, L.ring_hz(L.class == "walking"), repmat(30, 3, 1));
+            verifyEqual(tc, L.step_interval_s(L.class == "walking"), repmat(1/1.8, 3, 1), 'RelTol', 1e-12);   % CSV keeps 15 digits
+            verifyEqual(tc, L.engine_hz(L.class == "vehicle"), repmat(25, 3, 1));
+            verifyEqual(tc, L.vehicle_speed_ms(L.class == "vehicle"), repmat(20, 3, 1));
+        end
+
         function testInvalidInputsAndSideEffects(tc)
             dev = tc.Dev;  f = fullfile(tc.Dir, 'x.h5');
             verifyError(tc, @() dasim.dataset(dev, f, WindowsPerClass=2), 'dasim:dataset:tooFewWindows');

@@ -10,23 +10,29 @@ function dL = waveform(ev, t, s, dev)
 %   differences: impact trains stop at the end of the recording (define_events convention), and the
 %   background uses an FFT band-pass normalised to 8 nm rms (see the background case).
 T = numel(t) / dev.PulseRate;               % recording length [s]
+q = dasim.internal.eventParams(ev.Type).Default;   % fixed original values, overridden by ev.Params
+if isstruct(ev.Params)
+    for f = fieldnames(ev.Params).'
+        q.(f{1}) = ev.Params.(f{1});
+    end
+end
 switch char(ev.Type)
     case 'sine'
         dL = ev.Amplitude * sin(2*pi*ev.Frequency*t);
     case 'walking'
-        dL = impacts(t, train(0.2, 1/1.8, 0.03, T, s), 60e-9, 30, 0.04, s);
+        dL = impacts(t, train(0.2, q.StepInterval, 0.03, T, s), 60e-9, q.RingFrequency, q.DecayTime, s);
     case 'running'
-        dL = impacts(t, train(0.2, 1/2.8, 0.03, T, s), 90e-9, 40, 0.03, s);
+        dL = impacts(t, train(0.2, q.StepInterval, 0.03, T, s), 90e-9, q.RingFrequency, q.DecayTime, s);
     case 'digging'
-        dL = impacts(t, train(0.3, 1.2, 0.05, T, s), 80e-9, 120, 0.08, s);
+        dL = impacts(t, train(0.3, q.StepInterval, 0.05, T, s), 80e-9, q.RingFrequency, q.DecayTime, s);
     case 'climbing'
         tk = sort(T * rand(s, 1, 4));
-        dL = impacts(t, tk, 40e-9, 15, 0.10, s) + 30e-9 * sin(2*pi*2*t + 2*pi*rand(s));
+        dL = impacts(t, tk, 40e-9, q.RingFrequency, q.DecayTime, s) + 30e-9 * sin(2*pi*q.SwayFrequency*t + 2*pi*rand(s));
     case 'vehicle'
-        env = exp(-((t - T/2) / 0.5).^2);
-        dL = 100e-9 * env .* (0.6 + 0.4*sin(2*pi*25*t));
+        env = exp(-((t - T/2) / (10 / q.VehicleSpeed)).^2);
+        dL = 100e-9 * env .* (0.6 + 0.4*sin(2*pi*q.EngineFrequency*t));
     case 'animal'
-        dL = impacts(t, train(0.1, 1/4, 0.04, T, s), 20e-9, 45, 0.03, s);
+        dL = impacts(t, train(0.1, q.StepInterval, 0.04, T, s), 20e-9, q.RingFrequency, q.DecayTime, s);
     case 'background'
         % White noise, ideal 5-60 Hz band, scaled to 8 nm rms. For white noise of unit variance the
         % band keeps the fraction (60-5)/(fs/2) of the variance, so the scale is exact in expectation

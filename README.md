@@ -1,9 +1,24 @@
 # DAS-Library
 
 MATLAB library that simulates phase-sensitive OTDR (distributed acoustic sensing, DAS) recordings of
-intrusion events and exports labelled data. Namespace: `+dasim`. Base MATLAB only (no toolboxes).
+intrusion events, finds the events, and exports labelled data. Namespace: `+dasim`.
+Base MATLAB only (no toolboxes). Version 0.1.
 
-**Status: version 0.1 is under construction.** Available so far: `dasim.device`, `dasim.fiber`, `dasim.event`, `dasim.simulate`, `dasim.process`, `dasim.detect`, `dasim.plotWaterfall`, `dasim.calibrate`, `dasim.dataset`, `dasim.readDataset`. The full README (install, device table, assumptions, limits) is written in the last step of version 0.1.
+It wraps and cleans two research codes (a phase-OTDR engine and a detection chain) without changing their
+physics: with the same parameters and seed the result is identical to the original engine (checked by a test).
+
+## Install
+
+Copy the folder and add it to the path (the folder that contains `+dasim`):
+
+```matlab
+addpath("path/to/DAS-Library")
+```
+
+Developed and tested on MATLAB R2026a (Windows) only. The code uses `arguments` blocks and name=value calls,
+so it needs a recent release. No toolbox is needed; a test checks this.
+
+## Short example
 
 ```matlab
 dev = dasim.device("generic", FiberLength=2000, PulseRate=2000);   % see profiles/generic.json
@@ -14,22 +29,69 @@ hit = dasim.detect(out);                                            % hit.positi
 dasim.plotWaterfall(out, hit)
 ```
 
-Every default value carries a tag: `[TYPICAL: source]`, `[ASSUMED]` or `[SIM SETTING]`.
-Positions are distances along the fibre in metres.
+Positions are distances along the fibre in metres. A complete script is `examples/ex01_first_event.m`.
 
-### Detection with a threshold
+## Functions
+
+| function | what it does |
+|---|---|
+| `dasim.device` | Interrogator and fibre parameters from a profile (default `generic`); every default carries a tag |
+| `dasim.fiber` | Random Rayleigh scatterers of the fibre |
+| `dasim.event` | Specification of an event (type, position, width, coupling, optional waveform parameters) |
+| `dasim.simulate` | Coherent phi-OTDR recording (waterfall) with zero or more events |
+| `dasim.process` | Recovers the elongation dL(z,t); position axis corrected by the pulse-kernel delay |
+| `dasim.detect` | Strongest event: position and score; optional `Threshold` |
+| `dasim.calibrate` | Threshold for a chosen false-alarm rate from background-only runs |
+| `dasim.plotWaterfall` | Waterfall and band energy per channel |
+| `dasim.dataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
+
+Event types: sine (calibration), walking, running, digging, climbing, vehicle, animal, background, custom.
+
+## Device table (profile `generic`)
+
+Every value has a tag: `[TYPICAL: source]` (a published fibre data sheet), `[ASSUMED]` (an engineering assumption,
+no source verified) or `[SIM SETTING]` (a choice of the simulation). Change any of them with `dasim.device("generic", Name=Value)`
+or with your own profile file (`profiles/template.json`). No interrogator data sheet is used.
+
+| parameter | value | unit | tag |
+|---|---|---|---|
+| Wavelength | 1550e-9 | m | ASSUMED |
+| FiberLength | 20000 | m | SIM SETTING |
+| Attenuation | 0.2 | dB/km | ASSUMED |
+| GroupIndex | 1.4682 | - | TYPICAL: Corning SMF-28 Ultra, PI-1424 (1550 nm) |
+| PeakPower | 0.1 | W | ASSUMED |
+| Resolution | 10 | m | ASSUMED |
+| ChannelSpacing | 2 | m | ASSUMED |
+| PulseRate | 2000 | Hz | SIM SETTING |
+| GaugeLength | 20 | m | ASSUMED |
+| BackscatterCoefficient | -82 | dB | TYPICAL: Corning SMF-28 Ultra, PI-1424 (1550 nm) |
+| NoiseRefPower, NoiseRefBandwidth | 2e-10 W, 1e8 Hz | | ASSUMED |
+| StrainOpticFactor | 0.78 | - | ASSUMED |
+| ScatterersPerMetre, PulseShape, Oversampling | 5, rect, 4 | | SIM SETTING |
+| DefaultDuration | 2 | s | SIM SETTING |
+| MemoryFactor, MemoryLimitGB | 4.5, 8 | | SIM SETTING (factor measured) |
+
+GroupIndex and BackscatterCoefficient hold at 1550 nm only: changing `Wavelength` gives a warning.
+
+## Detection with a threshold
 
 `dasim.detect(out)` always returns the strongest position, even for a fibre at rest; `hit.detected` is then empty, never true.
 To get a yes/no answer, calibrate a threshold on background-only recordings for a false-alarm rate you choose
-(probability per recording, not per hour):
+(a probability per recording, not per hour):
 
 ```matlab
-cal = dasim.calibrate(dev, FalseAlarmRate=0.05, NumRuns=199, Duration=2);   % needs at least ceil(1/0.05)-1 = 19 runs
-hit = dasim.detect(out, Threshold=cal.Threshold);                           % hit.detected is true or false
+cal = dasim.calibrate(dev, FalseAlarmRate=0.001, NumRuns=999, Duration=2);   % at least ceil(1/0.001)-1 = 999 runs
+hit = dasim.detect(out, Threshold=cal.Threshold);                            % hit.detected is true or false
 ```
 
 A rate of 1/x needs at least x-1 background runs for the threshold, and about 3x new background runs to verify it
 (rule of three). The threshold holds only for the same device, Duration, StartDistance and detect options.
+
+**Choose the target for continuous use.** A false-alarm rate of 5 % per 2 s recording means 43,200 recordings a day
+x 5 % = about **2,160 false alarms per day** of continuous use. Real use needs a much lower target: one false alarm a day
+is about 2.3e-5 per recording, which needs at least 43,200 calibration runs. In our check (generic device, 400 m,
+5 % target, 199 calibration runs, 300 new background runs) 6.7 % were false alarms (95 % interval 4.4-10.1 %), and every
+one of 360 events with random position and coupling was found; this is only a check of the code, not a performance claim.
 
 ## Labelled data
 
@@ -41,25 +103,49 @@ D    = dasim.readDataset("data/set1.h5");                                % D.dL 
 
 Eight classes: walking, running, digging, climbing, vehicle, animal, background (environmental noise) and rest (no event).
 Seed, position, coupling and StartDistance change from window to window and are written to the CSV
-(id, window, class, position_m, source_position_m, snr_db, coupling, start_distance_m, seed, profile, split).
+(id, window, class, position_m, source_position_m, snr_db, coupling, start_distance_m, seed, profile, split) together with the
+waveform parameters drawn for the window (step_interval_s, ring_hz, decay_s, sway_hz, vehicle_speed_ms, engine_hz).
 The split column (train / validation / test) is made per class; every window has its own seed, so no fibre is in two splits.
 HDF5: `/dL` (window x time x channel, metres), `/t`, `/z`. A very small sample (24 windows, 2 MB) is in `data/sample`;
 larger data sets are not committed (`data/` is ignored by git except the sample).
 
 **The labels come from simulated waveforms.** Walking, digging and vehicle are model assumptions of the original
-simulator; running, climbing, animal and background are assumed, with no source (see `dasim.event`). The coupling
-spread (sigma 0.4) and the range of StartDistance (0-10 km) are assumed too. A classifier trained on this data has not
-seen real recordings.
+simulator; running, climbing, animal and background are assumed, with no source (see `dasim.event`).
+Natural variation (step interval, ring frequency, decay time, vehicle speed, engine frequency) is drawn per window from
+ranges that overlap between similar classes; **all these ranges are [ASSUMED], with no source**. So are the coupling spread
+(sigma 0.4) and the range of StartDistance (0-10 km). `Variation=false` in `dasim.dataset` gives the fixed values; in
+`dasim.event` variation is off unless you pass `Params`.
+A classifier trained on this data has not seen real recordings.
+
+Data check, not a result: with fixed waveform parameters a rule that only uses the peak frequency (nearest class median)
+labels 96.3 % of held-out windows correctly (six intrusion classes, chance 16.7 %), which would make a classifier circular;
+with the natural variation on it gets 49.1 %. Run `tests/slow/test_peak_frequency_rule.m` to repeat it. This does not
+mean the classes are hard to separate by other means.
+
+## Limits (version 0.1)
+
+- One fibre, one event per detection; `detect` returns only the strongest event.
+- Not included: polarization fading, laser phase noise, soil propagation, a trained classifier, a GUI, Simulink.
+- The elongation must stay within +-pi of phase (`out.MaxDL`); larger events wrap.
+- Memory: simulation needs about 4.5 times the stored waterfall; `dasim.device` refuses a recording above `MemoryLimitGB`.
+- Positions are accurate to a few metres: the correction is the delay of the pulse kernel (4.75 m for a 10 m rectangular pulse
+  with 2 m spacing, about 1.85 x Resolution for a Gaussian pulse); the remaining mean error was within 0.25 x Resolution in our study.
+- Detection of the default device was checked up to 20 km along the fibre with a 400 m window (information only; the margin
+  between event and background scores shrinks with distance).
+- Only one profile (`generic`) is provided; its values are assumptions, not those of a product.
 
 ## Tests
 
+One command runs everything (several minutes):
+
 ```matlab
 cd tests
-runAllTests                      % fast tests, about 1 minute
-runAllTests(IncludeSlow=true)    % also the slow tests (position study, Step 3 gate, example): several minutes
+runAllTests(IncludeSlow=true)    % fast tests (about 1 minute) + slow tests: position study, gate, calibration study, peak-frequency check, example
+runAllTests                      % fast tests only
 ```
 
-Examples: `examples/ex01_first_event.m` (detect one event), `examples/ex02_dataset.m` (write and read a labelled data set).
+Both error if any test fails. From a shell: `matlab -batch "cd tests; runAllTests(IncludeSlow=true)"`.
+`tests/reference/` holds the output of the original engine for one seed (made with `make_reference.m`).
 
 ## License
 

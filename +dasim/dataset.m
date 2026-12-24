@@ -20,6 +20,12 @@ function info = dataset(dev, file, opts)
 %     StartDistance   uniform between 0 and MaxStartDistance (10 km)   [ASSUMED] lowers the power as on a long fibre
 %   The values of one window come from their own stream (seed+3), so they do not depend on the order.
 %
+%   NATURAL VARIATION OF THE WAVEFORM (Variation=true, the default; false uses the fixed values of the original)
+%     step interval (rate = 1/interval), ring frequency, decay time, sway frequency (climbing), vehicle speed and
+%     engine frequency are drawn per window, uniformly, from ranges that overlap between similar classes
+%     (dasim.internal.eventParams). All ranges are [ASSUMED], no source. The drawn values are columns of the CSV
+%     (empty where a type does not have the parameter), drawn after position, coupling and StartDistance.
+%
 %   SPLIT: split = train / validation / test, per class, in the proportions Split (default [0.7 0.15 0.15],
 %   at least one window each). Every window has its own seed, hence its own fibre: no fibre appears in two
 %   splits. Change Seed for a new, independent dataset.
@@ -30,7 +36,7 @@ function info = dataset(dev, file, opts)
 %     MATLAB sees [channel x time x window] with h5read; dasim.readDataset reorders to window x time x channel.
 %     h5py / numpy see (window, time, channel) directly.
 %   labels CSV (same name, .csv): id, window, class, position_m, source_position_m, snr_db, coupling,
-%     start_distance_m, seed, profile, split
+%     start_distance_m, seed, profile, split, step_interval_s, ring_hz, decay_s, sway_hz, vehicle_speed_ms, engine_hz
 %     position_m is the true intrusion position (empty for background and rest);
 %     source_position_m is where the simulated source sits (also for background, empty for rest);
 %     snr_db is the local backscatter-to-noise power at the source (at the window centre for rest),
@@ -53,6 +59,7 @@ arguments
     opts.Margin (1,1) double {mustBeNonnegative} = 40
     opts.CouplingSigma (1,1) double {mustBeNonnegative} = 0.4
     opts.MaxStartDistance (1,1) double {mustBeNonnegative} = 10e3
+    opts.Variation (1,1) logical = true
     opts.Split (1,3) double {mustBeNonnegative} = [0.7 0.15 0.15]
     opts.Classes (1,:) string = ["walking" "running" "digging" "climbing" "vehicle" "animal" "background" "rest"]
     opts.Verbose (1,1) logical = false
@@ -93,9 +100,12 @@ if folder ~= "" && ~isfolder(folder), mkdir(folder); end
 csvFile = fullfile(folder, name + ".csv");
 if isfile(file), delete(file); end
 
-labels = table('Size', [nW 11], ...
-    'VariableTypes', ["string" "double" "string" "double" "double" "double" "double" "double" "double" "string" "string"], ...
-    'VariableNames', ["id" "window" "class" "position_m" "source_position_m" "snr_db" "coupling" "start_distance_m" "seed" "profile" "split"]);
+pnames = ["StepInterval" "RingFrequency" "DecayTime" "SwayFrequency" "VehicleSpeed" "EngineFrequency"];
+pcols  = ["step_interval_s" "ring_hz" "decay_s" "sway_hz" "vehicle_speed_ms" "engine_hz"];
+labels = table('Size', [nW 17], ...
+    'VariableTypes', ["string" "double" "string" repmat("double", 1, 6) "string" "string" repmat("double", 1, 6)], ...
+    'VariableNames', ["id" "window" "class" "position_m" "source_position_m" "snr_db" "coupling" "start_distance_m" "seed" "profile" "split" pcols]);
+for c = pcols, labels.(c) = nan(nW, 1); end
 t0 = tic;
 created = false;
 for w = 1:nW
@@ -111,7 +121,17 @@ for w = 1:nW
     if cls == "rest"
         ev = [];  src = NaN;  zref = dev.FiberLength/2;  truePos = NaN;
     else
-        ev = dasim.event(cls, Position=pos, Coupling=coup);
+        P = dasim.internal.eventParams(cls);
+        prm = P.Default;
+        for pn = P.Names
+            if opts.Variation
+                r = P.Range.(pn);
+                prm.(pn) = r(1) + (r(2) - r(1)) * rand(sMeta);
+            end
+            labels.(pcols(pnames == pn))(w) = prm.(pn);
+        end
+        if isempty(P.Names), prm = []; end
+        ev = dasim.event(cls, Position=pos, Coupling=coup, Params=prm);
         src = pos;  zref = pos;
         if cls == "background", truePos = NaN; else, truePos = pos; end
     end
