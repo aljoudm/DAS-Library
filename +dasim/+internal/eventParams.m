@@ -7,7 +7,7 @@ function P = eventParams(type)
 %   RANGES are [ASSUMED]: no source, except walking RingFrequency:
 %     walking RingFrequency [8 39] Hz  [FITTED: Brno, 6 events; checked on 5]  fitted on the 6 walking events of one Brno recording, checked on the
 %     5 events of another (validation/). The lower limit 8 Hz is the lower edge of our analysis band: below it nothing is measured.
-%     The default (30 Hz) is unchanged. Vehicle ranges are NOT validated (passage time and spectrum are wrong, see validation/).
+%     The default (30 Hz) is unchanged. The ranges of the static vehicle are NOT validated (passage time and spectrum are wrong, see validation/).
 %   The other ranges are [ASSUMED]: no source. They are chosen to OVERLAP between similar classes (walking/running/
 %   animal in step rate and ring frequency; climbing/walking/vehicle at 10-45 Hz; digging/running in ring
 %   frequency), so that no single frequency identifies a class.
@@ -17,6 +17,12 @@ function P = eventParams(type)
 %     SwayFrequency   [Hz] climbing: slow body sway
 %     VehicleSpeed    [m/s] vehicle: pass envelope width = 10 m / speed (20 m/s gives the original 0.5 s)
 %     EngineFrequency [Hz] vehicle: engine tone
+%     SpectralSlope   [-]  moving vehicle (Speed > 0) only: the broadband power above EngineFrequency falls as f^-SpectralSlope; EngineFrequency is
+%                          then also the frequency of the maximum of the broadband part. [ASSUMED] ranges until tuned, see validation/
+%   Moving vehicle (type "vehicle"): EngineFrequency [16 48] Hz and SpectralSlope [4 8] [FITTED: Brno, 16 dev events; the 2 held-out events
+%   were already seen, so this is NOT an independent test]. EngineFrequency follows the peak frequencies of the dev recordings (18-46 Hz),
+%   SpectralSlope the log-log slope of their spectra (-4.3 to -0.6). The static vehicle keeps its [ASSUMED] ranges. Defaults unchanged (25 Hz).
+%   "vehicle_static" is the old vehicle (VehicleSpeed, EngineFrequency only).
 type = lower(string(type));
 switch type
     case "walking"
@@ -28,6 +34,8 @@ switch type
     case "climbing"
         d = {'RingFrequency', 15, [10 30]; 'DecayTime', 0.10, [0.06 0.14]; 'SwayFrequency', 2, [1 3]};
     case "vehicle"
+        d = {'VehicleSpeed', 20, [8 30]; 'EngineFrequency', 25, [16 48]; 'SpectralSlope', 6, [4 8]};
+    case "vehicle_static"
         d = {'VehicleSpeed', 20, [8 30]; 'EngineFrequency', 25, [12 45]};
     case "animal"
         d = {'StepInterval', 1/4, [1/6 1/2.5]; 'RingFrequency', 45, [30 70]; 'DecayTime', 0.03, [0.02 0.05]};

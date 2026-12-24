@@ -15,6 +15,12 @@ function hit = detect(out, opts)
 %        divided by median(E): a recording without event gives a few; an event raises it.
 %   Version 0.1 returns only the strongest event.
 %
+%   MOVING EVENTS. detect returns ONE position: the channel with the largest energy summed over the whole recording. For a source that
+%   moves (dasim.event Speed > 0) that is a point of its path, not its position at a given time: a source of constant power gives a
+%   flat energy along the path, so the maximum can be anywhere on it (typically within the path, up to half the path length
+%   Speed*Duration/2 from the position at mid-recording). Compare hit.position with the path, not with truth.Position:
+%   dasim.comparePath(hit, rec.truth) gives the distance to the path and to the energy-weighted path position.
+%
 %   Without a Threshold the function ALWAYS returns a position, even when there is no event, and
 %   hit.detected is empty (never true). With Threshold, hit.detected = (hit.score > Threshold). Get a
 %   threshold for a chosen false-alarm rate from dasim.calibrate, with the same device, Duration,

@@ -37,15 +37,30 @@ Positions are distances along the fibre in metres. A complete script is `example
 |---|---|
 | `dasim.device` | Interrogator and fibre parameters from a profile (default `generic`); every default carries a tag |
 | `dasim.fiber` | Random Rayleigh scatterers of the fibre |
-| `dasim.event` | Specification of an event (type, position, width, coupling, optional waveform parameters) |
+| `dasim.event` | Specification of an event (type, position, width, coupling, optional waveform parameters, optional `Speed`/`Direction`) |
 | `dasim.simulate` | Coherent phi-OTDR recording (waterfall) with zero or more events |
 | `dasim.process` | Recovers the elongation dL(z,t); position axis corrected by the pulse-kernel delay |
 | `dasim.detect` | Strongest event: position and score; optional `Threshold` |
+| `dasim.comparePath` | Detected position against the true path of an event (moving or not) |
 | `dasim.calibrate` | Threshold for a chosen false-alarm rate from background-only runs |
 | `dasim.plotWaterfall` | Waterfall and band energy per channel |
 | `dasim.dataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
 
-Event types: sine (calibration), walking, running, digging, climbing, vehicle, animal, background, custom.
+Event types: sine (calibration), walking, running, digging, climbing, vehicle, vehicle_static, animal, background, custom.
+
+**Moving events** (`Speed` in m/s, default 0; `Direction` +1 or -1). The source is at x(t) = Position + Direction*Speed*(t - T/2); Position is where it is
+at mid-recording. Walking, running and animal: every step is its own impact at the position the walker has at that moment (the stride is
+Speed*StepInterval). Vehicle with `Speed > 0`: a section (4 m wide by default) with broadband noise whose power falls with frequency plus a weak engine tone,
+moving along the fibre; a channel sees it for about (Width + GaugeLength)/Speed. `Speed = 0` gives exactly the old result (the match with the
+original engine is unchanged); a vehicle with `Speed = 0` and `vehicle_static` are the old, static vehicle (not validated). The event may leave
+the fibre during the recording. `rec.truth(i).Path` is the position against time. `dasim.detect` still returns ONE position (the channel with
+the largest energy over the whole recording): for a moving source that is a point of its path, not its position at a given time
+(`dasim.comparePath` gives the distance to the path and to the mid-recording position).
+
+```matlab
+rec = dasim.simulate(dev, dasim.event("vehicle", Position=75, Speed=10), Duration=6);
+hit = dasim.detect(dasim.process(rec));   c = dasim.comparePath(hit, rec.truth);   % c.InsidePathRange, c.DistanceToPath
+```
 
 ## Device table (profile `generic`)
 
@@ -104,7 +119,10 @@ D    = dasim.readDataset("data/set1.h5");                                % D.dL 
 Eight classes: walking, running, digging, climbing, vehicle, animal, background (environmental noise) and rest (no event).
 Seed, position, coupling and StartDistance change from window to window and are written to the CSV
 (id, window, class, position_m, source_position_m, snr_db, coupling, start_distance_m, seed, profile, split) together with the
-waveform parameters drawn for the window (step_interval_s, ring_hz, decay_s, sway_hz, vehicle_speed_ms, engine_hz).
+waveform parameters drawn for the window (step_interval_s, ring_hz, decay_s, sway_hz, vehicle_speed_ms, engine_hz, spectral_slope)
+and the movement (speed_ms, direction). Walking, running and vehicle move by default (`Moving=true`; speed drawn from the range measured on the
+labels of the Brno dev recordings, `[MEASURED: Brno labels]`); `Moving=false` keeps every source in place as in version 0.1. position_m is the
+source position at the middle of the window.
 The split column (train / validation / test) is made per class; every window has its own seed, so no fibre is in two splits.
 HDF5: `/dL` (window x time x channel, metres), `/t`, `/z`. A very small sample (24 windows, 2 MB) is in `data/sample`;
 larger data sets are not committed (`data/` is ignored by git except the sample).
@@ -130,9 +148,10 @@ about 1 m deep beside a pavement) and few recordings: this is a check, not a pro
 
 | class | status | summary |
 |---|---|---|
-| walking | partly validated | step interval, burst width, spectrum centroid and slope match; the ring frequency was too high, so the data-set range is now 8-39 Hz `[FITTED: Brno, 6 events; checked on 5]`. Spatial width does not match (real 1-3 m, simulated 6-22 m; depends on the assumed gauge length) |
+| walking | partly validated (moving walker added: footsteps follow the path, features unchanged) | step interval, burst width, spectrum centroid and slope match; the ring frequency was too high, so the data-set range is now 8-39 Hz `[FITTED: Brno, 6 events; checked on 5]`. Spatial width does not match (real 1-3 m, simulated 6-22 m; depends on the assumed gauge length) |
 | running | not changed | one recording; step interval matches, the rest is too uncertain to change |
-| vehicle | **not validated** | passage time and spectrum are wrong (events do not move; a moving source with a speed is planned) |
+| vehicle, `Speed=0` or `vehicle_static` | **not validated** | passage time and spectrum are wrong (the source does not move) |
+| vehicle, moving (`Speed>0`) | partly validated, **tuned on the dev recordings** | passage time, peak frequency and spectrum slope now fall inside the real range of the dev events; spatial width does not match (depends on the assumed gauge length); the 2 held-out events had been looked at, so they are not an independent test (`validation/README.md`) |
 | climbing | **not validated** | the dataset's fence class mixes climbing and knocking; no climbing event could be identified |
 | digging | **not validated** | the dataset's construction recording is machine work, not hand digging |
 | animal, background | not tested | no real data |
@@ -142,7 +161,8 @@ energy below 8 Hz; see `validation/README.md`), polarization and laser-noise eff
 
 ## Limits (version 0.1)
 
-- One fibre, one event per detection; `detect` returns only the strongest event.
+- One fibre, one event per detection; `detect` returns only the strongest event (one position, also for a moving source).
+- Moving sources: the position of a moving walker is that of each step; a moving vehicle has no distance-dependent amplitude and no change of speed; digging and climbing do not move.
 - Not included: polarization fading, laser phase noise, soil propagation, a trained classifier, a GUI, Simulink.
 - The elongation must stay within +-pi of phase (`out.MaxDL`); larger events wrap.
 - Memory: simulation needs about 4.5 times the stored waterfall; `dasim.device` refuses a recording above `MemoryLimitGB`.

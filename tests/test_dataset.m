@@ -118,15 +118,16 @@ classdef test_dataset < matlab.unittest.TestCase
 
         function testWaveformVariationIsDrawnAndSaved(tc)
             L = tc.D.labels;
-            cols = ["step_interval_s" "ring_hz" "decay_s" "sway_hz" "vehicle_speed_ms" "engine_hz"];
+            cols = ["step_interval_s" "ring_hz" "decay_s" "sway_hz" "vehicle_speed_ms" "engine_hz" "spectral_slope"];
             verifyTrue(tc, all(ismember(cols, string(L.Properties.VariableNames))));
-            names = ["StepInterval" "RingFrequency" "DecayTime" "SwayFrequency" "VehicleSpeed" "EngineFrequency"];
+            names = ["StepInterval" "RingFrequency" "DecayTime" "SwayFrequency" "VehicleSpeed" "EngineFrequency" "SpectralSlope"];
             for cls = ["walking" "running" "digging" "climbing" "vehicle" "animal"]
                 P = dasim.internal.eventParams(cls);
                 rows = L.class == cls;
                 for j = 1:numel(cols)
                     v = L.(cols(j))(rows);
-                    if any(names(j) == P.Names)
+                    % the moving vehicle (default) has no pass envelope, so vehicle_speed_ms is empty for it
+                    if any(names(j) == P.Names) && ~(cls == "vehicle" && names(j) == "VehicleSpeed")
                         r = P.Range.(names(j));
                         verifyGreaterThanOrEqual(tc, min(v), r(1), sprintf('%s %s', cls, names(j)));
                         verifyLessThanOrEqual(tc, max(v), r(2), sprintf('%s %s', cls, names(j)));
@@ -139,9 +140,37 @@ classdef test_dataset < matlab.unittest.TestCase
             verifyTrue(tc, all(isnan(L.ring_hz(L.class == "rest" | L.class == "background"))));
         end
 
+        function testMovingSources(tc)
+            L = tc.D.labels;
+            for cls = ["walking" "running" "vehicle"]
+                r = dasim.internal.speedRange(cls);
+                v = L.speed_ms(L.class == cls);  dr = L.direction(L.class == cls);
+                verifyTrue(tc, all(v >= r(1) & v <= r(2)), char(cls));
+                verifyGreaterThan(tc, numel(unique(v)), 8);
+                verifyTrue(tc, all(abs(dr) == 1) && any(dr == 1) && any(dr == -1), char(cls));
+            end
+            for cls = ["digging" "climbing" "animal"]
+                verifyTrue(tc, all(L.speed_ms(L.class == cls) == 0), char(cls));
+                verifyTrue(tc, all(isnan(L.direction(L.class == cls))));
+            end
+            verifyTrue(tc, all(isnan(L.speed_ms(L.class == "rest" | L.class == "background"))));
+            % Moving=false: same waveform draws as before, no speed
+            f = fullfile(tc.Dir, 'still.h5');
+            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=false, Seed=4);
+            S = dasim.readDataset(f).labels;
+            verifyTrue(tc, all(S.speed_ms == 0));
+            verifyTrue(tc, all(isnan(S.spectral_slope)) && all(~isnan(S.vehicle_speed_ms(S.class == "vehicle"))));
+            f2 = fullfile(tc.Dir, 'moves.h5');
+            dasim.dataset(tc.Dev, f2, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=true, Seed=4);
+            M = dasim.readDataset(f2).labels;
+            w = S.class == "walking";                                    % the walking parameters are the same with and without speed
+            verifyEqual(tc, M.ring_hz(w), S.ring_hz(w));
+            verifyEqual(tc, M.position_m, S.position_m);
+        end
+
         function testVariationOffUsesTheOriginalValues(tc)
             f = fullfile(tc.Dir, 'novar.h5');
-            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Variation=false);
+            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Variation=false, Moving=false);
             L = dasim.readDataset(f).labels;
             verifyEqual(tc, L.ring_hz(L.class == "walking"), repmat(30, 3, 1));
             verifyEqual(tc, L.step_interval_s(L.class == "walking"), repmat(1/1.8, 3, 1), 'RelTol', 1e-12);   % CSV keeps 15 digits

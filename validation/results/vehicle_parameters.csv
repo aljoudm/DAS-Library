@@ -1,2 +1,2 @@
 class,parameter,feature,R2,curLo,curHi,propLo,propHi,nLocked,lockedInCurrent,lockedInProposed
-vehicle,EngineFrequency,peakHz,0.952019239269413,12,45,15.5611398336925,48.3543123815801,2,1,2
+vehicle,EngineFrequency,peakHz,0.952019239269413,16,48,15.5611398336925,48.3543123815801,2,2,2

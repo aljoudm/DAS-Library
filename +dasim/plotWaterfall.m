@@ -7,7 +7,7 @@ function fig = plotWaterfall(out, hit, opts)
 %
 %   Top: |dL| in nm against distance (x) and time (y). Bottom: band energy per channel (nm^2) from
 %   dasim.detect, with the detected position. Truth (optional, rec.truth): true event positions are
-%   drawn as dashed lines. Visible=false creates the figure without showing it (for saving).
+%   drawn as markers (a moving event: its path, a white line against time, where it is on the fibre). Visible=false creates the figure without showing it (for saving).
 
 arguments
     out (1,1) struct
@@ -45,6 +45,10 @@ plot(ax1, hit.position, out.t(end), 'v', 'MarkerFaceColor', 'r', 'MarkerEdgeColo
 if ~isempty(opts.Truth)
     for i = 1:numel(opts.Truth)
         plot(ax1, opts.Truth(i).Position, out.t(1), '^', 'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'k', 'MarkerSize', 9);
+        if isfield(opts.Truth, 'Speed') && opts.Truth(i).Speed > 0
+            pp = opts.Truth(i).Path;  pp(~opts.Truth(i).OnFiber) = NaN;
+            plot(ax1, pp, out.t, 'w:', 'LineWidth', 1.5);
+        end
     end
 end
 

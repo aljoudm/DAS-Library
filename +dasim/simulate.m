@@ -22,7 +22,11 @@ function rec = simulate(dev, events, opts)
 %   rec.field  complex single [NumChannels x pulses], measured field (sqrt(W)), rows = distance
 %   rec.z [m]  channel positions         rec.t [s]  slow time
 %   rec.truth  one entry per event: Type, Position, Width, Coupling, dL (elongation [m] vs t),
-%              PositionAlongFiber (= Position + StartDistance)
+%              PositionAlongFiber (= Position + StartDistance), Speed, Direction,
+%              Path [m] (1 x pulses: position of the source against time, window coordinates; constant for an event that stays),
+%              OnFiber (1 x pulses, true while the stretched section overlaps the fibre),
+%              StepTimes, StepPositions (impact types: time and position of every impact; empty for the others).
+%              Position is where the source is at mid-recording. A moving event (dasim.event Speed > 0) may leave the fibre.
 %   rec.dev, rec.Seed, rec.Duration, rec.StartDistance, rec.Noise
 
 arguments
@@ -50,8 +54,13 @@ need = {'Type', 'Position', 'Width', 'Coupling', 'Frequency', 'Amplitude', 'Wave
 if ~isstruct(events) || ~all(isfield(events, need))
     error('dasim:simulate:badEvents', 'Events must come from dasim.event (a struct or a struct array).');
 end
+speed = zeros(1, numel(events));  dirn = ones(1, numel(events));
 for i = 1:numel(events)
-    dasim.internal.checkEventInside(dev, events(i).Position, events(i).Width, events(i).Type);
+    if isfield(events, 'Speed'), speed(i) = events(i).Speed; end
+    if isfield(events, 'Direction'), dirn(i) = events(i).Direction; end
+    if speed(i) == 0      % a moving event only has to be on the fibre at some time (checked below)
+        dasim.internal.checkEventInside(dev, events(i).Position, events(i).Width, events(i).Type);
+    end
 end
 Np = dasim.internal.numPulses(dev, opts.Duration);
 dasim.internal.checkMemory(dev, opts.Duration);
@@ -65,17 +74,48 @@ t = (0:Np-1) / dev.PulseRate;
 Nfine = dev.NumChannels * dev.Oversampling;
 sEv = RandStream('mt19937ar', 'Seed', opts.Seed + 1);
 
-truth = struct('Type', {}, 'Position', {}, 'Width', {}, 'Coupling', {}, 'dL', {}, 'PositionAlongFiber', {});
-ramp  = zeros(Nfine, numel(events));
-phi_t = zeros(numel(events), Np);
+Tdur = Np / dev.PulseRate;
+Lsim = dev.NumChannels * dev.Oversampling * dev.FineSpacing;
+truth = struct('Type', {}, 'Position', {}, 'Width', {}, 'Coupling', {}, 'dL', {}, 'PositionAlongFiber', {}, 'Speed', {}, ...
+               'Direction', {}, 'Path', {}, 'OnFiber', {}, 'StepTimes', {}, 'StepPositions', {});
+% components of the stretch: a fixed section (ramp column, elongation row) or a section that moves with the event (path)
+rampS = cell(1, 0);  phiS = cell(1, 0);          % fixed sections: one per static event, one per step of a moving walker
+pathPos = cell(1, 0);  pathW = zeros(1, 0);  phiP = cell(1, 0);   % moving sections
+zf = F.z_fine(:);
+sec = @(pos, w) min(max((zf - (pos - w/2)) / w, 0), 1);
 for i = 1:numel(events)
     e = events(i);
-    dL = dasim.internal.waveform(e, t, sEv, dev);
+    [dL, comp] = dasim.internal.waveform(e, t, sEv, dev);
+    path = e.Position + dirn(i) * speed(i) * (t - Tdur/2);
+    onF = path + e.Width/2 > 0 & path - e.Width/2 < Lsim;
+    if speed(i) > 0 && ~any(onF)
+        error('dasim:event:outsideFiber', 'Event "%s" (Speed %.4g m/s) is never on the fibre (0 to %.6g m) during the recording.', e.Type, speed(i), Lsim);
+    end
     truth(i).Type = e.Type;  truth(i).Position = e.Position;  truth(i).Width = e.Width;
     truth(i).Coupling = e.Coupling;  truth(i).dL = dL;  truth(i).PositionAlongFiber = e.Position + opts.StartDistance;
-    phi_t(i, :) = dev.StrainPhaseFactor * dL;
-    ramp(:, i)  = min(max((F.z_fine(:) - (e.Position - e.Width/2)) / e.Width, 0), 1);
+    truth(i).Speed = speed(i);  truth(i).Direction = dirn(i);  truth(i).Path = path;  truth(i).OnFiber = onF;
+    truth(i).StepTimes = [];  truth(i).StepPositions = [];
+    if ~isempty(comp)
+        truth(i).StepTimes = comp.tk;
+        truth(i).StepPositions = e.Position + dirn(i) * speed(i) * (comp.tk - Tdur/2);
+    end
+    if speed(i) == 0
+        phiS{end+1} = dev.StrainPhaseFactor * dL;  %#ok<AGROW>
+        rampS{end+1} = sec(e.Position, e.Width);  %#ok<AGROW>
+    elseif ~isempty(comp)                                % moving walker: every step is a fixed impact where it fell
+        for j = 1:numel(comp.tk)
+            pj = truth(i).StepPositions(j);
+            if pj + e.Width/2 > 0 && pj - e.Width/2 < Lsim && any(comp.Dk(j, :))
+                phiS{end+1} = dev.StrainPhaseFactor * comp.Dk(j, :);  %#ok<AGROW>
+                rampS{end+1} = sec(pj, e.Width);  %#ok<AGROW>
+            end
+        end
+    else                                                 % continuous moving source
+        pathPos{end+1} = path;  pathW(end+1) = e.Width;  phiP{end+1} = dev.StrainPhaseFactor * dL;  %#ok<AGROW>
+    end
 end
+ramp  = [rampS{:}];
+phi_t = vertcat(phiS{:});
 p = dasim.internal.pulseShape(dev);
 
 %% ---- waterfall: one trace per pulse ----
@@ -83,12 +123,16 @@ E = complex(zeros(dev.NumChannels, Np, 'single'));
 os = dev.Oversampling;
 tStart = tic;
 step = max(1, round(Np / 10));
+nS = size(ramp, 2);  nP = numel(pathPos);
 for m = 1:Np
     h = F.h0;
-    if ~isempty(events)
+    if nS + nP > 0
         phi = zeros(size(F.h0));
-        for i = 1:numel(events)
-            phi = phi + ramp(:, i) * phi_t(i, m);
+        for i = 1:nS
+            if phi_t(i, m) ~= 0, phi = phi + ramp(:, i) * phi_t(i, m); end
+        end
+        for i = 1:nP
+            phi = phi + sec(pathPos{i}(m), pathW(i)) * phiP{i}(m);
         end
         h = F.h0 .* exp(1j * phi);
     end

@@ -17,11 +17,24 @@ function ev = event(type, opts)
 %   VehicleSpeed, EngineFrequency; see dasim.internal.eventParams for which type has which). Off by default: without
 %   Params the waveforms are those of the original. dasim.dataset draws them per window.
 %
+%   MOVING EVENTS. Speed [m/s] (default 0 = the event stays at Position, exactly as before) and Direction (+1 towards larger
+%   distance, default; -1 the other way). The source position is
+%       x(t) = Position + Direction * Speed * (t - T/2)        T = Duration; Position = where the source is at mid-recording
+%   walking, running, animal: every step is its own impact at the position the walker has at that moment, x(t_j), and stays
+%   there (the stride is Speed*StepInterval); one waveform is NOT slid along the fibre.
+%   vehicle: a section of Width [m] (default 4 m when Speed > 0, [ASSUMED]) carrying broadband noise whose power falls with
+%   frequency plus a weak engine tone, moving along the fibre. A channel sees it for about (Width + GaugeLength)/Speed.
+%   vehicle with Speed = 0 is the OLD vehicle (Gaussian pass + tone, 30 m wide, not validated); "vehicle_static" is always the old one.
+%   sine and custom can move too. digging and climbing are stationary (Speed must be 0). The event may leave the fibre
+%   during the recording (no error; it then has no effect); it must be on the fibre at some time, else dasim:event:outsideFiber.
+%   dasim.simulate returns the path in rec.truth(i).Path (position against time).
+%
 %   Types and status of their model:
 %     sine      calibration (default 100 Hz, 30 nm, width 10 m)           DAS-Simulation define_events.m
 %     walking   footsteps 1.8/s, 30 Hz damped rings, width 5 m           DAS-Simulation define_events.m (model assumption)
 %     digging   strikes every 1.2 s, 120 Hz rings, width 3 m             DAS-Simulation define_events.m (model assumption)
-%     vehicle   Gaussian pass + 25 Hz engine, width 30 m                 DAS-Simulation define_events.m (model assumption); NOT validated against real recordings: passage time and spectrum are wrong (validation/)
+%     vehicle   Gaussian pass + 25 Hz engine, width 30 m                 DAS-Simulation define_events.m (model assumption); with Speed = 0 NOT validated: passage time and spectrum are wrong (validation/). Speed > 0: new moving model, tuned on the Brno dev recordings
+%     vehicle_static  the old vehicle, never moves                           same as vehicle with Speed = 0
 %     running   faster, stronger, higher-frequency steps, width 5 m      full-das das_waveform.m  [ASSUMED] no source
 %     climbing  irregular grips plus a 2 Hz sway, width 3 m              full-das das_waveform.m  [ASSUMED] no source
 %     animal    weak fast steps, width 4 m                               full-das das_waveform.m  [ASSUMED] no source
@@ -37,10 +50,12 @@ arguments
     opts.Amplitude = []
     opts.Waveform = []
     opts.Params = []
+    opts.Speed = 0
+    opts.Direction = 1
 end
 
-types  = ["sine" "walking" "digging" "vehicle" "running" "climbing" "animal" "background" "custom"];
-widths = [10     5         3         30        5         3          4        50           5];
+types  = ["sine" "walking" "digging" "vehicle" "running" "climbing" "animal" "background" "custom" "vehicle_static"];
+widths = [10     5         3         30        5         3          4        50           5        30];
 type = lower(type);
 k = find(types == type, 1);
 if isempty(k)
@@ -55,7 +70,17 @@ isNum = @(x) isnumeric(x) && isscalar(x) && isreal(x) && isfinite(x);
 if ~isNum(opts.Position)
     error('dasim:event:badValue', 'Position must be one finite number (metres).');
 end
+if ~isNum(opts.Speed) || opts.Speed < 0
+    error('dasim:event:badValue', 'Speed must be one finite number >= 0 (m/s).');
+end
+if ~(isNum(opts.Direction) && (opts.Direction == 1 || opts.Direction == -1))
+    error('dasim:event:badValue', 'Direction must be +1 or -1.');
+end
+if opts.Speed > 0 && ~ismember(type, ["sine" "walking" "running" "animal" "vehicle" "custom"])
+    error('dasim:event:notMovable', 'Event "%s" cannot move (Speed must be 0). Moving types: sine, walking, running, animal, vehicle, custom.', type);
+end
 width = widths(k);
+if type == "vehicle" && opts.Speed > 0, width = 4; end            % [ASSUMED] width of a moving vehicle's source
 if ~isempty(opts.Width), width = opts.Width; end
 if ~isNum(width) || width <= 0
     error('dasim:event:badValue', 'Width must be one positive number (metres).');
@@ -104,5 +129,5 @@ elseif ~isempty(opts.Waveform)
 end
 
 ev = struct('Type', type, 'Position', opts.Position, 'Width', width, 'Coupling', opts.Coupling, ...
-            'Frequency', freq, 'Amplitude', amp, 'Waveform', {opts.Waveform}, 'Params', {params});
+            'Frequency', freq, 'Amplitude', amp, 'Waveform', {opts.Waveform}, 'Params', {params}, 'Speed', opts.Speed, 'Direction', opts.Direction);
 end

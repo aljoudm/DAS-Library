@@ -16,6 +16,7 @@ Simulated: the same features, 40 windows per class and two devices (A: `generic`
 2.5 W so that its SNR equals that of A), natural variation of `dasim.event` on.
 
 ## Which recordings were used for what
+(The walking ring-frequency range and the moving-vehicle ranges were fitted on dev recordings only.)
 - "dev" recordings were used to propose ranges, "locked" recordings were kept out of the proposal (chosen before this study in another project):
   walking: dev `walking2_2023-04-17T122153`, locked `walking_2023-04-17T121933`; vehicle: dev 3 recordings, locked `auto4_2023-06-06T144655`.
 - Running has one recording: events with an even curve number play "dev", the others "locked" (weak evidence: one session, same people).
@@ -26,11 +27,43 @@ Simulated: the same features, 40 windows per class and two devices (A: `generic`
 | class | status | what was found |
 |---|---|---|
 | walking | partly validated; one range changed | step interval, burst width, spectrum centroid and slope match. Ring frequency was too high: range for the data sets changed to 8-39 Hz `[FITTED: Brno, 6 events; checked on 5]` (event defaults unchanged). **Not matching:** spatial width (real 1-3 m, simulated 6-22 m; with a 4 m gauge 2-5 m), burst decay of the locked events slightly longer, regularity of the steps. |
-| vehicle | **not validated: passage time and spectrum are wrong** | simulated passage at one channel 0.4-1.3 s, real median 0.13 s (0.10-0.63); simulated spectrum is one tone over a flat floor, real is broad and falls steeply. Needs a moving source with a real Speed (first task after the abstract). Not patched. |
+| vehicle, static (`Speed=0`, `vehicle_static`) | **not validated: passage time and spectrum are wrong** | simulated passage at one channel 0.4-1.3 s, real median 0.13 s (0.10-0.63); simulated spectrum is one tone over a flat floor, real is broad and falls steeply. Left as it was. |
+| vehicle, moving (`Speed>0`) | partly validated, **tuned on the dev recordings** | see "Moving sources" below |
 | running | not changed | one recording; step interval matches (0.36 s); ring frequency and burst decay differ, evidence too thin to change anything. |
 | climbing | **not validated** | "fence" mixes climbing and knocking on fences (paper). The 12 short events (0.3-0.5 s) are knocks ("fence impacts", high frequency, near the noise, one every 1.4 s); the two long events (one each in `plot_` and `kopani_plot_`) are single events of unclear type. `results/fence_description.csv` describes them; nothing was compared or tuned. |
 | digging | **not validated with this dataset** | the Brno "construction" recording is machine work for a new laboratory, not a person digging by hand. |
 | animal, background | not tested | no data. |
+
+## Moving sources (version 0.2)
+`dasim.event(..., Speed=, Direction=)`: walking steps fall at their own positions along the path; a moving vehicle is broadband noise with a maximum at
+`EngineFrequency`, falling as f^-SpectralSlope above it, plus a weak tone, in a 4 m wide section moving along the fibre. Equations: see `help dasim.event`.
+`runValidation` writes `results/moving_walking.csv`, `results/moving_vehicle.csv` and the figures `paper_waterfalls.png` (real | new simulation, same axes),
+`moving_compare.png` (real | old | new) and `moving_spectra.png`.
+
+**What was tuned, and on what.** Speed ranges are measured from the label curves of the dev recordings (`dasim.internal.speedRange`).
+The moving vehicle's `EngineFrequency` [16 48] Hz and `SpectralSlope` [4 8] were chosen from the 16 dev vehicle events only (peak frequency 18-46 Hz, spectrum slope -4.3 to -0.6;
+the slope range was picked by a search over simulated windows for the best coverage of the dev slopes). The 2 held-out vehicle events (`auto4_2023-06-06T144655`)
+had already been looked at in the earlier study, so they are **not an independent test**: they are shown for information only.
+No tuning used them.
+
+Device B, simulated 5 / 50 / 95 %, against real dev events (min / median / max, n = 16), vehicle:
+
+| feature | real dev | old (static) | new (moving) | dev events inside the new 5-95 % |
+|---|---|---|---|---|
+| passage time at a channel [s] | 0.10 / 0.13 / 0.63 | 0.42 / 0.66 / 1.3 | 0.11 / 0.15 / 0.30 | 10 of 16 |
+| spectrum slope 10-100 Hz | -4.3 / -2.3 / -0.6 | -0.8 / -0.4 / 0.0 | -4.6 / -2.8 / -0.9 | 15 of 16 |
+| peak frequency [Hz] | 18 / 30 / 46 | 9.9 / 27 / 44 | 18 / 32 / 44 | 15 of 16 |
+| spatial width [m] | 1.0 / 1.0 / 4.1 | 21 / 24 / 26 | 7 / 8 / 10 (gauge 4 m: 3.0 / 3.5 / 5.0) | 0 of 16 |
+| band 80-200 Hz share | 0.001 / 0.018 / 0.19 | 0.015 / 0.051 / 0.18 | 0.001 / 0.005 / 0.028 | 13 of 16 |
+
+The passage time and the width depend mainly on the gauge length (about (Width + Gauge)/Speed and Gauge), which is not in the data files: with an assumed
+10 m gauge the width stays 2-8 times too large, with 4 m it fits. Held-out (2 events, not independent): slope 0 of 2 and passage 0 of 2 inside the 5-95 % range
+(both at its edge, 0.108 and 0.31 s against 0.11-0.30 s), peak 1 of 2.
+**Still wrong or unclear:** the real vehicle waterfall shows short scattered bursts over loud fixed channels, not a clean diagonal band (the labelled
+curves are hand-drawn and wiggly); the real spectrum has less energy above 80 Hz than ours; spatial width (above); amplitude does not change with distance or speed.
+
+Walking: a moving walker changes none of the scale-free features measurably (steps 1.1-1.9 m/s move 9-15 m in 8 s, less than the gauge):
+interval, burst decay, spectrum and width are those of the static walker (`results/moving_walking.csv`). The gain is the waterfall: steps follow the path as in the real data.
 
 ## Low frequencies (report only, nothing changed)
 Our analysis starts at 8 Hz. Real walking was repeated with a 2-200 Hz band (`checkLowBand.m`, `results/walking_lowband_check.csv`):
