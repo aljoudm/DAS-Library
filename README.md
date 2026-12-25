@@ -11,10 +11,10 @@ physics: with the same parameters and seed the result is identical to the origin
 
 ## Install
 
-Copy the folder and add it to the path (the folder that contains `+dasim`):
+Copy the folder and add it to the path (the folder that contains `+dasim`). In MATLAB, go to that folder and run (or give the full path of the folder instead of `pwd`; quote it if it has spaces):
 
 ```matlab
-addpath("path/to/DAS-Library")
+addpath(pwd)
 ```
 
 Developed and tested on MATLAB R2026a (Windows) only. The code uses `arguments` blocks and name=value calls,
@@ -31,7 +31,7 @@ hit = dasim.detect(out);                                            % hit.positi
 dasim.plotWaterfall(out, hit)
 ```
 
-Positions are distances along the fibre in metres. A complete script is `examples/ex01_first_event.m`.
+Positions are distances along the fibre in metres. The shortest first run is `examples/ex00_start_here.m` (about 10 seconds); a complete script is `examples/ex01_first_event.m`; `dasim.about()` lists the functions and where to start.
 
 ## Functions
 
@@ -46,6 +46,8 @@ Positions are distances along the fibre in metres. A complete script is `example
 | `dasim.comparePath` | Detected position against the true path of an event (moving or not) |
 | `dasim.calibrate` | Threshold for a chosen false-alarm rate from background-only runs |
 | `dasim.plotWaterfall` | Waterfall and band energy per channel |
+| `dasim.channelBaseline` | Quiet level of every channel from earlier quiet recordings, for `dasim.detect(out, Baseline=base)` (off by default) |
+| `dasim.about` | Version, the functions with one line each, where to start |
 | `dasim.importRecording` | A real recording (matrix or HDF5 dataset) in the structure of `dasim.process`; unknown gauge or units are stored as "unknown" |
 | `dasim.noiseFromRecording` | Noise model measured from a quiet recording; `dasim.simulate(..., NoiseModel=nm)` uses it |
 | `dasim.dataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
@@ -62,6 +64,7 @@ the largest energy over the whole recording): for a moving source that is a poin
 (`dasim.comparePath` gives the distance to the path and to the mid-recording position).
 
 ```matlab
+dev = dasim.device("generic", FiberLength=2000, PulseRate=2000);
 rec = dasim.simulate(dev, dasim.event("vehicle", Position=75, Speed=10), Duration=6);
 hit = dasim.detect(dasim.process(rec));   c = dasim.comparePath(hit, rec.truth);   % c.InsidePathRange, c.DistanceToPath
 ```
@@ -99,6 +102,8 @@ To get a yes/no answer, calibrate a threshold on background-only recordings for 
 (a probability per recording, not per hour):
 
 ```matlab
+dev = dasim.device("generic", FiberLength=400, PulseRate=2000);
+out = dasim.process(dasim.simulate(dev, dasim.event("walking", Position=150, Coupling=3), Duration=2, Seed=1));
 cal = dasim.calibrate(dev, FalseAlarmRate=0.001, NumRuns=999, Duration=2);   % at least ceil(1/0.001)-1 = 999 runs
 hit = dasim.detect(out, Threshold=cal.Threshold);                            % hit.detected is true or false
 ```
@@ -118,10 +123,14 @@ whole recording); `dasim.calibrate(..., Rule="robust")` sets the threshold from 
 (values assumed). On the Brno recordings (validation/DETECTOR_V2_RESULTS.md) blocks + robust threshold found 15 of 31 dev events (default: 7) and 12 of 24 on the locked check (default: 3), but the false-alarm rate on
 15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected (0 of 11 on dev and locked together). Normalisation did not help. The default is unchanged.
 
+**Channel baseline** (off by default). `base = dasim.channelBaseline(quietRecordings)` stores the quiet level of every channel from recordings made BEFORE use; `dasim.detect(out, Baseline=base)` divides each channel by its own quiet level (clear errors if channels, sampling rate, band or positions differ). On simulated sites with 5 % false alarms for every detector it raised the correct-detection rate from 75 to 99.8 % (clean fibre), from 20 to 76 % (assumed noisy channels) and from 42 to 94 % (measured noise model); with a baseline that was out of date for half of the noisy channels it fell to 41-59 %, below the best detector without baseline (validation/BASELINE_RESULTS.md). The simulated baseline is as fresh as possible, so these numbers are an upper limit. On the Brno recordings it could not be tested: only 5 of 31 dev events (all vehicles) and 0 of 24 locked events have an earlier quiet part of the same channels in the same recording; walking has none. Not claimed: that it works on real recordings.
+
 ### Same code on simulated and real recordings
 ```matlab
+dev = dasim.device("generic", FiberLength=400, PulseRate=2000);   ev = dasim.event("running", Position=150, Coupling=3);
 out = dasim.process(dasim.simulate(dev, ev, Duration=8, Seed=7));          % source line 1: simulated
-out = dasim.importRecording("file.h5", Dataset="/path", SamplingRate=20000, ChannelSpacing=1.02, Decimate=40);   % source line 2: real
+X = double(out.dL);   if isfile("demo.h5"), delete("demo.h5"); end;   h5create("demo.h5", "/data", size(X));   h5write("demo.h5", "/data", X);   % a stand-in file for this demo: use your own HDF5 file instead
+out = dasim.importRecording("demo.h5", Dataset="/data", SamplingRate=2000, ChannelSpacing=2);   % source line 2: a recording from a file (for a real one add Decimate=...)
 hit = dasim.detect(out);   dasim.plotWaterfall(out, hit)                    % identical for both
 ```
 `examples/ex03_same_code_two_sources.m` runs this with a recording of the public Brno dataset (you download the file). Unit and gauge of that dataset are unknown and stay "unknown";

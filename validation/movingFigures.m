@@ -31,8 +31,8 @@ for r = 1:nR
 end
 title(t1, 'Real (left) and simulated (right) waterfalls, same axes', 'FontSize', 11);
 title(t2, 'Real | old (source stays) | new (moving source): same axes, device B, each panel normalised to its own 99.5 % value', 'FontSize', 11);
-exportgraphics(fig1, fullfile(outDir, 'paper_waterfalls.png'), 'Resolution', 150);
-exportgraphics(fig2, fullfile(outDir, 'moving_compare.png'), 'Resolution', 100);
+exportgraphics(fig1, fullfile(outDir, 'paper_waterfalls.png'), 'Resolution', 300);
+exportgraphics(fig2, fullfile(outDir, 'moving_compare.png'), 'Resolution', 300);
 close(fig1);  close(fig2);
 
 % spectra
@@ -57,7 +57,7 @@ for cls = ["walking" "vehicle"]
     set(ax, 'XScale', 'log', 'YScale', 'log'); grid(ax, 'on'); xlim(ax, [8 200]); legend(ax, 'Location', 'southwest', 'FontSize', 8);
     xlabel(ax, 'frequency [Hz]'); ylabel(ax, 'power fraction per 2 Hz bin (sum = 1)'); title(ax, cls + ": normalised spectrum at the event channel (device B)");
 end
-exportgraphics(fig3, fullfile(outDir, 'moving_spectra.png'), 'Resolution', 100);
+exportgraphics(fig3, fullfile(outDir, 'moving_spectra.png'), 'Resolution', 300);
 close(fig3);
 end
 

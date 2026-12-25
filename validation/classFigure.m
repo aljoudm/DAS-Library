@@ -54,7 +54,7 @@ hl = plot(ax, fg, movmean(R{q}.psd, 3), '-', 'Color', [0.8 0 0], 'LineWidth', 2,
 set(ax, 'XScale', 'log', 'YScale', 'log'); grid(ax, 'on'); legend(ax, 'Location', 'southwest', 'FontSize', 8);
 xlabel(ax, 'frequency [Hz]'); ylabel(ax, 'power fraction per 2 Hz bin (sum = 1)'); title(ax, 'Normalised spectrum at the event channel (8-200 Hz)');
 xlim(ax, [8 200]);
-exportgraphics(fig, outFile, 'Resolution', 90);
+exportgraphics(fig, outFile, 'Resolution', 300);
 close(fig);
 end
 
