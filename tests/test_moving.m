@@ -6,7 +6,7 @@ classdef test_moving < matlab.unittest.TestCase
     end
     methods (TestClassSetup)
         function setup(tc)
-            tc.OldPath = addpath(fileparts(fileparts(mfilename('fullpath'))));
+            tc.OldPath = addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox'));
             tc.Dev = dasim.device("generic", FiberLength=150, PulseRate=2000);
         end
     end

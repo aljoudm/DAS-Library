@@ -4,7 +4,7 @@ tests = functiontests(localfunctions);
 end
 
 function setupOnce(tc)
-tc.TestData.oldPath = addpath(fileparts(fileparts(mfilename('fullpath'))));
+tc.TestData.oldPath = addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox'));
 rs = RandStream('mt19937ar', 'Seed', 11);  n = 60;
 recs = cell(1, n);  labs = cell(1, n);
 for i = 1:n

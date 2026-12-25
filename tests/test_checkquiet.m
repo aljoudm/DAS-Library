@@ -4,7 +4,7 @@ tests = functiontests(localfunctions);
 end
 
 function setupOnce(tc)
-tc.TestData.oldPath = addpath(fileparts(fileparts(mfilename('fullpath'))));
+tc.TestData.oldPath = addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox'));
 end
 
 function teardownOnce(tc)

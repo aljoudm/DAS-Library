@@ -4,7 +4,7 @@ tests = functiontests(localfunctions);
 end
 
 function setupOnce(tc)
-root = fileparts(fileparts(mfilename('fullpath')));
+root = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox');
 tc.TestData.root = root;
 tc.TestData.oldPath = addpath(root);
 tc.applyFixture(matlab.unittest.fixtures.SuppressedWarningsFixture('dasim:device:wavelengthNotUpdated'));
@@ -18,7 +18,7 @@ end
 function testMatchesOriginalEngine(tc)
 % Same parameters and seed as the saved original run: L=2000 m, PRF=2000 Hz, 2000 pulses, seed 42,
 % events sine/walking/digging/vehicle at 0.2/0.4/0.6/0.8 L, NO position correction.
-a = load(fullfile(tc.TestData.root, 'tests', 'reference', 'ref_original_L2000_seed42.mat'));
+a = load(fullfile(fileparts(tc.TestData.root), 'tests', 'reference', 'ref_original_L2000_seed42.mat'));
 ref = a.ref;
 dev = dasim.device("generic", FiberLength=2000, PulseRate=2000);
 ev = [dasim.event("sine", Position=400), dasim.event("walking", Position=800), ...

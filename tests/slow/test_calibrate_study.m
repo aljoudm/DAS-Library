@@ -11,7 +11,7 @@ classdef test_calibrate_study < matlab.unittest.TestCase
 
     methods (TestClassSetup)
         function addRoot(tc)
-            root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+            root = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'toolbox');
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
         end
     end

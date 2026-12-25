@@ -4,7 +4,7 @@ tests = functiontests(localfunctions);
 end
 
 function setupOnce(tc)
-root = fileparts(fileparts(mfilename('fullpath')));
+root = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox');
 tc.TestData.root = root;
 tc.TestData.oldPath = addpath(root);
 tc.TestData.c = 299792458;
@@ -19,7 +19,7 @@ end
 %% ---------------------------------------------------------------- reference
 function testMatchesOriginalEngineParameters(tc)
 % Same parameters as the original engine run saved in tests/reference.
-a = load(fullfile(tc.TestData.root, 'tests', 'reference', 'ref_original_L2000_seed42.mat'));
+a = load(fullfile(fileparts(tc.TestData.root), 'tests', 'reference', 'ref_original_L2000_seed42.mat'));
 P = a.ref.P;
 dev = dasim.device("generic", FiberLength=2000, PulseRate=2000);
 pairs = {'PulseWidth','tau'; 'SamplingRate','fs'; 'ChannelSpacing','dz_adc'; 'Resolution','dz_res'; ...

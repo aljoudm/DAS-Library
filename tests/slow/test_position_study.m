@@ -7,7 +7,7 @@ tests = functiontests(localfunctions);
 end
 
 function setupOnce(tc)
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'toolbox');
 tc.TestData.root = root;
 tc.TestData.oldPath = addpath(root);
 end

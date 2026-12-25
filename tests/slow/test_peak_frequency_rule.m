@@ -4,7 +4,7 @@ classdef test_peak_frequency_rule < matlab.unittest.TestCase
     % Bounds were set after the first run (96.3 % before, 49.1 % after, chance 16.7 %), with margin; after the walking range change 46.3 %.
     methods (TestClassSetup)
         function addRoot(tc)
-            root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+            root = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'toolbox');
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
         end
     end

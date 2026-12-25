@@ -1,4 +1,4 @@
-function T = librarySize(origRoot, dasimRoot)
+function T = librarySize(origRoot, dasimRoot)   % dasimRoot = the toolbox folder (the one that contains +dasim)
 %LIBRARYSIZE  Non-blank, non-comment lines of .m files: all of dasim (+dasim, tests and examples excluded) and the original folders it replaces.
 %   Original: the frozen engine (third_party/das_engine, every file) and the window/waveform helpers (src/das/das_window.m, das_waveform.m).
 arguments

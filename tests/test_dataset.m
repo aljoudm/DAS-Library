@@ -10,7 +10,7 @@ classdef test_dataset < matlab.unittest.TestCase
 
     methods (TestClassSetup)
         function build(tc)
-            root = fileparts(fileparts(mfilename('fullpath')));
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'toolbox');
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
             tc.Dir = tempname;  mkdir(tc.Dir);
             tc.addTeardown(@() rmdir(tc.Dir, 's'));

@@ -11,7 +11,7 @@ arguments
     cacheDir (1,1) string = fullfile(tempdir, 'valcache')
 end
 here = fileparts(mfilename('fullpath'));
-addpath(fileparts(here));  addpath(here);
+addpath(fullfile(fileparts(here), 'toolbox'));  addpath(here);
 if ~isfolder(cacheDir), mkdir(cacheDir); end
 outFig = fullfile(here, 'figures');  outRes = fullfile(here, 'results');
 if ~isfolder(outFig), mkdir(outFig); end
