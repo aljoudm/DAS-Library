@@ -1,13 +1,10 @@
-function A = alarmsFromBlocks(Eb, p)
+function A = alarmsFromBlocks(Eb, p, Z)
 %ALARMSFROMBLOCKS  List of alarms (tracks) from block energies Eb [channels x blocks] (already divided by the channel baseline if one is used). Used by dasim.detect(Alarms=true).
 %   p fields: LocalWindow (channels, half width of the neighbourhood median), Smooth (channels), Persist (blocks), MinSep (channels), Threshold (scalar on Z, or [] = take MaxAlarms strongest),
 %   MaxAlarms, Join (channels between blocks that belong to one track; one empty block between two blocks of a track is allowed), Edge (channels at both ends that cannot give an alarm).
 %   A: struct array sorted by score (descending): channel, block, blockRange [first last], score. Z = log(E / median of E over +-LocalWindow channels in the same block).
-[nCh, nK] = size(Eb);
-Z = log(Eb ./ max(movmedian(Eb, 2 * p.LocalWindow + 1, 1, 'Endpoints', 'shrink'), realmin) + 1e-12);
-Z = movmean(Z, p.Smooth, 1);
-if p.Persist > 1, Z = movmean(Z, p.Persist, 2); end
-Z(1:p.Edge, :) = -Inf;  Z(nCh - p.Edge + 1:nCh, :) = -Inf;
+if nargin < 3, Z = dasim.internal.alarmField(Eb, p); end      % Z may be given (validation: one field, many thresholds)
+[nCh, nK] = size(Z);
 pk = Z >= movmax(Z, 2 * p.MinSep + 1, 1) & isfinite(Z);
 thr = p.Threshold;
 if isempty(thr)

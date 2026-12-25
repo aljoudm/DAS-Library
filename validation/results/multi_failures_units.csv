@@ -1,0 +1,208 @@
+recording,class,curve,piece,detected,reason
+plot,fence,1,1,1,found
+plot,fence,1,2,0,weak signal / not explained
+plot,fence,1,3,0,weak signal / not explained
+reconstruction1,construction,1,1,1,found
+reconstruction1,construction,1,2,1,found
+reconstruction1,construction,1,3,1,found
+reconstruction1,construction,1,4,1,found
+reconstruction1,construction,1,5,1,found
+reconstruction1,construction,1,6,1,other labelled event
+reconstruction1,construction,2,1,1,found
+reconstruction1,construction,2,2,1,found
+reconstruction1,construction,2,3,1,found
+reconstruction1,construction,2,4,1,found
+reconstruction1,construction,2,5,1,found
+reconstruction1,construction,2,6,1,found
+longboard,longboard,1,2,1,other labelled event
+longboard,longboard,1,3,1,found
+longboard,longboard,1,4,1,found
+longboard,longboard,2,1,1,found
+longboard,longboard,2,2,1,found
+longboard,longboard,3,4,1,other labelled event
+longboardroad,longboard,1,1,1,unlabelled activity
+longboardroad,longboard,1,2,1,unlabelled activity
+longboardroad,longboard,2,3,0,other labelled event
+longboardroad,longboard,2,4,0,loud channel
+longboardroad,longboard,3,1,0,other labelled event
+longboardroad,longboard,3,2,0,unlabelled activity
+longboardroad,longboard,3,3,0,other labelled event
+longboardroad,longboard,4,5,0,unlabelled activity
+longboardroad,longboard,5,6,0,unlabelled activity
+longboardroad,longboard,6,9,0,unlabelled activity
+longboardroad,longboard,7,8,1,unlabelled activity
+longboardroad,longboard,7,9,0,other labelled event
+longboardroad,longboard,8,7,0,loud channel
+longboardroad,longboard,9,9,1,unlabelled activity
+manipulation,manipulation,10,5,1,found
+manipulation,manipulation,11,5,1,found
+manipulation,manipulation,12,5,1,found
+manipulation,manipulation,13,5,1,found
+manipulation,manipulation,14,2,1,found
+manipulation,manipulation,14,3,1,found
+manipulation,manipulation,14,4,1,found
+manipulation,manipulation,15,2,1,found
+manipulation,manipulation,16,1,1,found
+manipulation,manipulation,16,2,1,found
+manipulation,manipulation,18,1,1,found
+manipulation,manipulation,1,9,1,found
+manipulation,manipulation,21,1,1,found
+manipulation,manipulation,22,1,1,found
+manipulation,manipulation,23,1,1,found
+manipulation,manipulation,2,9,1,other labelled event
+manipulation,manipulation,3,7,1,found
+manipulation,manipulation,3,8,1,found
+manipulation,manipulation,3,9,1,found
+manipulation,manipulation,5,6,1,found
+manipulation,manipulation,5,7,1,found
+manipulation,manipulation,6,6,1,found
+manipulation,manipulation,9,6,1,found
+openingclosing,openclose,10,3,1,found
+openingclosing,openclose,11,3,1,found
+openingclosing,openclose,12,2,1,found
+openingclosing,openclose,13,2,1,found
+openingclosing,openclose,14,2,1,found
+openingclosing,openclose,15,1,1,unlabelled activity
+openingclosing,openclose,16,1,1,unlabelled activity
+openingclosing,openclose,17,2,1,unlabelled activity
+openingclosing,openclose,18,2,1,unlabelled activity
+openingclosing,openclose,1,5,1,found
+openingclosing,openclose,2,5,1,found
+openingclosing,openclose,3,5,1,found
+openingclosing,openclose,4,4,1,found
+openingclosing,openclose,4,5,1,found
+openingclosing,openclose,5,5,1,found
+openingclosing,openclose,6,4,1,found
+openingclosing,openclose,8,4,1,found
+openingclosing,openclose,9,3,1,found
+regularshit,regular,1,10,0,unlabelled activity
+regularshit,regular,1,6,0,loud channel
+regularshit,regular,1,7,1,unlabelled activity
+regularshit,regular,1,8,1,unlabelled activity
+regularshit,regular,2,10,1,unlabelled activity
+regularshit,regular,2,4,1,unlabelled activity
+regularshit,regular,2,5,1,unlabelled activity
+regularshit,regular,2,6,1,unlabelled activity
+regularshit,regular,2,7,1,unlabelled activity
+regularshit,regular,2,8,1,unlabelled activity
+regularshit,regular,2,9,1,unlabelled activity
+regularshit,regular,3,11,0,unlabelled activity
+regularshit,regular,3,12,0,unlabelled activity
+regularshit,regular,3,13,0,unlabelled activity
+regularshit,regular,3,14,0,unlabelled activity
+regularshit,regular,4,10,1,unlabelled activity
+regularshit,regular,4,5,1,unlabelled activity
+regularshit,regular,4,6,0,unlabelled activity
+regularshit,regular,4,7,0,loud channel
+regularshit,regular,4,8,1,unlabelled activity
+regularshit,regular,4,9,0,unlabelled activity
+walking2,walking,1,4,1,unlabelled activity
+walking2,walking,1,5,0,other labelled event
+walking2,walking,1,6,1,found
+walking2,walking,1,7,0,unlabelled activity
+walking2,walking,1,8,0,unlabelled activity
+walking2,walking,2,10,1,found
+walking2,walking,2,8,0,unlabelled activity
+walking2,walking,2,9,1,found
+walking2,walking,3,1,1,found
+walking2,walking,3,2,1,found
+walking2,walking,3,3,1,found
+walking2,walking,3,4,1,unlabelled activity
+walking2,walking,3,5,1,unlabelled activity
+walking2,walking,3,6,1,found
+walking2,walking,3,7,1,unlabelled activity
+walking2,walking,4,6,1,unlabelled activity
+walking2,walking,4,7,1,unlabelled activity
+walking2,walking,4,8,1,unlabelled activity
+walking2,walking,5,4,1,unlabelled activity
+walking2,walking,5,5,1,unlabelled activity
+walking2,walking,6,10,1,unlabelled activity
+walking,walking,1,1,1,unlabelled activity
+walking,walking,1,2,1,unlabelled activity
+walking,walking,1,3,0,unlabelled activity
+walking,walking,1,4,0,unlabelled activity
+walking,walking,1,5,0,unlabelled activity
+walking,walking,2,1,1,unlabelled activity
+walking,walking,2,2,1,unlabelled activity
+walking,walking,3,6,1,unlabelled activity
+walking,walking,3,7,1,unlabelled activity
+walking,walking,4,10,1,unlabelled activity
+walking,walking,4,11,0,unlabelled activity
+walking,walking,4,12,1,found
+walking,walking,4,5,1,unlabelled activity
+walking,walking,4,6,1,unlabelled activity
+walking,walking,4,7,0,unlabelled activity
+walking,walking,4,8,0,unlabelled activity
+walking,walking,4,9,1,unlabelled activity
+walking,walking,5,10,1,unlabelled activity
+walking,walking,5,9,1,unlabelled activity
+running,running,10,5,1,other labelled event
+running,running,1,1,1,found
+running,running,1,2,1,found
+running,running,1,3,1,found
+running,running,2,4,1,found
+running,running,3,3,1,found
+running,running,3,4,1,other labelled event
+running,running,4,3,1,found
+running,running,4,4,1,other labelled event
+running,running,4,5,1,other labelled event
+running,running,5,1,1,unlabelled activity
+running,running,5,2,1,unlabelled activity
+running,running,6,3,1,other labelled event
+running,running,7,6,1,other labelled event
+running,running,7,7,1,other labelled event
+running,running,8,5,1,other labelled event
+running,running,8,6,1,found
+running,running,8,7,1,found
+running,running,9,5,1,found
+running,running,9,6,1,found
+running,running,9,7,1,found
+auto2,vehicle,1,1,0,unlabelled activity
+auto2,vehicle,1,2,1,found
+auto2,vehicle,2,2,1,other labelled event
+auto2,vehicle,5,1,0,unlabelled activity
+auto2,vehicle,5,2,1,other labelled event
+auto4,vehicle,1,1,0,unlabelled activity
+auto4,vehicle,1,2,1,found
+auto4,vehicle,1,3,1,unlabelled activity
+auto4,vehicle,2,1,1,unlabelled activity
+auto4,vehicle,2,2,1,found
+auto4,vehicle,2,3,1,unlabelled activity
+auto4,vehicle,1,1,0,other labelled event
+auto4,vehicle,1,2,0,unlabelled activity
+auto4,vehicle,1,3,1,found
+auto4,vehicle,1,4,1,found
+auto4,vehicle,1,5,1,unlabelled activity
+auto4,vehicle,2,5,1,unlabelled activity
+auto4,vehicle,2,6,1,found
+auto4,vehicle,2,7,1,unlabelled activity
+auto4,vehicle,3,4,1,unlabelled activity
+auto4,vehicle,3,5,1,unlabelled activity
+auto4,vehicle,4,1,0,other labelled event
+auto4,vehicle,4,2,0,unlabelled activity
+auto4,vehicle,4,3,1,found
+auto4,vehicle,5,5,1,unlabelled activity
+auto4,vehicle,5,6,1,other labelled event
+auto4,vehicle,6,7,1,unlabelled activity
+auto,vehicle,1,2,1,found
+auto,vehicle,1,3,0,unlabelled activity
+auto,vehicle,2,10,1,found
+auto,vehicle,2,9,1,found
+auto,vehicle,3,5,1,unlabelled activity
+auto,vehicle,3,6,1,found
+auto,vehicle,4,6,1,other labelled event
+auto,vehicle,4,7,0,unlabelled activity
+auto,vehicle,5,8,0,unlabelled activity
+auto,vehicle,5,9,1,other labelled event
+fence,fence,11,1,1,found
+fence,fence,2,1,1,other labelled event
+fence,fence,3,1,1,other labelled event
+fence,fence,4,1,1,other labelled event
+fence,fence,5,2,1,unlabelled activity
+fence,fence,6,2,1,unlabelled activity
+fence,fence,7,2,1,unlabelled activity
+fence,fence,8,2,1,unlabelled activity
+fence,fence,9,2,1,unlabelled activity
+kopani_plot,fence,1,1,1,weak signal / not explained
+kopani_plot,fence,1,2,0,weak signal / not explained
+kopani_plot,fence,1,3,0,weak signal / not explained
