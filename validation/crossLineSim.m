@@ -70,5 +70,5 @@ end
 function nm = quietModel(cacheDir)
 M = load(fullfile(cacheDir, 'M.mat')).M;  M = M(M.kind == "quiet" & M.role == "dev", :);
 W = arrayfun(@(i) dasim.importRecording(double(load(M.file(i)).X), SamplingRate=500, ChannelSpacing=1.0209523), 1:height(M), 'UniformOutput', false);
-nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).');
+nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).', EdgePad=false);
 end

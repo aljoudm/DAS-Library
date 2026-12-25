@@ -5,7 +5,7 @@ arguments
 end
 M = load(fullfile(cacheDir, 'M.mat')).M;  M = M(M.kind == "quiet" & M.role == "dev", :);
 W = arrayfun(@(i) dasim.importRecording(double(load(M.file(i)).X), SamplingRate=500, ChannelSpacing=1.0209523), 1:height(M), 'UniformOutput', false);
-nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).');
+nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).', EdgePad=false);
 dev = dasim.device("generic", ChannelSpacing=1.0209523, Resolution=2, PulseRate=500, FiberLength=300*1.0209523 + 0.3);
 nmC = nm;  nmC.Fractions(:) = 0;                 % colour only
 nmN = nm;  nmN.Shape(:) = 1;                     % noisy channels only

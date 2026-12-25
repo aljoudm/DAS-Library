@@ -40,7 +40,7 @@ nPer = 6;  warning('off', 'dasim:simulate:noiseChannelSpacing');  warning('off',
 simModel = {};  fr = zeros(numel(recs), 1);  nmF = cell(1, numel(recs));  seedN = 2000;
 for k = 1:numel(recs)
     tr = ~(M.recording == recs(k));
-    nm = dasim.noiseFromRecording(base(tr), Group=double(categorical(M.recording(tr))).');
+    nm = dasim.noiseFromRecording(base(tr), Group=double(categorical(M.recording(tr))).', EdgePad=false);
     nmF{k} = nm.Fractions;  fr(k) = nm.NoisyFraction;
     for j = 1:nPer
         rec = dasim.simulate(dev, [], 'Duration', 8, 'Seed', seedN, 'NoiseModel', nm, args{:}, anti{:});

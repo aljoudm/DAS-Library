@@ -17,7 +17,7 @@ sp = 1.0209523;  fs = 500;
 load1 = @(f) dasim.importRecording(double(load(f).X), SamplingRate=fs, ChannelSpacing=sp);
 oEst = arrayfun(@(i) load1(M.file(i)), find(ismember(M.recording, est)), 'UniformOutput', false);
 oHeld = arrayfun(@(i) load1(M.file(i)), find(ismember(M.recording, held)), 'UniformOutput', false);
-nm = dasim.noiseFromRecording(oEst);
+nm = dasim.noiseFromRecording(oEst, EdgePad=false);
 fprintf('noiseModelBrno: %d estimate windows (%d recordings), %d held-out windows (%d recordings)\n', numel(oEst), numel(est), numel(oHeld), numel(held));
 
 dev = dasim.device("generic", ChannelSpacing=sp, Resolution=2, PulseRate=fs, FiberLength=300*sp + 0.3);

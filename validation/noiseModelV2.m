@@ -20,7 +20,7 @@ sp = 1.0209523;  fs = 500;
 load1 = @(i) dasim.importRecording(double(load(Cm.file(i)).X), SamplingRate=fs, ChannelSpacing=sp);
 O = arrayfun(load1, sel, 'UniformOutput', false);  keep = ~hid(sel);
 names = ["A old" "B padded" "C no hidden" "D padded + no hidden"];
-nm = {dasim.noiseFromRecording(O), dasim.noiseFromRecording(O, EdgePad=true), dasim.noiseFromRecording(O(keep)), dasim.noiseFromRecording(O(keep), EdgePad=true)};
+nm = {dasim.noiseFromRecording(O, EdgePad=false), dasim.noiseFromRecording(O, EdgePad=true), dasim.noiseFromRecording(O(keep), EdgePad=false), dasim.noiseFromRecording(O(keep), EdgePad=true)};
 % direct measurements per set, windows A (all) and D (kept)
 qs = [5 25 50 75 95 99];  rows = {};
 for k = 1:4

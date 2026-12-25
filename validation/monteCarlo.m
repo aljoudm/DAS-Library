@@ -10,11 +10,13 @@ arguments
     opts.RunsPerGroup (1,1) double = 3334
     opts.Calib (1,1) double = 60
     opts.Test (1,1) double = 40
-    opts.WorkDir (1,1) string = fullfile(tempdir, 'monte_carlo')
+    opts.WorkDir (1,1) string = ""
     opts.CacheDir (1,1) string = fullfile(tempdir, 'detector_v2_cache')
     opts.Trial (1,1) logical = false
+    opts.NoiseVersion (1,1) string {mustBeMember(opts.NoiseVersion, ["A" "D"])} = "A"   % group 3: A = old model (61 windows, no padding), D = padded, without hidden-activity windows (noiseModelD.m)
     opts.Duration (1,1) double = 4
 end
+if opts.WorkDir == "", opts.WorkDir = fullfile(tempdir, 'monte_carlo');  if opts.NoiseVersion == "D", opts.WorkDir = fullfile(tempdir, 'monte_carlo_D'); end, end
 if opts.Trial, opts.RunsPerGroup = 12;  opts.Calib = 3;  opts.Test = 2;  opts.WorkDir = fullfile(tempdir, 'monte_carlo_trial'); end
 warning('off', 'dasim:device:wavelengthNotUpdated');  restore = onCleanup(@() warning('on', 'dasim:device:wavelengthNotUpdated'));
 if ~isfolder(opts.WorkDir), mkdir(opts.WorkDir); end
@@ -29,7 +31,9 @@ for d = opts.Device
     for g = opts.Group
         f = fullfile(opts.WorkDir, sprintf('block_d%d_g%d.mat', d, g));
         if isfile(f), fprintf('monteCarlo: block device %d group %d already done\n', d, g); continue, end
-        if g == 3 && isempty(nm), nm = quietModel(opts.CacheDir); end
+        if g == 3 && isempty(nm)
+            if opts.NoiseVersion == "D", nm = load(fullfile(tempdir, 'noise_model_D.mat')).nm; else, nm = quietModel(opts.CacheDir); end
+        end
         dev = makeDevice(d, g);
         nargs = {};
         if g == 2, nargs = {'NoisyChannels', struct('Fraction', 0.05, 'Boost', 10)}; end
@@ -96,7 +100,7 @@ end
 function nm = quietModel(cacheDir)
 M = load(fullfile(cacheDir, 'M.mat')).M;  M = M(M.kind == "quiet" & M.role == "dev", :);      % dev only; locked recordings are never read
 W = arrayfun(@(i) dasim.importRecording(double(load(M.file(i)).X), SamplingRate=500, ChannelSpacing=1.0209523), 1:height(M), 'UniformOutput', false);
-nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).');
+nm = dasim.noiseFromRecording(W, Group=double(categorical(M.recording)).', EdgePad=false);
 end
 
 function s = bgScores(dev, seed, dist, dur, nargs)
