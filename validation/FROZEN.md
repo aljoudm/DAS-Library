@@ -1,0 +1,9 @@
+# Frozen before the final recordings are scored
+Dev recordings only were used for the 19 attempts in `DETECTOR_ATTEMPTS.csv` (rows 1-19; rule of section 7 of CROSS_BASELINE_RULES2.md: an option is kept when the dev found rate rises and the quiet false-alarm rate stays <= 7.5 %).
+
+**Kept:** evidence = log( (E / E0) / median over the cable of the same block ), band 2-200 Hz, 0.5 s blocks (E0 = quiet energy of the channel from other dev recordings of the same day, quiet = no label, no mirror copy, no hidden activity, not an edge piece); smoothed over 5 channels; **persistence 5** (mean over 5 blocks); score = max; **thresholds per zone** (the cable cut in 4 equal zones, each its own leave-one-recording-out 95 % quantile of quiet tiles; whole-cable threshold if a zone has fewer than 19 quiet tiles).
+**Tried and not kept:** z per channel (found 0.352 vs 0.363 of B+Base), band 8-200 (0.352 vs 0.451 with 2-200), persistence 3 (0.473, same as 5 but higher false alarms), dynamic programming of 3 or 12 channels per block (0.451-0.462, 0.451 after persistence), two bands (z), zones alone on the band state (no change).
+**Option, always reported with and without:** two-copy combination (`mirror`): found 0.38 with, 0.49 without, detection and AUC higher with it; not part of the frozen detector because most cables have no second copy.
+Dev numbers of the frozen detector (either copy, 91 units): detected 0.923, found (detected and within 10 m) 0.495, position within 10 m 0.549 (chance 0.225), false alarms on 98 dev quiet tiles 5.1 %, AUC 0.987 (0.946-0.998).
+Reference detectors scored on the final recordings as well: v0, B, v0+Base, B+Base, B+Base(2-200), and the frozen detector with the two-copy option.
+The thresholds are those of all dev quiet tiles. Nothing below is changed after the final recordings are scored.

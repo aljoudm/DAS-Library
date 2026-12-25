@@ -21,15 +21,22 @@ for v = 1:numel(variants)
     s = Sc(Sc.variant == v, :);  ps = pool(pool.variant == v, :);  ps = ps(isQ(ps.tile), :);
     % threshold per scored recording: pool = quiet tiles of the dev recordings other than the scored one (stage dev), or all dev quiet tiles
     recs = unique(T.rec(s.tile)).';
-    thr = nan(height(R), 1);
+    nz = 1;  if isfield(variants, 'zones') && ~isempty(variants(v).zones), nz = variants(v).zones; end
+    zoneOf = @(t) min(nz, 1 + floor((T.c0(t) + 150 - 1) ./ (R.nch(T.rec(t)) / nz)));
+    thr = nan(height(R), nz);  zp = zoneOf(ps.tile);
     for q = recs
-        pq = ps.score(T.rec(ps.tile) ~= q);  n = numel(pq);  if n < 19, continue, end
-        srt = sort(pq);  thr(q) = srt(min(n, ceil((n + 1) * 0.95)));
+        for z = 1:nz
+            pq = ps.score(T.rec(ps.tile) ~= q & zp == z);  n = numel(pq);
+            if n < 19, pq = ps.score(T.rec(ps.tile) ~= q);  n = numel(pq);  end        % too few quiet tiles in the zone: the whole-cable threshold
+            if n < 19, continue, end
+            srt = sort(pq);  thr(q, z) = srt(min(n, ceil((n + 1) * 0.95)));
+        end
     end
+    thrOf = @(t) thr(sub2ind(size(thr), T.rec(t), zoneOf(t)));
     % quiet scores of the scored stage
     sq = s(isQ(s.tile), :);
     for i = 1:height(sq)
-        q = T.rec(sq.tile(i));  rowsQ(end+1, :) = {v, sq.tile(i), q, sq.score(i), thr(q), sq.score(i) > thr(q)}; %#ok<AGROW>
+        q = T.rec(sq.tile(i));  th = thrOf(sq.tile(i));  rowsQ(end+1, :) = {v, sq.tile(i), q, sq.score(i), th, sq.score(i) > th}; %#ok<AGROW>
     end
     for u = 1:height(U)
         if isnan(U.tile(u)) || R.role2(U.rec(u)) ~= stage, continue, end
@@ -51,7 +58,7 @@ for v = 1:numel(variants)
             end
             chance = mean(sh);
         end
-        rowsU(end+1, :) = {v, u, t, q, U.class(u), U.copy(u), s.score(i), thr(q), s.score(i) > thr(q), dist, dist <= opts.Tol, chance}; %#ok<AGROW>
+        th = thrOf(t);  rowsU(end+1, :) = {v, u, t, q, U.class(u), U.copy(u), s.score(i), th, s.score(i) > th, dist, dist <= opts.Tol, chance}; %#ok<AGROW>
     end
 end
 Uo = cell2table(rowsU, 'VariableNames', {'variant', 'unit', 'tile', 'rec', 'class', 'copy', 'score', 'threshold', 'detected', 'dist', 'near', 'chance'});
@@ -103,7 +110,7 @@ end
 
 function a = mw(x, y)
 if isempty(x) || isempty(y), a = NaN; return, end
-a = mean(x(:) > y(:).' ) + 0.5 * mean(x(:) == y(:).');
+a = mean(mean(x(:) > y(:).')) + 0.5 * mean(mean(x(:) == y(:).'));
 end
 
 function [p, lo, hi] = wl(k, n)
