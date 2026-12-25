@@ -1,0 +1,35 @@
+# Part B: the corrected test, final recordings scored once (rules: CROSS_BASELINE_RULES2.md, detector: FROZEN.md)
+Scripts: `tileData, tileScores, tileReport, devAttempt, finalTest`; every dev attempt: `DETECTOR_ATTEMPTS.csv` (19 rows, also the bad ones); numbers: `results/final_*.csv`.
+Why the old matched-pool results are replaced (and kept in `CROSS_BASELINE_RESULTS.md`): the quiet definition ignored the mirror copy (MIRROR_RESULTS.md), hidden activity (HIDDEN_RESULTS.md) and the edge effect (EDGE_RESULTS.md).
+
+## What was scored
+Every tile (300 channels, step 100, every 8 s piece, 2 s real data on both sides) of every recording of the stage, not windows cut around events. Unit = labelled curve x 8 s piece x copy (direct / mirror, S0 = 1632); an event is found at **either** copy when the tile of that copy is above the threshold and its maximum lies within 10 m of that copy's path. Thresholds: 95 % quantile of the 98 dev quiet tiles (no label, no mirror copy, no hidden activity > 5 %, not the first/last piece). Final = longboard, longboardroad, manipulation, openingclosing, regularshit (82 units, 33 quiet tiles); seen = walking (121933), fence, auto4 (144655) (34 units, 12 quiet tiles). Limit: the final recordings were looked at in figures and their recordings fed the old quiet windows and baselines; their labels were not scored as events before. Quiet tiles of different positions of one recording overlap (step 100), so the quiet tiles are not independent; the intervals are Wilson intervals over units (units of one curve and recording are not independent either) and are therefore too narrow.
+
+## Final recordings (either copy; 95 % intervals)
+| detector | detected | found (detected and within 10 m) | within 10 m, any score (chance) | false alarms on 33 quiet tiles | AUC |
+|---|---|---|---|---|---|
+| v0 | 0.77 (0.67-0.85) | **0.49 (0.38-0.59)** | 0.61 (0.38) | 0/33 (upper 10 %) | 0.993 |
+| B | 0.70 (0.59-0.78) | 0.34 (0.25-0.45) | 0.41 (0.19) | 0/33 | 0.996 |
+| v0+Base | 0.65 (0.54-0.74) | 0.46 (0.36-0.57) | 0.56 (0.38) | 0/33 | 0.998 |
+| B+Base | 0.71 (0.60-0.79) | 0.30 (0.22-0.41) | 0.37 (0.19) | 0/33 | 0.992 |
+| B+Base(2-200) | 0.78 (0.68-0.86) | 0.33 (0.24-0.44) | 0.37 (0.19) | 0/33 | 0.994 |
+| **frozen** (ratio 2-200, persistence 5, zones 4) | 0.72 (0.61-0.81) | **0.26 (0.17-0.36)** | 0.33 (0.19) | 0/33 | 0.996 |
+| frozen + two-copy option | 0.79 (0.69-0.87) | 0.26 (0.17-0.36) | 0.29 (0.19) | 0/33 | 0.996 |
+Dev numbers of the frozen detector were found 0.49, detected 0.92: **the improvement found on the dev recordings did not carry over to the final recordings.** On the final recordings the plain whole-piece mean (v0) finds the most (0.49), and none of the block detectors beats it in position. All detectors are above chance in the position, but only v0 and v0+Base clearly.
+By recording (found, v0 / frozen): manipulation 22/23 vs 12/23, openingclosing 14/18 vs 5/18, longboard 4/6 vs 4/6, longboardroad 0/14 vs 0/14 (detected 4 and 5 of 14), regularshit 0/21 vs 0/21 (detected 12 and 7 of 21; the labelled position is not where the maximum is). Fast vehicles in longboardroad (events shorter than 2 s in a piece) and the 'regularshit' recording are not found by any of them.
+Position error of the detected events (median, m; 25-75 %): v0 2.2 (0.5-36.7), v0+Base 1.4 (0.5-14), B+Base 3.1, frozen 3.8 (0.6-80.7).
+False alarms per hour per 300 channels (5 % per 8 s tile = 22.5 per hour by construction): none seen on 33 quiet tiles (0/33; upper 95 % bound 10.4 % = 47 per hour); on the 12 seen quiet tiles also none. The thresholds from the 98 dev tiles are therefore conservative for these recordings, or the final recordings have few quiet tiles of the same kind as the dev ones; the data cannot say which.
+Seen recordings (34 units): found v0 0.12, B 0.18, v0+Base 0.06, B+Base 0.29, B+Base(2-200) 0.41, **frozen 0.56 (0.39-0.71)**, frozen+mirror 0.47; detected 0.71 / 0.56 / 0.41 / 0.65 / 0.82 / 0.74 / 0.74. So the order of the detectors is the opposite of the final recordings: on 3 recordings the frozen detector is best, on 5 it is not.
+
+## Scan of whole recordings (all tiles; share of tiles with an alarm)
+| | event tiles | tiles with hidden activity or a label nearby | quiet tiles |
+|---|---|---|---|
+| final, v0 / frozen | 0.70 / 0.64 | 0.33 / 0.36 | 0 / 0 |
+| seen, v0 / frozen | 0.46 / 0.72 | 0.14 / 0.23 | 0 / 0 |
+Alarms in the second column are not false alarms in the sense of the rules (there is real unlabelled activity or a labelled event nearby), they are reported separately because a deployed system would raise them.
+
+## What can and cannot be said
+* On these recordings, with the labels used here, an alarm at the 95 % threshold is raised for about 0.7 of the event tiles (0.65-0.79 depending on the detector) and for none of 45 quiet tiles; the position is right (within 10 m) in about 0.26-0.49 of them (chance 0.19-0.38).
+* **The detector improved on the dev recordings (found 0.36 -> 0.49) does not do better on the final recordings (0.30 -> 0.26) and is not recommended as a default**; the choice of 19 attempts on 91 dev units probably fitted the dev recordings. The honest result of the improvement attempts is: nothing of what was tried helps in the final test.
+* The test says nothing about other cables, sites or interrogators; all labels are from one dataset and mostly one day.
+* A second data set (Cao et al. 2023) was not used: the terms and the size could not be read (publisher page not reachable by this tool).

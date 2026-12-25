@@ -1,0 +1,22 @@
+variant,cls,GroupCount,mean_alarm
+1,event tile,118,0.457627118644068
+1,hiddenOrLabelBusy,185,0.135135135135135
+1,quiet,12,0
+2,event tile,118,0.415254237288136
+2,hiddenOrLabelBusy,185,0.135135135135135
+2,quiet,12,0
+3,event tile,118,0.305084745762712
+3,hiddenOrLabelBusy,185,0.0540540540540541
+3,quiet,12,0
+4,event tile,118,0.474576271186441
+4,hiddenOrLabelBusy,185,0.145945945945946
+4,quiet,12,0
+5,event tile,118,0.745762711864407
+5,hiddenOrLabelBusy,185,0.156756756756757
+5,quiet,12,0
+6,event tile,118,0.720338983050847
+6,hiddenOrLabelBusy,185,0.227027027027027
+6,quiet,12,0
+7,event tile,118,0.771186440677966
+7,hiddenOrLabelBusy,185,0.2
+7,quiet,12,0
