@@ -34,6 +34,11 @@ function nm = noiseFromRecording(rec, opts)
 %   nm.NoisyRatio (median of the ratios of recordings that have noisy channels, NaN if none), nm.Freq, nm.Shape, nm.NumRecordings, nm.NumWindows,
 %   nm.NumChannelsMeasured, nm.Duration, nm.AntiAliased (true if the data were low-passed below their Nyquist frequency: the measured spectrum then has no energy
 %   near fs/2), nm.Cannot
+%
+%   Example
+%     nm = dasim.noiseFromRecording(dasim.importRecording(1e-9*randn(100, 4000), SamplingRate=500, ChannelSpacing=1));
+%
+%   See also dasim.simulate, dasim.checkQuiet, dasim.channelBaseline.
 
 arguments
     rec

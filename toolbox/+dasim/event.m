@@ -40,6 +40,11 @@ function ev = event(type, opts)
 %     animal    weak fast steps, width 4 m                               full-das das_waveform.m  [ASSUMED] no source
 %     background  band-limited (5-60 Hz) noise, 8 nm rms, width 50 m     full-das das_waveform.m  [ASSUMED] no source
 %     custom    your own waveform
+%
+%   Example
+%     ev = dasim.event("walking", Position=400, Speed=1.5);  rec = dasim.simulate(dasim.device("generic", FiberLength=800), ev, Duration=2, Seed=1);
+%
+%   See also dasim.simulate, dasim.device, dasim.makeDataset.
 
 arguments
     type (1,1) string

@@ -18,6 +18,13 @@ function dev = device(profile, opts)
 %
 %   dev.Source.<Field> holds the tag of every value: [TYPICAL: source], [ASSUMED], [SIM SETTING],
 %   "user" (you changed it) or "DERIVED".
+%
+%   Example
+%     dev = dasim.device("generic", FiberLength=1000, PulseRate=2000, GaugeLength=10);  dasim.about
+%
+%   LIMITS. Every default carries a tag in the profile (TYPICAL, ASSUMED, SIM SETTING); change the values that matter for your system.
+%
+%   See also dasim.simulate, dasim.event, dasim.fiber.
 
 arguments
     profile (1,1) string = "generic"

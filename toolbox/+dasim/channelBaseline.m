@@ -15,6 +15,14 @@ function base = channelBaseline(quiet, opts)
 %   Rules and study: validation/BASELINE_RULES.md. Not tuned on any data; off by default in dasim.detect.
 %
 %   base.Band, base.fs, base.z, base.NumRecordings, base.Seconds (total length used)
+%
+%   Example
+%     q = dasim.process(dasim.simulate(dasim.device("generic", FiberLength=100, PulseRate=1000), [], Duration=2, Seed=1));
+%     base = dasim.channelBaseline(q);  hit = dasim.detect(q, Baseline=base);
+%
+%   LIMITS. The recordings must be quiet (check with dasim.checkQuiet) and must have the same channels, rate and positions as the recording that is scored; one quiet activity in the baseline raises that channel's quiet level for good.
+%
+%   See also dasim.detect, dasim.checkQuiet, dasim.noiseFromRecording.
 arguments
     quiet
     opts.Band (1,2) double {mustBePositive} = [8 200]

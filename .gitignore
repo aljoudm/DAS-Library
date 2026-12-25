@@ -8,3 +8,5 @@ data/*
 *.h5
 !data/sample/*.h5
 paper_pack/
+release/
+*.mltbx

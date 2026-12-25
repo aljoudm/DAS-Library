@@ -14,6 +14,13 @@ function F = fiber(dev, opts)
 %
 %   F.h0 impulse response (Nfine x 1), F.att round-trip field attenuation, F.z_fine, F.z_k, F.r_k,
 %   F.P0 effective launched power [W], F.P_bs0 mean backscattered power at z = 0 [W].
+%
+%   Example
+%     dev = dasim.device("generic", FiberLength=200);  fib = dasim.fiber(dev, Seed=1);
+%
+%   LIMITS. The scatterers are random draws; the same seed gives the same fibre.
+%
+%   See also dasim.simulate, dasim.device.
 
 arguments
     dev (1,1) struct

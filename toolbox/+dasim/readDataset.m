@@ -3,6 +3,12 @@ function D = readDataset(file)
 %   D = dasim.readDataset("out/set1.h5")
 %   D.dL [window x time x channel] single, metres     D.t [1 x time] s     D.z [1 x channel] m
 %   D.labels  table read from the CSV of the same name     D.fs  sample rate [Hz]
+%
+%   Example
+%     dev = dasim.device("generic", FiberLength=120, PulseRate=2000);  f = fullfile(tempdir, "d.h5");
+%     dasim.makeDataset(dev, f, WindowsPerClass=3, Duration=1, Seed=1, Margin=30);  D = dasim.readDataset(f);
+%
+%   See also dasim.makeDataset.
 arguments
     file (1,1) string
 end

@@ -8,6 +8,14 @@ function fig = plotWaterfall(out, hit, opts)
 %   Top: |dL| in nm against distance (x) and time (y). Bottom: band energy per channel (nm^2) from
 %   dasim.detect, with the detected position. Truth (optional, rec.truth): true event positions are
 %   drawn as markers (a moving event: its path, a white line against time, where it is on the fibre). Visible=false creates the figure without showing it (for saving).
+%
+%   Example
+%     out = dasim.process(dasim.simulate(dasim.device("generic", FiberLength=200, PulseRate=1000), dasim.event("walking", Position=100), Duration=2, Seed=1));
+%     dasim.plotWaterfall(out, dasim.detect(out));
+%
+%   LIMITS. The figure is made for looking; it does not change the data.
+%
+%   See also dasim.detect, dasim.process.
 
 arguments
     out (1,1) struct

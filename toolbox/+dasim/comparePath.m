@@ -15,6 +15,14 @@ function r = comparePath(hit, truth)
 %   For an event that stays, all three distances are the ordinary position error.
 %   WHAT IT MEANS: detect gives one position for the whole recording. For a moving event it is a point of the path (DistanceToPath
 %   small) but not a position at a time; DistanceToPosition can be as large as half of the path length.
+%
+%   Example
+%     rec = dasim.simulate(dasim.device("generic", FiberLength=200, PulseRate=1000), dasim.event("walking", Position=100), Duration=2, Seed=1);
+%     r = dasim.comparePath(dasim.detect(dasim.process(rec)), rec.truth(1));  disp(r.DistanceToPath)
+%
+%   LIMITS. detect gives one position for the whole recording: for a moving event it is a point of the path, not a position at a time.
+%
+%   See also dasim.detect, dasim.evaluate.
 w = truth.Width / 2;
 p = truth.Path(truth.OnFiber);
 if isempty(p), p = truth.Path; end

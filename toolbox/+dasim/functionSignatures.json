@@ -1,0 +1,59 @@
+{
+"dasim.detect": {
+  "inputs": [
+    {"name":"out","kind":"required","type":["struct"]},
+    {"name":"Band","kind":"namevalue","type":["numeric","numel=2","positive"]},
+    {"name":"EdgeChannels","kind":"namevalue","type":["numeric","scalar","integer"]},
+    {"name":"Smooth","kind":"namevalue","type":["numeric","scalar","integer","positive"]},
+    {"name":"Threshold","kind":"namevalue","type":["numeric","vector"]},
+    {"name":"BlockSeconds","kind":"namevalue","type":["numeric","scalar"]},
+    {"name":"Pool","kind":"namevalue","type":["choices={'max','mean'}"]},
+    {"name":"Normalize","kind":"namevalue","type":["logical","scalar"]},
+    {"name":"Baseline","kind":"namevalue","type":["struct"]},
+    {"name":"EdgePad","kind":"namevalue","type":["logical","scalar"]},
+    {"name":"Evidence","kind":"namevalue","type":["choices={'classic','ratio'}"]},
+    {"name":"Persist","kind":"namevalue","type":["numeric","scalar","integer","positive"]},
+    {"name":"MirrorSum","kind":"namevalue","type":["numeric"]}
+  ]},
+"dasim.evaluate": {
+  "inputs": [
+    {"name":"detector","kind":"required","type":[["function_handle"],["choices={'mean','blocks','ratio'}"]]},
+    {"name":"recordings","kind":"required","type":["cell"]},
+    {"name":"labels","kind":"required","type":["cell"]},
+    {"name":"FalseAlarmRate","kind":"namevalue","type":["numeric","scalar"]},
+    {"name":"Tolerance","kind":"namevalue","type":["numeric","scalar","positive"]},
+    {"name":"Threshold","kind":"namevalue","type":["numeric"]},
+    {"name":"CheckQuiet","kind":"namevalue","type":["cell"]},
+    {"name":"EdgeChannels","kind":"namevalue","type":["numeric","scalar","integer"]},
+    {"name":"Seed","kind":"namevalue","type":["numeric","scalar"]}
+  ]},
+"dasim.checkQuiet": {
+  "inputs": [
+    {"name":"recordings","kind":"required","type":[["struct"],["cell"]]},
+    {"name":"Band","kind":"namevalue","type":["numeric","numel=2"]},
+    {"name":"MirrorSum","kind":"namevalue","type":["numeric"]},
+    {"name":"Warn","kind":"namevalue","type":["logical","scalar"]}
+  ]},
+"dasim.event": {
+  "inputs": [
+    {"name":"type","kind":"required","type":["choices={'sine','walking','running','digging','climbing','vehicle','vehicle_static','animal','background','custom'}"]},
+    {"name":"Position","kind":"namevalue","type":["numeric","scalar"]},
+    {"name":"Speed","kind":"namevalue","type":["numeric","scalar","nonnegative"]},
+    {"name":"Direction","kind":"namevalue","type":["choices={'-1','1'}"]},
+    {"name":"Width","kind":"namevalue","type":["numeric","scalar","positive"]},
+    {"name":"Coupling","kind":"namevalue","type":["numeric","scalar","nonnegative"]}
+  ]},
+"dasim.channelBaseline": {
+  "inputs": [
+    {"name":"recordings","kind":"required","type":[["struct"],["cell"]]},
+    {"name":"Band","kind":"namevalue","type":["numeric","numel=2","positive"]},
+    {"name":"EdgePad","kind":"namevalue","type":["logical","scalar"]}
+  ]},
+"dasim.noiseFromRecording": {
+  "inputs": [
+    {"name":"rec","kind":"required","type":[["struct"],["cell"]]},
+    {"name":"Band","kind":"namevalue","type":["numeric","numel=2"]},
+    {"name":"Group","kind":"namevalue","type":["numeric"]},
+    {"name":"EdgePad","kind":"namevalue","type":["logical","scalar"]}
+  ]}
+}

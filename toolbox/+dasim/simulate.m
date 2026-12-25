@@ -49,6 +49,11 @@ function rec = simulate(dev, events, opts)
 %              Position is where the source is at mid-recording. A moving event (dasim.event Speed > 0) may leave the fibre.
 %   rec.NoisyChannels  indices of the noisy channels ([] when the option is off)
 %   rec.dev, rec.Seed, rec.Duration, rec.StartDistance, rec.Noise
+%
+%   Example
+%     rec = dasim.simulate(dasim.device("generic", FiberLength=200, PulseRate=1000), dasim.event("walking", Position=100), Duration=2, Seed=1);
+%
+%   See also dasim.process, dasim.event, dasim.device, dasim.noiseFromRecording.
 
 arguments
     dev (1,1) struct

@@ -55,6 +55,14 @@ function info = makeDataset(dev, file, opts)
 %   Options: WindowsPerClass (10), Duration (2 s), Seed (1), OutputRate (510 Hz [SIM SETTING] full-das
 %   fs_win_hz; the real rate is PulseRate/round(PulseRate/OutputRate), 500 Hz at 2000 Hz), Margin, CouplingSigma,
 %   MaxStartDistance, Split, Classes, Verbose.
+%
+%   Example
+%     dev = dasim.device("generic", FiberLength=120, PulseRate=2000);
+%     info = dasim.makeDataset(dev, fullfile(tempdir, "d.h5"), WindowsPerClass=3, Duration=1, Seed=1, Margin=30);
+%
+%   LIMITS. Windows are simulated: a classifier trained on them has not seen real recordings.
+%
+%   See also dasim.readDataset, dasim.simulate.
 
 arguments
     dev (1,1) struct

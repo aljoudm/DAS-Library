@@ -36,6 +36,14 @@ function cal = calibrateThreshold(dev, opts)
 %
 %   cal.Threshold, cal.FalseAlarmRate, cal.NumRuns, cal.MinRuns, cal.RunsToVerify, cal.Scores,
 %   cal.Seeds, cal.Duration, cal.StartDistance, cal.Detect (options used), cal.Profile.
+%
+%   Example
+%     dev = dasim.device("generic", FiberLength=200, PulseRate=1000);
+%     cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.1, NumRuns=30, Duration=1, Seed=1);  disp(cal.Threshold)
+%
+%   LIMITS. The threshold is only valid for the device, noise and duration used to make it, and for the detector settings used. With few runs it is an order statistic of few numbers (the help above gives the minimum number of runs).
+%
+%   See also dasim.detect, dasim.evaluate, dasim.checkQuiet.
 
 arguments
     dev

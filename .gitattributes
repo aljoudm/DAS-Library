@@ -1,0 +1,6 @@
+* text=auto
+*.mlx binary
+*.mltbx binary
+*.h5 binary
+*.png binary
+*.mat binary

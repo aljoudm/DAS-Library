@@ -22,6 +22,13 @@ function out = process(rec, opts)
 %   out.dL [m] (single) [(N-G) x pulses]   out.z [m] positions   out.zUncorrected [m]   out.t [s]
 %   out.rms [m]  std over time              out.act [m]  std after removing < ~5 Hz (locates events)
 %   out.fs [Hz]  slow-time sampling rate    out.MaxDL [m]   out.PositionShift [m]   out.dev, out.PositionCorrection
+%
+%   Example
+%     out = dasim.process(dasim.simulate(dasim.device("generic", FiberLength=200, PulseRate=1000), [], Duration=1, Seed=1));  size(out.dL)
+%
+%   LIMITS. For a measured recording use dasim.importRecording instead.
+%
+%   See also dasim.simulate, dasim.importRecording, dasim.detect.
 
 arguments
     rec (1,1) struct

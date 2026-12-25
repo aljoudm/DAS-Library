@@ -28,6 +28,13 @@ function out = importRecording(source, opts)
 %   out.t [s]   out.fs [Hz]   out.rms   out.act (std after removing < ~5 Hz, as dasim.process)   out.ChannelSpacing   out.GaugeLength   out.Units
 %   out.MaxDL (NaN: unknown for an imported recording)   out.PositionShift = 0   out.PositionCorrection = false   out.Source = "imported"
 %   out.dev  small struct: Profile "imported", PulseRate, ChannelSpacing, GaugeLength (what process outputs carry that is known here)
+%
+%   Example
+%     out = dasim.importRecording(1e-9*randn(100, 2000), SamplingRate=500, ChannelSpacing=1);  hit = dasim.detect(out);
+%
+%   LIMITS. Gauge length and units that you do not give are stored as unknown and never guessed.
+%
+%   See also dasim.checkQuiet, dasim.detect, dasim.noiseFromRecording, dasim.evaluate.
 
 arguments
     source

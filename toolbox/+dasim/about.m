@@ -6,6 +6,11 @@ function varargout = about()
 %
 %   The library simulates a phase-sensitive OTDR (DAS) recording of intrusion events and reads real recordings; it does not control or replace an
 %   interrogator. Base MATLAB only.
+%
+%   Example
+%     info = dasim.about();  disp(info.Functions)
+%
+%   See also dasim.device, dasim.detect, dasim.evaluate.
 F = [ ...
  "device"             "a simulated instrument (pulse rate, gauge length, resolution, fibre length ...)"
  "fiber"              "the random Rayleigh scatterers of a fibre (made by simulate for you)"

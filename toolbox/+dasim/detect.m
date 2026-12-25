@@ -56,6 +56,14 @@ function hit = detect(out, opts)
 %   hit.position [m] (out.z of the maximum)   hit.score   hit.channel (index in out.z)
 %   hit.detected (true/false, or [] without Threshold)   hit.Threshold
 %   hit.E [m^2] band energy per channel       hit.Band, hit.EdgeChannels, hit.Smooth
+%
+%   Example
+%     out = dasim.process(dasim.simulate(dasim.device("generic", FiberLength=300, PulseRate=1000), dasim.event("walking", Position=120), Duration=2, Seed=1));
+%     hit = dasim.detect(out);  disp([hit.position hit.score])
+%
+%   LIMITS. One event per recording (the strongest); the score is a ratio and has no unit; no claim is made that it works on every cable. validation/FINAL_RESULTS.md reports how it did on recordings with known events, with its limits.
+%
+%   See also dasim.evaluate, dasim.calibrateThreshold, dasim.channelBaseline, dasim.checkQuiet, dasim.comparePath.
 
 arguments
     out (1,1) struct
