@@ -44,3 +44,8 @@ Rule for "seen": the band energy per channel of `dasim.detect` (hit.E, smoothed 
 Expectation. Each event produces a response of full width at half maximum about max(G, W, R) (see 1); two equal responses separate when their separation is of the order of that width. Prediction: s_min of the order of G for the
 generic settings (W = 5 m, R = 10 m: so about max(G, R) = 20 m at G = 20 m, and the response of the energy, being the square, is narrower than that of the amplitude). Measured: two sine events of equal strength (Coupling 1) separated by 5 ... 60 m,
 G in {10, 20, 40} m, 20 runs per point (Noise on), the smallest separation at which both are seen in at least 80 % of runs. Theory line: s = max(G, R). Not modelled: events with different strengths (a weak event next to a strong one is harder), moving events.
+
+## Addendum (written BEFORE the extra run of lab 5, after the first results)
+Lab 5 found the smallest separation 25 / 40 / 50 m for G = 10 / 20 / 40 m against the theory 10 / 20 / 40 m. Probable cause (from lab 1, not yet tested): the smoothing of the energy profile over 5 channels (10 m at 2 m spacing) is added to the width of every peak; a rectangle of 10 m convolved with a response widens it by about 10 m.
+Test: the same lab with the smoothing over 1 channel (no smoothing), same seeds, same rule (prominence 0.5 of the highest peak, each peak within one gauge length of its event).
+Prediction: every smallest separation falls by about 10 m (accepted: a fall between 5 and 15 m for each G), to about 15, 30 and 40 m. If a value falls by less than 5 m or by more than 15 m the smoothing is NOT the (only) cause, and the report says so.
