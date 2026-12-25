@@ -60,6 +60,6 @@ end
 function testNoiseModelEdgePad(tc)
 o = driftOut(40, 500, 21, 20);
 a = dasim.noiseFromRecording(o);  b = dasim.noiseFromRecording(o, EdgePad=false);  c = dasim.noiseFromRecording(o, EdgePad=true);
-tc.verifyEqual(a.Level, b.Level, 'AbsTol', 0);
-tc.verifyLessThan(c.Level, a.Level, 'A drift adds energy at the ends of the FFT band-pass; the padded level must be lower.');
+tc.verifyEqual(a.Level, c.Level, "AbsTol", 0);   % default is EdgePad=true
+tc.verifyLessThan(c.Level, b.Level, 'A drift adds energy at the ends of the FFT band-pass; the padded level must be lower.');
 end

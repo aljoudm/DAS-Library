@@ -40,12 +40,13 @@ function hit = detect(out, opts)
 %                         BlockSeconds) is divided by that channel's quiet energy base.E0 (floored at 1 % of the median over channels, [ASSUMED]) before the score is
 %                         made. Does not hide an event that fills the recording, because the quiet level was recorded before. Errors dasim:detect:baselineMismatch
 %                         if the number of channels, the sampling rate, the band or the channel positions differ. Rules: validation/BASELINE_RULES.md.
-%     EdgePad=true        band-pass after a mirror reflection of 1 s at both ends of the recording (default false). The FFT band-pass treats a record as
+%     EdgePad=true        band-pass after a mirror reflection of 1 s at both ends of the recording (default false; use EdgePad=true for recorded data, which drift). The FFT band-pass treats a record as
 %                         periodic; a drift between the first and last sample is a jump that adds energy to the first and last block (with BlockSeconds the
 %                         best block was the first or the last one in 27 % of the labelled real windows, 38 % of the quiet ones; chance 12.5 %).
 %                         Does not change the result when the data have no drift (white noise). validation/EDGE_RESULTS.md.
 %     Evidence="ratio"   (needs BlockSeconds) the score of the study in validation/FROZEN.md: Z = log((E/E0)/median over the cable of the same block), smoothed over
 %                         Smooth channels, score = max over channels and blocks (a max of a log, not of a ratio: scores are not comparable with Evidence="classic")
+%                         The frozen setting (ratio, Band [2 200], BlockSeconds 0.5, Persist 5, four zone thresholds) is an OPTION, not the default: it did not improve the final test on measured recordings (validation/FINAL_RESULTS.md).
 %     Persist=n           with Evidence="ratio": mean of Z over n neighbouring blocks before the maximum (neighbouring blocks must agree); default 1 = off
 %     MirrorSum=s         with Evidence="ratio", for cables that return along their own route: Z(c) and Z(s - c) are added (divided by sqrt 2). Most cables have no
 %                         second copy: leave empty. (validation/MIRROR_RESULTS.md)

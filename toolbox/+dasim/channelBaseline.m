@@ -26,7 +26,7 @@ function base = channelBaseline(quiet, opts)
 arguments
     quiet
     opts.Band (1,2) double {mustBePositive} = [8 200]
-    opts.EdgePad (1,1) logical = false      % mirror reflection of 1 s before the band-pass, as dasim.detect(EdgePad=true)
+    opts.EdgePad (1,1) logical = false      % use true for recorded data (they drift); default false keeps stored simulation numbers; mirror reflection of 1 s before the band-pass, as dasim.detect(EdgePad=true)
 end
 if isstruct(quiet), quiet = {quiet}; end
 if ~iscell(quiet) || isempty(quiet)

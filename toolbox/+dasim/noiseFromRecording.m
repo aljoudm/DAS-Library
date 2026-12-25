@@ -6,7 +6,7 @@ function nm = noiseFromRecording(rec, opts)
 %   nm = dasim.noiseFromRecording(windows, Group=[1 1 2 2 3])  windows that belong together (same recording file) share a number
 %   rec = dasim.simulate(dev, ev, Seed=5, NoiseModel=nm)
 %
-%   EdgePad=true (default false): the record is extended by 1 s of mirror reflection at both ends before the band-pass and the spectrum, because the FFT
+%   EdgePad (default true; use true for recorded data, which drift): the record is extended by 1 s of mirror reflection at both ends before the band-pass and the spectrum, because the FFT
 %   band-pass treats a record as periodic and a drift adds energy at the ends (validation/EDGE_RESULTS.md).
 %
 %   Everything is measured INSIDE each recording (each group of windows), band-passed to Band (default [8 0.4*fs] Hz), the mean of each channel removed:
@@ -44,7 +44,7 @@ arguments
     rec
     opts.Band (1,2) double = [NaN NaN]
     opts.Group double = []
-    opts.EdgePad (1,1) logical = false
+    opts.EdgePad (1,1) logical = true
 end
 if isstruct(rec), rec = {rec}; end
 if ~iscell(rec) || isempty(rec), error('dasim:noiseFromRecording:badInput', 'Give a recording (struct) or a cell array of recordings from dasim.importRecording.'); end
