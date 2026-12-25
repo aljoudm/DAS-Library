@@ -19,7 +19,7 @@ sel = find(M.kind == "quiet" & M.role == "dev" & ~hid);
 O = arrayfun(@(i) dasim.importRecording(double(load(M.file(i)).X), SamplingRate=500, ChannelSpacing=1.0209523), sel, 'UniformOutput', false);
 [rn, ~, g] = unique(M.recording(sel));
 nm = dasim.noiseFromRecording(O, Group=g(:).', EdgePad=true);
-info = struct('windows', numel(sel), 'recordings', numel(rn), 'perRecording', accumarray(g, 1).', 'names', rn.');
+info = struct('M', M, 'hid', hid, 'sel', sel, 'windows', numel(sel), 'recordings', numel(rn), 'perRecording', accumarray(g, 1).', 'names', rn.');
 fprintf('model D: %d windows in %d recordings (%s)\n', info.windows, info.recordings, mat2str(info.perRecording));
 save(fullfile(tempdir, 'noise_model_D.mat'), 'nm', 'info');
 end

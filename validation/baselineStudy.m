@@ -7,10 +7,12 @@ arguments
     opts.Device (1,:) double = 1:3
     opts.Cond (1,:) double = 1:3
     opts.Sites (1,1) double = 40
-    opts.WorkDir (1,1) string = fullfile(tempdir, 'baseline_study')
+    opts.WorkDir (1,1) string = ""
     opts.CacheDir (1,1) string = fullfile(tempdir, 'detector_v2_cache')
     opts.Trial (1,1) logical = false
+    opts.NoiseVersion (1,1) string {mustBeMember(opts.NoiseVersion, ["A" "D"])} = "A"   % condition 3: A = old model, D = model version D (noiseModelD.m; Addendum 2 of MONTE_CARLO_RULES.md)
 end
+if opts.WorkDir == "", opts.WorkDir = fullfile(tempdir, 'baseline_study');  if opts.NoiseVersion == "D", opts.WorkDir = fullfile(tempdir, 'baseline_study_D'); end, end
 if opts.Trial, opts.Sites = 2;  opts.WorkDir = fullfile(tempdir, 'baseline_study_trial'); end
 if ~isfolder(opts.WorkDir), mkdir(opts.WorkDir); end
 warning('off', 'dasim:device:wavelengthNotUpdated');  restore = onCleanup(@() warning('on', 'dasim:device:wavelengthNotUpdated'));
@@ -21,7 +23,9 @@ for d = opts.Device
     for g = opts.Cond
         f = fullfile(opts.WorkDir, sprintf('cell_d%d_g%d.mat', d, g));
         if isfile(f), fprintf('baselineStudy: cell d%d g%d done\n', d, g); continue, end
-        if g == 3 && isempty(nm), nm = quietModel(opts.CacheDir); end
+        if g == 3 && isempty(nm)
+            if opts.NoiseVersion == "D", nm = load(fullfile(tempdir, 'noise_model_D.mat')).nm; else, nm = quietModel(opts.CacheDir); end
+        end
         dev = makeDevice(d, g);
         nargs = {};  nargs0 = {};
         if g == 2, nargs = {'NoisyChannels', struct('Fraction', 0.05, 'Boost', 10)}; end

@@ -53,3 +53,53 @@ Correct-detection rate over all runs, old (thresholds of the Monte Carlo: defaul
 | measured noise model | 12.7 | 10.9 [9.9-12.0] | 25.8 | 13.0 [11.9-14.2] | +2.1 |
 **Result:** about half of the old advantage of B+R was the false-alarm excess (old +9.6 points, new +4.0). A smaller advantage remains in every group and the intervals of the two detectors do not overlap for all runs, the clean group and the noisy-channel group; in the measured-model group the intervals overlap (10.9 [9.9-12.0] against 13.0 [11.9-14.2]: they just touch). By strength (`monte_carlo_fair_rates.csv`): B+R is ahead at every strength from 0.054 up in the clean group (for example 0.15-0.40: 23.3 against 35.3; 0.40-1.1: 61.1 against 73.4); at the weakest strengths both are near 0 and at the strongest clean bin 93.8 against 98.3.
 The thresholds are interpolated between 7 distances and each rests on 50 runs per distance, so every rate above carries that threshold uncertainty; the same 100 background runs were used here as in the Monte Carlo (halves swapped to a new rule), so this is not a fully independent check either.
+
+## Addendum 2: group 3 repeated with noise model D (rules: `MONTE_CARLO_RULES.md` Addendum 2; code `monteCarlo(Group=3, NoiseVersion="D")`, `noiseModelD.m`, `monteCarloD.m`; tables `results/monte_carlo_D_*.csv`)
+Same 3,334 event runs, seeds, devices, detectors and thresholds rule (Addendum 1); groups 1 and 2 were not repeated (the script checks that their results are identical in the two analyses). 0 runs failed. Old group 3 = **model A** (61 windows, 13 recordings, no padding); new = **model D** (padded, 26 windows without hidden activity, 10 recordings).
+**What changed in the model.** Model A: mean noisy fraction 0.0075, noisy ratio 5.9, 13 recordings. Model D: noisy fraction **0.0038**, noisy ratio 5.5, 10 recordings; **7 of the 10 recordings have no noisy channel at all** (fractions 0 0 0 0 0 0.013 0.025 0 0 0.001), so 7 of 10 draws of `simulate` give a recording without noisy channels. The hidden-activity windows were the ones that held most of the "noisy channels" (unlabelled real activity counted as noise, a limit stated in the help of `noiseFromRecording`). The spectrum shape changed by 4.3 dB rms. The simulation score of a quiet recording fell (median background score of device 1: default 6.9 to 4.6, B+R 8.1 to 5.2), the event scores fell less (median B+R score 27 to 18), and the thresholds fell more.
+**Check for a mistake (before reporting).** Same run table, seeds and detectors (checked: run, seed and strength identical, groups 1 and 2 identical); the false alarms on the CHECK halves are still 1-7 % (below); the change appears in every strength bin, distance bin, device and type, in the direction expected from a quieter model. The one cell that needs a comment: with model A the device-3 threshold gave only 1.1 % false alarms (a conservative threshold), with D 6.0-6.6 %; so part of D's higher rate on device 3 is a threshold that sits nearer 5 %. I found no error. **The number moves a lot because the old model contained activity that was not noise.**
+
+False alarms on the CHECK halves (350 runs per cell, target 5 %), default / B+R:
+| device | model A | model D |
+|---|---|---|
+| 1 | 6.3 % / 6.6 % | 6.0 % / 6.0 % |
+| 2 | 4.0 % / 4.0 % | 4.0 % / 3.4 % |
+| 3 | 1.1 % / 1.1 % | 6.0 % / 6.6 % |
+(all intervals contain 5 % except device 3 of model A.)
+
+### Group 3, model A against model D, paired by run (3,334 runs; correct = detected and within the position limit; 95 % Wilson intervals; change = D - A with exact paired interval)
+| | default A | default D | B+R A | B+R D | change B+R |
+|---|---|---|---|---|---|
+| all | 10.9 [9.9-12.0] | 27.7 [26.3-29.3] | 13.0 [11.9-14.2] | 31.7 [30.2-33.3] | +18.7 [18.3-19.0] |
+| strength 0.02-0.054 | 0.3 | 1.0 | 0.3 | 1.1 | +0.8 |
+| 0.054-0.15 | 0.8 | 2.4 | 1.1 | 4.1 | +2.9 |
+| 0.15-0.40 | 2.2 | 13.8 | 4.0 | 20.8 | +16.8 |
+| 0.40-1.1 | 11.9 | 42.7 | 16.8 | 51.1 | +34.3 |
+| 1.1-3.0 | 38.3 | 76.5 | 41.6 | 79.4 | +37.8 |
+| distance 0-5 km | 27.5 | 48.2 | 33.6 | 53.2 | +19.6 |
+| 5-10 | 18.6 | 37.3 | 21.9 | 42.9 | +21.0 |
+| 10-15 | 10.5 | 33.2 | 11.2 | 38.6 | +27.4 |
+| 15-20 | 4.3 | 27.4 | 6.8 | 29.9 | +23.1 |
+| 20-25 | 2.7 | 12.2 | 2.5 | 15.6 | +13.1 |
+| 25-30 | 1.1 | 7.4 | 0.9 | 9.2 | +8.3 |
+| device 1 | 18.3 | 35.7 | 21.8 | 41.4 | +19.6 |
+| device 2 | 4.9 | 19.3 | 6.5 | 23.4 | +16.9 |
+| device 3 | 9.7 | 28.5 | 10.8 | 30.6 | +19.8 |
+By type (B+R, A to D, the eight types in the order walking, running, digging, climbing, vehicle, moving walking, moving running, moving vehicle): 8.3 to 25.0, 13.5 to 34.8, 11.2 to 33.5, 7.7 to 23.2, 10.9 to 28.0, 9.4 to 22.9, 14.0 to 35.3, 29.7 to 51.4. All intervals of the change exclude 0 except the weakest strength bin (0.02-0.054: change +0.8 [-0.2 to +1.3]); the full table with intervals is `results/monte_carlo_D_group3.csv`.
+
+### Every other number that depends on the measured noise model: old and new
+| number | old (model A) | new (model D) |
+|---|---|---|
+| correct rate, all 10,002 runs, default | 17.5 [16.8-18.3] | 23.1 [22.3-24.0] |
+| correct rate, all 10,002 runs, B+R | 21.5 [20.7-22.3] | 27.8 [26.9-28.7] |
+| paired B+R minus default, all runs | +4.0 [3.8-4.1] points | +4.6 [4.5-4.7] points |
+| paired B+R minus default, group 3 only | +2.1 points | +4.0 points |
+| strongest fifth of runs (all groups, strength >= 80th percentile), default / B+R | 50.9 / 57.0 | 63.7 / 69.7 |
+| variance share (eta squared), B+R: strength / group / distance / type / device | 0.26 / 0.14 / 0.063 / 0.047 / 0.008 | 0.33 / 0.10 / 0.068 / 0.046 / 0.008 |
+| spread of the rate over the factor, B+R: strength / group | 0.56 / 0.35 | 0.69 / 0.35 |
+| channel-baseline study, measured noise condition: B+Base / v0+Base | 96.3 / 94.4 % | 98.4 / 97.7 % |
+| same condition, best detector without baseline | AB 61.4 [58.6-64.1] % | B 67.3 [64.6-69.9] % |
+| same condition, baseline made BEFORE use (old baseline) B+BaseOld / v0+BaseOld | 59.3 / 54.1 % | 78.4 / 74.3 % |
+| simulated against real detector score (leave-one-recording-out, `noiseModelLooD.m`, median over 78 simulated windows against real held-out windows) | simulated 32.0 against real 10.4 (all 61), 6.9 (26 without hidden activity) | simulated 29.2 against real 8.8 (all), 6.7 (without hidden activity) |
+**Conclusions that stay:** the ranking of the factors (strength, then noise condition, then distance, then type, then device); the paired advantage of B+R over default is small and positive in every group; the channel baseline made before use helps in the measured-noise condition (now more clearly). **Conclusions that change:** the detection rates of group 3 (about 2.4 times higher); "measured model is 2-3 times harsher than ..." statements; the simulated detector scores are still about **3-4 times the real ones** (29-32 against 7-9): the noise model did not close that gap, so the claim "real ≈ 3x simulated" in the old numbers must not be turned into "the simulation is realistic"; the old gap was not caused by edge effects or hidden activity in the estimation windows.
+Limits: model D rests on 26 windows of 10 recordings; recordings with one window count as much as those with five (each recording counts once); 7 of 10 recordings have no noisy channel, so the noisy-channel part of the model is a few numbers (0.013, 0.025, 0.001); group 3 still differs from groups 1 and 2 in rate and spacing.

@@ -80,6 +80,10 @@ arguments
     opts.Evidence (1,1) string {mustBeMember(opts.Evidence, ["classic" "ratio"])} = "classic"
     opts.Persist (1,1) double {mustBePositive, mustBeInteger} = 1
     opts.MirrorSum double = []
+    opts.Alarms (1,1) logical = false
+    opts.LocalWindow (1,1) double {mustBePositive} = 50
+    opts.MinSeparation (1,1) double {mustBePositive} = 10
+    opts.MaxAlarms (1,1) double {mustBePositive, mustBeInteger} = 5
 end
 if opts.Normalize && opts.BlockSeconds == 0
     error('dasim:detect:normalizeNeedsBlocks', 'Normalize needs BlockSeconds (the background of a channel is the median of its block energies).');
@@ -98,6 +102,12 @@ if opts.Evidence == "classic" && numel(opts.Threshold) > 1
 end
 if opts.Evidence == "classic" && (opts.Persist > 1 || ~isempty(opts.MirrorSum))
     error('dasim:detect:needsRatio', 'Persist and MirrorSum belong to Evidence="ratio". Add Evidence="ratio" (and BlockSeconds=0.5), or remove them.');
+end
+if opts.Alarms && opts.BlockSeconds == 0
+    error('dasim:detect:alarmsNeedBlocks', 'Alarms=true works on short blocks. Add BlockSeconds=0.5.');
+end
+if opts.Alarms && numel(opts.Threshold) > 1
+    error('dasim:detect:badThreshold', 'With Alarms=true the Threshold is one number (on the alarm score Z).');
 end
 if opts.Evidence == "ratio" && opts.BlockSeconds == 0
     error('dasim:detect:ratioNeedsBlocks', 'Evidence="ratio" works on short blocks. Add BlockSeconds=0.5.');
@@ -157,6 +167,21 @@ else
     end
     if ~isempty(baseE0)
         Eb = Eb ./ baseE0(:);
+    end
+    if opts.Alarms
+        sp = median(diff(out.z(:)));
+        P = struct('LocalWindow', max(1, round(opts.LocalWindow / sp)), 'Smooth', opts.Smooth, 'Persist', opts.Persist, 'MinSep', max(1, round(opts.MinSeparation / sp)), ...
+                   'Threshold', opts.Threshold, 'MaxAlarms', opts.MaxAlarms, 'Join', 5, 'Edge', ed);
+        Al = dasim.internal.alarmsFromBlocks(Eb, P);
+        if isempty(Al)
+            hit = struct('position', {}, 'score', {}, 'time', {}, 'channel', {}, 'Block', {}, 'BlockRange', {}, 'rank', {});
+        else
+            pz = out.z(vertcat(Al.channel));
+            hit = struct('position', num2cell(pz(:).'), 'score', {Al.score}, 'time', num2cell((([Al.block] - 0.5) * nb / out.fs)), 'channel', {Al.channel}, ...
+                         'Block', {Al.block}, 'BlockRange', {Al.blockRange}, 'rank', num2cell(1:numel(Al)));
+        end
+        hit = hit(:);
+        return
     end
     if opts.Normalize
         bg = median(Eb, 2);

@@ -41,3 +41,7 @@ Same as `simEvidence.m`: 20 sites x 20 events with one event, and 20 x 20 with T
 
 ## Not in scope
 No neural network. No change of any default of the library. The result is reported as it is.
+
+## Note added during implementation (still before any score of the study)
+* Tracks: candidates in neighbouring blocks within 5 channels are joined; **one empty block between two blocks of a track is allowed** (a digging or walking signal is not present in every 0.5 s block). Unit tests: `tests/test_alarms.m`.
+* Without `Threshold`, `dasim.detect(Alarms=true)` returns the `MaxAlarms` strongest tracks (default 5); with a Threshold it returns every track above it.
