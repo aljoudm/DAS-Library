@@ -36,6 +36,10 @@ function hit = detect(out, opts)
 %     Normalize=true      divide the energy of each channel by its own background b(c) = median over the blocks (floored at 1 % of the median over
 %                         channels, [ASSUMED]), so channels that are always loud do not win. CAUTION: an event that fills the whole recording
 %                         raises the median of its own channels and can be hidden by this. Needs BlockSeconds.
+%     Baseline=base       from dasim.channelBaseline(earlier quiet recordings of the same channels): the band energy of each channel (of each block with
+%                         BlockSeconds) is divided by that channel's quiet energy base.E0 (floored at 1 % of the median over channels, [ASSUMED]) before the score is
+%                         made. Does not hide an event that fills the recording, because the quiet level was recorded before. Errors dasim:detect:baselineMismatch
+%                         if the number of channels, the sampling rate, the band or the channel positions differ. Rules: validation/BASELINE_RULES.md.
 %   hit.Block (best block, only with BlockSeconds)
 %
 %   hit.position [m] (out.z of the maximum)   hit.score   hit.channel (index in out.z)
@@ -51,6 +55,7 @@ arguments
     opts.BlockSeconds (1,1) double {mustBeNonnegative} = 0
     opts.Pool (1,1) string {mustBeMember(opts.Pool, ["max" "mean"])} = "max"
     opts.Normalize (1,1) logical = false
+    opts.Baseline = []
 end
 if opts.Normalize && opts.BlockSeconds == 0
     error('dasim:detect:normalizeNeedsBlocks', 'Normalize needs BlockSeconds (the background of a channel is the median of its block energies).');
@@ -65,6 +70,26 @@ if ~isempty(opts.Threshold) && ~(isscalar(opts.Threshold) && isreal(opts.Thresho
     error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrate).');
 end
 nCh = size(out.dL, 1);
+baseE0 = [];
+if ~isempty(opts.Baseline)
+    bs = opts.Baseline;
+    if ~(isstruct(bs) && isscalar(bs) && all(isfield(bs, {'E0', 'Floor', 'Band', 'fs', 'z'})))
+        error('dasim:detect:badBaseline', 'Baseline must come from dasim.channelBaseline.');
+    end
+    if numel(bs.E0) ~= nCh
+        error('dasim:detect:baselineMismatch', 'The baseline has %d channels, the recording has %d.', numel(bs.E0), nCh);
+    end
+    if abs(bs.fs - out.fs) > 1e-6 * out.fs
+        error('dasim:detect:baselineMismatch', 'The baseline was made at %.6g Hz, the recording has %.6g Hz.', bs.fs, out.fs);
+    end
+    if any(abs(bs.Band - opts.Band) > 1e-9)
+        error('dasim:detect:baselineMismatch', 'The baseline band %s Hz differs from the detection band %s Hz.', mat2str(bs.Band), mat2str(opts.Band));
+    end
+    if nCh > 1 && max(abs(bs.z(:).' - out.z(:).')) > 0.01 * median(diff(out.z(:)))
+        error('dasim:detect:baselineMismatch', 'The baseline has other channel positions than the recording.');
+    end
+    baseE0 = max(bs.E0(:).', bs.Floor * median(bs.E0));
+end
 ed  = opts.EdgeChannels;
 if nCh <= 2*ed + opts.Smooth
     error('dasim:detect:tooFewChannels', '%d channels are too few for %d edge channels on each side.', nCh, ed);
@@ -81,9 +106,10 @@ end
 ok = (ed + 1):(nCh - ed);
 blockBest = [];
 if opts.BlockSeconds == 0
-    Es = movmean(E, opts.Smooth);
+    En = E;  if ~isempty(baseE0), En = E ./ baseE0; end
+    Es = movmean(En, opts.Smooth);
     [mx, k] = max(Es(ok));
-    sc = mx / median(E);
+    sc = mx / median(En);
 else
     nb = round(opts.BlockSeconds * out.fs);
     nK = floor(size(out.dL, 2) / nb);
@@ -95,6 +121,9 @@ else
         ii = i0:min(i0 + blk - 1, nCh);
         Xf = dasim.internal.bandpass(double(out.dL(ii, 1:nb*nK)), out.fs, opts.Band, 2);
         Eb(ii, :) = squeeze(mean(reshape(Xf.^2, numel(ii), nb, nK), 2));
+    end
+    if ~isempty(baseE0)
+        Eb = Eb ./ baseE0(:);
     end
     if opts.Normalize
         bg = median(Eb, 2);
@@ -122,6 +151,7 @@ hit.E        = E;
 hit.Band     = opts.Band;
 hit.EdgeChannels = ed;
 hit.Smooth   = opts.Smooth;
+hit.Baseline = ~isempty(baseE0);
 hit.Threshold = opts.Threshold;
 hit.detected  = [];
 if ~isempty(opts.Threshold)

@@ -1,0 +1,7 @@
+variant,rule,class,n,correct,correctLo,correctHi,wrongPosition,missed,AUC,posErrMedian_m
+v0,Q,all,0,0,0,1,0,0,0,NaN
+A,Q,all,0,0,0,1,0,0,0,NaN
+B,Q,all,0,0,0,1,0,0,0,NaN
+AB,Q,all,0,0,0,1,0,0,0,NaN
+v0+Base,Q,all,0,0,0,1,0,0,0,NaN
+B+Base,Q,all,0,0,0,1,0,0,0,NaN

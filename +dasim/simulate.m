@@ -33,6 +33,10 @@ function rec = simulate(dev, events, opts)
 %                  frequency and the model's limit back, as a sampler without filter would [ASSUMED]; AntiAlias=true does not fold), a COARSER spacing (warning, the fraction of
 %                  noisy channels is kept [ASSUMED]), a different gauge (warning, shape only). A higher rate or a finer spacing is an error: it was never measured.
 %                  rec.NoiseAdapted lists what was adapted (empty when nothing).
+%   SiteSeed       default [] (= Seed, nothing changes). One recording site: with SiteSeed the FIBRE (fading points) and the positions of the noisy channels / the
+%                  noise-model recording (streams SiteSeed, SiteSeed+4, SiteSeed+5) come from SiteSeed, while the receiver noise, the events and the window values still come
+%                  from Seed. Runs with the same SiteSeed and different Seeds are different recordings of the same fibre (a baseline recorded before use, dasim.channelBaseline).
+%                  Use SiteSeeds at least 10 apart from each other and from all Seeds.
 %   Verbose        true prints progress
 %
 %   rec.field  complex single [NumChannels x pulses], measured field (sqrt(W)), rows = distance
@@ -51,6 +55,7 @@ arguments
     events = []
     opts.Duration = []
     opts.Seed = 1
+    opts.SiteSeed = []
     opts.StartDistance = 0
     opts.Noise (1,1) logical = true
     opts.NoisyChannels = []
@@ -71,6 +76,8 @@ if ~(isnumeric(opts.Duration) && isscalar(opts.Duration) && isfinite(opts.Durati
     error('dasim:simulate:badDuration', 'Duration must be one positive number of seconds.');
 end
 dasim.internal.checkSeed(opts.Seed);
+site = opts.Seed;
+if ~isempty(opts.SiteSeed), dasim.internal.checkSeed(opts.SiteSeed);  site = opts.SiteSeed; end
 if isempty(events), events = struct('Type', {}, 'Position', {}, 'Width', {}, 'Coupling', {}, ...
         'Frequency', {}, 'Amplitude', {}, 'Waveform', {}); end
 need = {'Type', 'Position', 'Width', 'Coupling', 'Frequency', 'Amplitude', 'Waveform'};
@@ -142,14 +149,14 @@ if opts.MatchLevel
     if abs(opts.NoiseModel.GaugeLength - dev.GaugeLength) > 0.01 * dev.GaugeLength
         error('dasim:simulate:gaugeMismatch', 'Noise model gauge %.4g m differs from the device gauge %.4g m: the level is not transferable.', opts.NoiseModel.GaugeLength, dev.GaugeLength);
     end
-    pil = dasim.simulate(dev, [], Duration=min(2, opts.Duration), Seed=opts.Seed, StartDistance=opts.StartDistance, NoiseModel=opts.NoiseModel);
+    pil = dasim.simulate(dev, [], Duration=min(2, opts.Duration), Seed=opts.Seed, SiteSeed=site, StartDistance=opts.StartDistance, NoiseModel=opts.NoiseModel);
     po = dasim.process(pil);
     rb = dasim.internal.noiseStats(po.dL, po.fs, opts.NoiseModel.Band);
     levelScale = opts.NoiseModel.Level / median(rb);
 end
 
 %% ---- fibre, events, pulse ----
-F = dasim.fiber(dev, Seed=opts.Seed, StartDistance=opts.StartDistance);
+F = dasim.fiber(dev, Seed=site, StartDistance=opts.StartDistance);
 t = (0:Np-1) / dev.PulseRate;
 Nfine = dev.NumChannels * dev.Oversampling;
 sEv = RandStream('mt19937ar', 'Seed', opts.Seed + 1);
@@ -239,14 +246,14 @@ if opts.Noise
         if ~(isstruct(nc) && isscalar(nc) && all(isfield(nc, {'Fraction', 'Boost'})) && nc.Fraction > 0 && nc.Fraction < 1 && nc.Boost >= 1)
             error('dasim:simulate:badNoisyChannels', 'NoisyChannels must be [] or struct(Fraction=0.05, Boost=10) with 0 < Fraction < 1 and Boost >= 1.');
         end
-        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 4);
+        sN = RandStream('mt19937ar', 'Seed', site + 4);
         noisyIdx = sort(randperm(sN, nz, max(1, round(nc.Fraction * nz))));
         gain(noisyIdx) = nc.Boost;
     end
     if ~isempty(opts.NoiseModel)
-        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 4);
+        sN = RandStream('mt19937ar', 'Seed', site + 4);
         nmod = opts.NoiseModel;
-        iRec = randi(RandStream('mt19937ar', 'Seed', opts.Seed + 5), numel(nmod.Fractions));      % one recording of the model per simulated recording (stream Seed+5)
+        iRec = randi(RandStream('mt19937ar', 'Seed', site + 5), numel(nmod.Fractions));      % one recording of the model per simulated recording (stream Seed+5)
         fr = nmod.Fractions(iRec);  ra = nmod.RecordingRatios(iRec);
         noiseModelUsed = struct('Recording', iRec, 'Fraction', fr, 'Ratio', ra);
         if fr > 0 && ra > 1                                               % fixed noisy channels as measured in that recording (the simulated fibre makes the ordinary spread by itself, from fading)
@@ -277,6 +284,7 @@ rec.t     = t;
 rec.truth = truth;
 rec.dev   = dev;
 rec.Seed  = opts.Seed;
+rec.SiteSeed = site;
 rec.Duration = Np / dev.PulseRate;
 rec.StartDistance = opts.StartDistance;
 rec.Noise = opts.Noise;
