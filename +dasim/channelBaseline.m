@@ -18,6 +18,7 @@ function base = channelBaseline(quiet, opts)
 arguments
     quiet
     opts.Band (1,2) double {mustBePositive} = [8 200]
+    opts.EdgePad (1,1) logical = false      % mirror reflection of 1 s before the band-pass, as dasim.detect(EdgePad=true)
 end
 if isstruct(quiet), quiet = {quiet}; end
 if ~iscell(quiet) || isempty(quiet)
@@ -58,7 +59,7 @@ for i = 1:nr
     Ei = zeros(nCh, 1);  blk = 500;
     for i0 = 1:blk:nCh
         ii = i0:min(i0 + blk - 1, nCh);
-        Xf = dasim.internal.bandpass(double(q.dL(ii, :)), q.fs, opts.Band, 2);
+        Xf = dasim.internal.bandpassPadded(double(q.dL(ii, :)), q.fs, opts.Band, opts.EdgePad);
         Ei(ii) = mean(Xf.^2, 2);
     end
     E0 = [E0, Ei]; %#ok<AGROW>

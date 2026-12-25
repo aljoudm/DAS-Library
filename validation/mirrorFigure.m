@@ -21,6 +21,6 @@ for k = 1:3
     title(ax, sprintf('%s  (white: labelled curves; magenta dashed: predicted second copy at %d - channel)', extractBefore(names(k), "_20"), S0), 'Interpreter', 'none', 'FontSize', 10);
     colorbar(ax);
 end
-exportgraphics(fig, outFile, 'Resolution', 200);  close(fig);
+exportgraphics(fig, outFile, 'Resolution', 100);  close(fig);
 end
 function v = prctile1(x, p), s = sort(x(:));  v = s(max(1, min(numel(s), round(p / 100 * numel(s)))))'; if v(1) == v(2), v(2) = v(1) + 1; end, end

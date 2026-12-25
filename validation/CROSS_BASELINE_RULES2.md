@@ -1,0 +1,31 @@
+# Rules of the corrected test (written and committed before any new detector score)
+Replaces the matched-pool analysis of `CROSS_BASELINE_RULES.md` (+ Addendum 1). The old files and results stay in the repository; they are **replaced** because the quiet definition was wrong: 129 of 221 matched "quiet" windows contained the mirror copy of a labelled event (MIRROR_RESULTS.md), and the band-pass of 8 s pieces produced energy at the first and last block (EDGE_RESULTS.md).
+
+## 1. Data and roles (fixed now, by recording)
+* **dev** (all tuning, thresholds, baselines, any number of attempts): walking2, running, auto (124152), auto2, auto4 (145055), kopani_plot, plot, reconstruction1.
+* **seen** (reported separately as "seen before": they were used for the old locked analyses): walking (121933), fence, auto4 (144655).
+* **final** (run once with the frozen detector; kept out of all tuning, thresholds and baselines from now on): longboard, longboardroad, manipulation, openingclosing, regularshit. LIMIT: pictures of some of them were looked at and their recordings were used for the old quiet windows and baselines; their labels were not scored as events before.
+* Other data set (Cao et al. 2023, event against background, no position): own train/test split of that data set; only if the terms allow it and the download is <= 10 GB.
+
+## 2. Pieces, edge effect
+* Recordings are cut into non-overlapping 8 s pieces (500 Hz after decimation), as before. Every piece is read with **2 s more on both sides**, low-passed/decimated and band-passed on the padded record, and the extra part is removed afterwards (`crossExtract2`, `crossSlab`). At the start and the end of a recording, where there is nothing to read, the missing 2 s are the **mirror reflection** of the signal (documented alternative; first and last piece of a recording are therefore **never used as quiet**; events in them stay).
+* Detectors on windows use the padded band-pass the same way (`EdgePad` equivalent: the window is the central 4000 samples of the padded record). The version without padding is reported as "old" only.
+
+## 3. Mirror copy and hidden activity
+* The cable runs back: an event at channel c has a copy near S0 - c, S0 = 1632 (2023-04-17), 1630 (2023-06-06) (MIRROR_RESULTS.md). The partner channel is tested at S0 - c +-1.
+* **Label busy**: channels of a labelled curve +-100 and the mirror of those channels +-100, during the curve rows +-1 s.
+* **Hidden activity** (`hiddenActivity`): per piece and channel, correlation between the log band energy (8-200 Hz, 0.1 s bins) at c and at the partner (best of S0 - c -1, 0, +1). Threshold r0 = the 99th percentile of the same correlation after a circular time shift of >= 2 s of the partner (null from all pairs of all pieces). A channel is active if r >= r0 and at least 30 % of the channels within +-25 of it are above r0 (persistence). A tile (300 channels x one piece) has hidden activity if more than 5 % of its channels are active. Validated first on the labelled events (share of event tiles detected, share of null tiles falsely flagged).
+* Hidden activity only works for channels whose partner is inside the fibre (c <= S0 - 2); for the remaining channels (c > S0 - 2, the copy part itself) the partner mask is the mirrored mask.
+
+## 4. Quiet tile
+Tiles are 300 channels x one 8 s piece, starting every **100 channels** (overlapping; the last one ends at the last channel). The tiles are correlated, so intervals are bootstrapped over recordings and the counts of quiet tiles are not independent trials. (Reason for the step: with step 300 only 34 dev tiles would be quiet; counts of channels and labels only, no score was looked at.) A tile is **quiet (primary)** when: not the first/last piece of its recording; no label busy (section 3) in any channel of the tile; no hidden activity; and it is in a dev recording (for dev analyses) or in the recording being scored. **Event** tile: contains a labelled curve rows or the mirror channels of a labelled curve; the event is **found at the direct copy** if the maximum is within 10 m of the path of the curve, **at the mirror copy** if within 10 m of the mirror path (S0 - x); both are reported separately and "either" is their union.
+**Tolerant quiet (secondary, reported next to the primary one):** same, but up to 20 % of the channels may be active (counts, dev tiles: 5 %: 34 at step 300; 20 %: 51 at step 300). Tiles that are neither are "excluded" and not scored.
+
+## 5. Scores, thresholds, measures
+* Detectors: v0, B (BlockSeconds=0.5, Pool=max), +Baseline, B+Base, each with and without padding; band 8-200 Hz (and 2-200 Hz as a pre-declared second band). Baselines from the quiet tiles (as defined) of the **dev** recordings of the **other** days/recordings: leave-one-recording-out, never from the scored recording or from final recordings.
+* Threshold: the pooled quiet scores of the dev recordings other than the scored one (leave-one-recording-out), threshold = ceil((n+1)*0.95)-th largest value (5 % false alarms). Final recordings: threshold from all dev quiet scores, frozen.
+* Measures: detection rate at 5 % false alarms; position error (m) and share within 10 m; **chance level** (share of the allowed channels within 10 m of the path, per event, mean); false alarms per hour (5 % per 8 s tile in 300 channels converted to the tiles' duration); AUC (event against quiet scores); 95 % intervals (Wilson for rates; bootstrap over recordings for AUC). By class and by recording.
+* **Whole-recording scan**: every recording end to end, all tiles of 300 channels in every 8 s piece (with step 8 s), a detection is a tile above threshold; events found if a tile with event rows is detected at the right channels; false alarms per hour from tiles that are quiet by section 4; tiles that are excluded are counted separately.
+
+## 6. Development attempts
+Every attempt (also bad ones) is a row in `validation/DETECTOR_ATTEMPTS.csv`: number, date of the run in order only (no calendar date), what changed, dev numbers (detection at 5 %, AUC, within 10 m). No number from the final recordings is looked at before the freeze; the freeze is a commit of the detector options and thresholds (`FROZEN.md`).

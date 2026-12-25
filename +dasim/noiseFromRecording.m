@@ -6,6 +6,9 @@ function nm = noiseFromRecording(rec, opts)
 %   nm = dasim.noiseFromRecording(windows, Group=[1 1 2 2 3])  windows that belong together (same recording file) share a number
 %   rec = dasim.simulate(dev, ev, Seed=5, NoiseModel=nm)
 %
+%   EdgePad=true (default false): the record is extended by 1 s of mirror reflection at both ends before the band-pass and the spectrum, because the FFT
+%   band-pass treats a record as periodic and a drift adds energy at the ends (validation/EDGE_RESULTS.md).
+%
 %   Everything is measured INSIDE each recording (each group of windows), band-passed to Band (default [8 0.4*fs] Hz), the mean of each channel removed:
 %     level     median over channels of the rms in the band: only used to compare channels of the SAME window; a louder recording is not "noisy"
 %     noisy     channels whose log-rms lies more than 3 robust sigmas (1.4826 MAD of log rms) above the median of log rms of their own window [ASSUMED rule]
@@ -36,6 +39,7 @@ arguments
     rec
     opts.Band (1,2) double = [NaN NaN]
     opts.Group double = []
+    opts.EdgePad (1,1) logical = false
 end
 if isstruct(rec), rec = {rec}; end
 if ~iscell(rec) || isempty(rec), error('dasim:noiseFromRecording:badInput', 'Give a recording (struct) or a cell array of recordings from dasim.importRecording.'); end
@@ -72,7 +76,7 @@ for g = 1:nG
     for i = idx
         o = rec{i};
         if isfield(o, 'Units') && o.Units ~= units, error('dasim:noiseFromRecording:mixed', 'Recordings are in different units.'); end
-        [r, f, psd] = dasim.internal.noiseStats(o.dL, fs, band);
+        [r, f, psd] = dasim.internal.noiseStats(o.dL, fs, band, opts.EdgePad);
         if any(~(r > 0)), error('dasim:noiseFromRecording:flat', 'A channel has zero noise: the recording is not usable (constant channel).'); end
         l0 = median(r);  lr = log(r);  m = median(lr);  s = 1.4826 * median(abs(lr - m));
         noisy = lr > m + 3 * s;

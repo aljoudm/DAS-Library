@@ -40,6 +40,10 @@ function hit = detect(out, opts)
 %                         BlockSeconds) is divided by that channel's quiet energy base.E0 (floored at 1 % of the median over channels, [ASSUMED]) before the score is
 %                         made. Does not hide an event that fills the recording, because the quiet level was recorded before. Errors dasim:detect:baselineMismatch
 %                         if the number of channels, the sampling rate, the band or the channel positions differ. Rules: validation/BASELINE_RULES.md.
+%     EdgePad=true        band-pass after a mirror reflection of 1 s at both ends of the recording (default false). The FFT band-pass treats a record as
+%                         periodic; a drift between the first and last sample is a jump that adds energy to the first and last block (with BlockSeconds the
+%                         best block was the first or the last one in 27 % of the labelled real windows, 38 % of the quiet ones; chance 12.5 %).
+%                         Does not change the result when the data have no drift (white noise). validation/EDGE_RESULTS.md.
 %   hit.Block (best block, only with BlockSeconds)
 %
 %   hit.position [m] (out.z of the maximum)   hit.score   hit.channel (index in out.z)
@@ -56,6 +60,7 @@ arguments
     opts.Pool (1,1) string {mustBeMember(opts.Pool, ["max" "mean"])} = "max"
     opts.Normalize (1,1) logical = false
     opts.Baseline = []
+    opts.EdgePad (1,1) logical = false
 end
 if opts.Normalize && opts.BlockSeconds == 0
     error('dasim:detect:normalizeNeedsBlocks', 'Normalize needs BlockSeconds (the background of a channel is the median of its block energies).');
@@ -100,7 +105,7 @@ E = zeros(1, nCh);
 blk = 500;
 for i0 = 1:blk:nCh
     ii = i0:min(i0 + blk - 1, nCh);
-    Xf = dasim.internal.bandpass(double(out.dL(ii, :)), out.fs, opts.Band, 2);
+    Xf = dasim.internal.bandpassPadded(double(out.dL(ii, :)), out.fs, opts.Band, opts.EdgePad);
     E(ii) = mean(Xf.^2, 2).';
 end
 ok = (ed + 1):(nCh - ed);
@@ -119,7 +124,7 @@ else
     Eb = zeros(nCh, nK);
     for i0 = 1:blk:nCh
         ii = i0:min(i0 + blk - 1, nCh);
-        Xf = dasim.internal.bandpass(double(out.dL(ii, 1:nb*nK)), out.fs, opts.Band, 2);
+        Xf = dasim.internal.bandpassPadded(double(out.dL(ii, 1:nb*nK)), out.fs, opts.Band, opts.EdgePad);
         Eb(ii, :) = squeeze(mean(reshape(Xf.^2, numel(ii), nb, nK), 2));
     end
     if ~isempty(baseE0)
