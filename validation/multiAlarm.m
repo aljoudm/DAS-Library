@@ -230,7 +230,10 @@ E.set(ismember(rn, ["auto" "auto2" "auto4"])) = "D cars";
 E.set(ismember(rn, ["fence" "kopani_plot" "plot" "reconstruction1"])) = "E fence, plots, construction";
 writetable(E, fullfile(resDir, 'multi_events.csv'));
 rng(3);  rows = {};
-levels = [{"all", true(n, 1)}; arrayfun(@(s) {"set " + s, E.set == s}, unique(E.set)); arrayfun(@(s) {"rec " + s, E.recording == s}, unique(E.recording)); arrayfun(@(s) {"class " + s, E.class == s}, unique(E.class))];
+levels = {"all", true(n, 1)};
+for s = unique(E.set).', levels(end+1, :) = {"set " + s, E.set == s}; end %#ok<AGROW>
+for s = unique(E.recording).', levels(end+1, :) = {"rec " + s, E.recording == s}; end %#ok<AGROW>
+for s = unique(E.class).', levels(end+1, :) = {"class " + s, E.class == s}; end %#ok<AGROW>
 for i = 1:size(levels, 1)
     m = levels{i, 2};  if sum(m) == 0, continue, end
     recs = unique(E.rec(m));  nrec = numel(recs);

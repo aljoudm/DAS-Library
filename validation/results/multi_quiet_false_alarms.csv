@@ -1,0 +1,17 @@
+heldOut,option,quietTileAlarmShare,quietTiles,recording
+1,29,0,22,walking2
+2,29,0,9,walking
+3,29,0,11,running
+4,29,NaN,0,auto2
+5,29,0,3,auto4
+6,29,NaN,0,auto4
+7,29,0.0638297872340425,47,auto
+8,29,NaN,0,fence
+9,29,0,6,kopani_plot
+10,25,0.5,8,plot
+11,29,0,4,reconstruction1
+12,29,NaN,0,longboard
+13,29,NaN,0,longboardroad
+14,27,0,31,manipulation
+15,29,0,2,openingclosing
+16,29,NaN,0,regularshit
