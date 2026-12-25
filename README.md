@@ -4,6 +4,8 @@ MATLAB library that simulates phase-sensitive OTDR (distributed acoustic sensing
 intrusion events, finds the events, and exports labelled data. Namespace: `+dasim`.
 Base MATLAB only (no toolboxes). Version 0.1.
 
+The library does not control or replace an interrogator: it simulates one, and it reads recordings that an interrogator has made.
+
 It wraps and cleans two research codes (a phase-OTDR engine and a detection chain) without changing their
 physics: with the same parameters and seed the result is identical to the original engine (checked by a test).
 
@@ -44,6 +46,8 @@ Positions are distances along the fibre in metres. A complete script is `example
 | `dasim.comparePath` | Detected position against the true path of an event (moving or not) |
 | `dasim.calibrate` | Threshold for a chosen false-alarm rate from background-only runs |
 | `dasim.plotWaterfall` | Waterfall and band energy per channel |
+| `dasim.importRecording` | A real recording (matrix or HDF5 dataset) in the structure of `dasim.process`; unknown gauge or units are stored as "unknown" |
+| `dasim.noiseFromRecording` | Noise model measured from a quiet recording; `dasim.simulate(..., NoiseModel=nm)` uses it |
 | `dasim.dataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
 
 Event types: sine (calibration), walking, running, digging, climbing, vehicle, vehicle_static, animal, background, custom.
@@ -113,6 +117,19 @@ one of 360 events with random position and coupling was found; this is only a ch
 whole recording); `dasim.calibrate(..., Rule="robust")` sets the threshold from the median and MAD of ln(score); `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))` adds fixed noisy channels
 (values assumed). On the Brno recordings (validation/DETECTOR_V2_RESULTS.md) blocks + robust threshold found 15 of 31 dev events (default: 7) and 12 of 24 on the locked check (default: 3), but the false-alarm rate on
 15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected (0 of 11 on dev and locked together). Normalisation did not help. The default is unchanged.
+
+### Same code on simulated and real recordings
+```matlab
+out = dasim.process(dasim.simulate(dev, ev, Duration=8, Seed=7));          % source line 1: simulated
+out = dasim.importRecording("file.h5", Dataset="/path", SamplingRate=20000, ChannelSpacing=1.02, Decimate=40);   % source line 2: real
+hit = dasim.detect(out);   dasim.plotWaterfall(out, hit)                    % identical for both
+```
+`examples/ex03_same_code_two_sources.m` runs this with a recording of the public Brno dataset (you download the file). Unit and gauge of that dataset are unknown and stay "unknown";
+the detector score is a ratio and needs neither. `dasim.calibrate([], Background={out1, out2, ...}, FalseAlarmRate=0.1)` takes the threshold from quiet imported recordings.
+
+**Noise model.** `nm = dasim.noiseFromRecording(quietOut)` measures the spectrum shape and the fixed noisy channels of a quiet recording; `dasim.simulate(dev, ev, NoiseModel=nm)` uses them. Estimated from the Brno dev quiet windows
+and compared with quiet windows of other dev recordings (validation/NOISE_MODEL_RESULTS.md): the spectrum shape and the spread of the channel level agree within the rules written beforehand (1.6 dB; level spread within a factor 1.4 at every quantile), the detector scores of the simulated quiet windows do not
+(median 21 against 11). A first version that copied the whole spread of the level did not agree and was replaced, with the change documented. What the model cannot separate (unlabelled activity, noise moving along the fibre) is listed in the help of the function.
 
 ## Labelled data
 

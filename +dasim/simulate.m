@@ -22,6 +22,10 @@ function rec = simulate(dev, events, opts)
 %   NoisyChannels  struct(Fraction=0.05, Boost=10) or [] (default, off). Fixed noisy channels, as in real recordings (fading points, bad
 %                  connectors): a fraction of the channels, chosen once from the Seed (a separate random stream Seed+4), get a receiver noise
 %                  amplitude Boost times larger for the whole recording. Values [ASSUMED], not fitted to any recording. Off = identical to before.
+%   NoiseModel     struct from dasim.noiseFromRecording (default [] = off; not together with NoisyChannels). A fraction nm.NoisyFraction of the channels (fixed for
+%                  the recording, stream Seed+4) gets a noise amplitude nm.NoisyRatio times larger, and the receiver noise is coloured in time by the measured spectrum shape. Needs dev.PulseRate and
+%                  dev.ChannelSpacing equal to those of the model. MatchLevel=true (default false) also scales the noise so that its rms in the model's band
+%                  equals nm.Level (needs Units="m" and a known gauge equal to dev.GaugeLength, else a clear error).
 %   Verbose        true prints progress
 %
 %   rec.field  complex single [NumChannels x pulses], measured field (sqrt(W)), rows = distance
@@ -43,6 +47,8 @@ arguments
     opts.StartDistance = 0
     opts.Noise (1,1) logical = true
     opts.NoisyChannels = []
+    opts.NoiseModel = []
+    opts.MatchLevel (1,1) logical = false
     opts.Verbose (1,1) logical = false
 end
 
@@ -73,6 +79,34 @@ Np = dasim.internal.numPulses(dev, opts.Duration);
 dasim.internal.checkMemory(dev, opts.Duration);
 if opts.Verbose
     fprintf('simulate: %d channels x %d pulses, %d event(s), seed %d\n', dev.NumChannels, Np, numel(events), opts.Seed);
+end
+
+if ~isempty(opts.NoiseModel)
+    nmod = opts.NoiseModel;
+    if ~isempty(opts.NoisyChannels), error('dasim:simulate:noiseOptions', 'Give NoiseModel OR NoisyChannels, not both.'); end
+    if ~(isstruct(nmod) && all(isfield(nmod, {'fs', 'ChannelSpacing', 'Ratios', 'Freq', 'Shape', 'Level'})))
+        error('dasim:simulate:badNoiseModel', 'NoiseModel must come from dasim.noiseFromRecording.');
+    end
+    if abs(nmod.fs - dev.PulseRate) > 1e-6 * dev.PulseRate || abs(nmod.ChannelSpacing - dev.ChannelSpacing) > 1e-3 * dev.ChannelSpacing
+        error('dasim:simulate:noiseModelMismatch', 'The noise model was measured at %.6g Hz and %.6g m spacing; the device has %.6g Hz and %.6g m. Make the device match (PulseRate, ChannelSpacing).', ...
+            nmod.fs, nmod.ChannelSpacing, dev.PulseRate, dev.ChannelSpacing);
+    end
+end
+levelScale = 1;
+if opts.MatchLevel
+    if isempty(opts.NoiseModel), error('dasim:simulate:matchNeedsModel', 'MatchLevel needs NoiseModel.'); end
+    dasim.internal.requireKnown(opts.NoiseModel, 'units', 'simulate(MatchLevel=true)');
+    if isfield(opts.NoiseModel, 'Units') && opts.NoiseModel.Units ~= "m"
+        error('dasim:importRecording:unknownUnits', 'simulate(MatchLevel=true) needs a noise model in metres; this one is in "%s".', opts.NoiseModel.Units);
+    end
+    dasim.internal.requireKnown(opts.NoiseModel, 'gauge', 'simulate(MatchLevel=true)');
+    if abs(opts.NoiseModel.GaugeLength - dev.GaugeLength) > 0.01 * dev.GaugeLength
+        error('dasim:simulate:gaugeMismatch', 'Noise model gauge %.4g m differs from the device gauge %.4g m: the level is not transferable.', opts.NoiseModel.GaugeLength, dev.GaugeLength);
+    end
+    pil = dasim.simulate(dev, [], Duration=min(2, opts.Duration), Seed=opts.Seed, StartDistance=opts.StartDistance, NoiseModel=opts.NoiseModel);
+    po = dasim.process(pil);
+    rb = dasim.internal.noiseStats(po.dL, po.fs, opts.NoiseModel.Band);
+    levelScale = opts.NoiseModel.Level / median(rb);
 end
 
 %% ---- fibre, events, pulse ----
@@ -170,7 +204,19 @@ if opts.Noise
         noisyIdx = sort(randperm(sN, nz, max(1, round(nc.Fraction * nz))));
         gain(noisyIdx) = nc.Boost;
     end
-    E  = E + sqrt(dev.NoisePower/2) * (gain .* n);
+    if ~isempty(opts.NoiseModel)
+        sN = RandStream('mt19937ar', 'Seed', opts.Seed + 4);
+        nmod = opts.NoiseModel;
+        if nmod.NoisyFraction > 0 && nmod.NoisyRatio > 1                 % fixed noisy channels as measured (the simulated fibre makes the ordinary spread by itself, from fading)
+            noisyIdx = sort(randperm(sN, nz, max(1, round(nmod.NoisyFraction * nz))));
+            gain(noisyIdx) = single(nmod.NoisyRatio);
+        end
+        fgrid = (0:Np-1) * dev.PulseRate / Np;  fgrid = min(fgrid, dev.PulseRate - fgrid);
+        H = sqrt(max(interp1(nmod.Freq, nmod.Shape, fgrid, 'linear', 'extrap'), 0));
+        H = H / sqrt(mean(H.^2));
+        n = ifft(fft(n, [], 2) .* single(H), [], 2);
+    end
+    E  = E + levelScale * sqrt(dev.NoisePower/2) * (gain .* n);
 end
 
 rec.NoisyChannels = noisyIdx;

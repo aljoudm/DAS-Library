@@ -29,11 +29,16 @@ function cal = calibrate(dev, opts)
 %   normal point of 1-FalseAlarmRate (no score is removed). It has no exact guarantee; it is less moved by a few very large scores (validation/DETECTOR_V2_RULES.md).
 %   BlockSeconds, Pool, Normalize are the options of dasim.detect and are used for the calibration scores.
 %
+%   REAL BACKGROUND: cal = dasim.calibrate([], Background={out1, out2, ...}, FalseAlarmRate=0.1) takes the scores from quiet recordings imported with
+%   dasim.importRecording (cell array of outputs; same channels, sampling rate and length are your responsibility) instead of simulating them.
+%   The same rules and the same minimum number of recordings apply. Nothing is simulated; Duration, StartDistance, SeedStart are ignored.
+%   The threshold then holds for quiet recordings of that site and kind. Unlabelled activity inside them is part of the background.
+%
 %   cal.Threshold, cal.FalseAlarmRate, cal.NumRuns, cal.MinRuns, cal.RunsToVerify, cal.Scores,
 %   cal.Seeds, cal.Duration, cal.StartDistance, cal.Detect (options used), cal.Profile.
 
 arguments
-    dev (1,1) struct
+    dev
     opts.FalseAlarmRate (1,1) double = NaN
     opts.NumRuns double = []
     opts.Duration double = []
@@ -46,7 +51,12 @@ arguments
     opts.Pool (1,1) string {mustBeMember(opts.Pool, ["max" "mean"])} = "max"
     opts.Normalize (1,1) logical = false
     opts.Rule (1,1) string {mustBeMember(opts.Rule, ["quantile" "robust"])} = "quantile"
+    opts.Background cell = {}
     opts.Verbose (1,1) logical = false
+end
+useReal = ~isempty(opts.Background);
+if ~useReal && ~(isstruct(dev) && isscalar(dev))
+    error('dasim:calibrate:needDevice', 'Give a device from dasim.device, or [] together with Background={recordings}.');
 end
 p = opts.FalseAlarmRate;
 if isnan(p)
@@ -66,14 +76,31 @@ if N < minRuns
         'FalseAlarmRate %g needs at least %d background runs (got %d): with fewer the threshold cannot be below the largest score.', ...
         p, minRuns, N);
 end
-if isempty(opts.Duration), opts.Duration = dev.DefaultDuration; end
-dasim.internal.checkSeed(opts.SeedStart + N);
+if useReal
+    if numel(opts.Background) ~= N && isempty(opts.NumRuns), N = numel(opts.Background); end
+    if numel(opts.Background) < N || N < minRuns
+        error('dasim:calibrate:tooFewRuns', 'FalseAlarmRate %g needs at least %d background recordings (got %d).', p, minRuns, numel(opts.Background));
+    end
+    N = numel(opts.Background);
+else
+    if isempty(opts.Duration), opts.Duration = dev.DefaultDuration; end
+    dasim.internal.checkSeed(opts.SeedStart + N);
+end
 
 scores = zeros(N, 1);
 seeds  = opts.SeedStart + (0:N-1)';
+if useReal, seeds = nan(N, 1); end
 for i = 1:N
-    rec = dasim.simulate(dev, [], Duration=opts.Duration, Seed=seeds(i), StartDistance=opts.StartDistance);
-    hit = dasim.detect(dasim.process(rec), Band=opts.Band, EdgeChannels=opts.EdgeChannels, Smooth=opts.Smooth, ...
+    if useReal
+        o = opts.Background{i};
+        if ~(isstruct(o) && all(isfield(o, {'dL', 'z', 'fs'})))
+            error('dasim:calibrate:badBackground', 'Background{%d} is not a recording from dasim.importRecording or dasim.process.', i);
+        end
+    else
+        rec = dasim.simulate(dev, [], Duration=opts.Duration, Seed=seeds(i), StartDistance=opts.StartDistance);
+        o = dasim.process(rec);
+    end
+    hit = dasim.detect(o, Band=opts.Band, EdgeChannels=opts.EdgeChannels, Smooth=opts.Smooth, ...
         BlockSeconds=opts.BlockSeconds, Pool=opts.Pool, Normalize=opts.Normalize);
     scores(i) = hit.score;
     if opts.Verbose && mod(i, max(1, round(N/10))) == 0
@@ -95,7 +122,8 @@ cal.Duration        = opts.Duration;
 cal.StartDistance   = opts.StartDistance;
 cal.Detect          = struct('Band', opts.Band, 'EdgeChannels', opts.EdgeChannels, 'Smooth', opts.Smooth, ...
                              'BlockSeconds', opts.BlockSeconds, 'Pool', opts.Pool, 'Normalize', opts.Normalize, 'Rule', opts.Rule);
-cal.Profile         = dev.Profile;
+cal.Profile         = "imported background";
+if ~useReal, cal.Profile = dev.Profile; end
 if opts.Verbose
     fprintf('calibrate: threshold %.2f for a false-alarm rate of %g per recording (%d runs, minimum %d; checking needs about %d)\n', ...
         cal.Threshold, p, N, minRuns, cal.RunsToVerify);

@@ -16,7 +16,10 @@ arguments
     opts.Visible (1,1) logical = true
 end
 if isempty(hit), hit = dasim.detect(out); end
-nm = 1e9;
+nm = 1e9;  ul = 'nm';  ul2 = 'nm^2';
+if isfield(out, 'Units') && out.Units ~= "m"      % imported recording in other units: shown as they are, never scaled
+    nm = 1;  ul = char(out.Units);  ul2 = [ul '^2'];
+end
 
 % display only: block maximum over channels if there are many
 A = abs(double(out.dL)) * nm;                       % channels x pulses
@@ -36,8 +39,8 @@ ax1 = nexttile(tl);
 imagesc(ax1, z, out.t, A.');
 axis(ax1, 'xy');
 colormap(ax1, turbo);
-cb = colorbar(ax1);  cb.Label.String = '|dL| [nm]';
-clim(ax1, [0, max(20, 10*median(A(:)))]);
+cb = colorbar(ax1);  cb.Label.String = ['|dL| [' ul ']'];
+if nm == 1e9, clim(ax1, [0, max(20, 10*median(A(:)))]); else, clim(ax1, [0, 10*median(A(:))]); end
 xlabel(ax1, 'distance along the fibre [m]');  ylabel(ax1, 'time [s]');
 title(ax1, 'Recovered elongation   (red v: detected position, white ^: true position)', 'Interpreter', 'none');
 hold(ax1, 'on');                                          % markers on the edges, nothing drawn through the data
@@ -60,7 +63,7 @@ xline(ax2, [out.z(hit.EdgeChannels + 1), out.z(end - hit.EdgeChannels)], 'Color'
 set(ax2, 'YScale', 'log');
 grid(ax2, 'on');
 xlabel(ax2, 'distance along the fibre [m]');
-ylabel(ax2, sprintf('energy %g-%g Hz [nm^2]', hit.Band(1), hit.Band(2)));
+ylabel(ax2, sprintf('energy %g-%g Hz [%s]', hit.Band(1), hit.Band(2), ul2));
 title(ax2, 'Band energy per channel (dashed grey: the range searched, edge channels excluded)');
 xlim(ax2, [out.z(1) out.z(end)]);
 end

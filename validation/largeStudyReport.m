@@ -69,7 +69,7 @@ for e = 1:numel(events)
     title(ax, events(e));  ylim(ax, [-0.02 1.02]);  xticks(ax, log10(strengths));  xticklabels(ax, compose('%g', strengths));  xlim(ax, log10(strengths([1 end])) + [-0.1 0.1]);
     if e > 4, xlabel(ax, 'strength (Coupling)'); end
     if mod(e, 4) == 1, ylabel(ax, 'detection rate (correct)'); end
-    if e == 1, legend(ax, 'Location', 'southeast', 'FontSize', 7); end
+    if e == 1, lg = legend(ax, 'Orientation', 'horizontal', 'NumColumns', 4, 'FontSize', 8);  lg.Layout.Tile = 'south'; end
     grid(ax, 'on');
 end
 title(tl, 'Detection rate against signal strength (3 devices pooled, 95 % Wilson bands, dotted line = 90 %)');
@@ -97,7 +97,7 @@ for d = 1:3
     end
     set(ax, 'YScale', 'log');  yline(ax, lim(d), ':', 'Color', 'r', 'Label', 'limit', 'HandleVisibility', 'off');
     title(ax, devNames(d));  xticks(ax, log10(strengths));  xticklabels(ax, compose('%g', strengths));  xlabel(ax, 'strength (Coupling)');
-    if d == 1, ylabel(ax, 'distance to the true path [m] (thick: median, thin x: 95th percentile)'); legend(ax, 'Location', 'northeast', 'FontSize', 7); end
+    if d == 1, ylabel(ax, 'distance to the true path [m] (thick: median, thin x: 95th percentile)'); lg = legend(ax, 'Orientation', 'horizontal', 'NumColumns', 4, 'FontSize', 8);  lg.Layout.Tile = 'south'; end
     grid(ax, 'on');  ylim(ax, [0.05 500]);
 end
 title(tl, 'Position error per device, all runs of 8 event types');

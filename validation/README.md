@@ -88,3 +88,7 @@ correctly at a 5 % false-alarm threshold taken from quiet windows of the other r
 ## Detector options for real recordings
 `DETECTOR_V2_RULES.md` (before) and `DETECTOR_V2_RESULTS.md`: normalisation, short windows and a robust threshold, separately and combined; chosen on dev recordings only, run once on the locked ones as a check.
 The baseline files of the first study are unchanged.
+
+## Noise model from quiet real recordings
+`NOISE_MODEL_RULES.md` (before, with an addendum written after the first comparison) and `NOISE_MODEL_RESULTS.md`: `dasim.noiseFromRecording` estimated from half of the Brno dev quiet recordings and compared
+with the quiet windows of the other half (script `noiseModelBrno.m`; the locked recordings are not read). Spectrum shape and level spread agree; the detector scores of the simulated windows do not. Version 1 of the model is reported unchanged.
