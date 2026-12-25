@@ -73,3 +73,22 @@ Permanent test: `tests/test_import_noise.m` (8 recordings without noisy channels
   noisy channels alone 14.1 / 87; both 17.7 / 194. Both parts raise the score: the model puts noisy channels (fraction measured on the pooled recordings, ratio about the measured one) into
   most simulated windows, and the colouring puts more energy at low frequency inside the detector band. The real windows score like white noise.
   So the model reproduces the spectrum and the spread of the level, and not the detector score; use it where the spectrum matters, not to estimate false alarms. As instructed, nothing more was tried.
+
+## AdaptNoise: a slower device and a coarser device (addendum 3 of the rules, written before the run)
+Same leave-one-recording-out machinery (13 folds, model from 12 recordings measured at 500 Hz and 1.0209523 m; 78 simulated windows, 30 white windows; dev recordings only). Limits: spread within 1.5 at every quantile q5-max,
+spectrum shape within 2 dB. Detector scores are reported, not judged. `noiseModelLoo.m`, files `results/noise_model_v3_loo_{slow,slowfold,coarse}_*.csv` (the base case is `noise_model_v3_loo_*.csv`).
+
+| case | spread model/real, worst quantile | spectrum rms difference (model; white) | detector score median / p90 / max, real | same, model | verdict |
+|---|---|---|---|---|---|
+| base (500 Hz, 1.02 m; no adaptation) | 1.54 at q99 | 1.42 dB; 4.93 dB | 10.4 / 42 / 694 | 34.8 / 149 / 280 | spectrum close, q99 just outside |
+| slow, 250 Hz, AntiAlias=true (the real windows were filtered before sampling) | 1.26 at q99 (all within 1.5) | **2.44 dB**; 6.11 dB | 15.3 / 69 / 897 | 36.4 / 185 / 479 | **fails** the 2 dB limit |
+| slow, 250 Hz, AntiAlias=false (folded) | 1.20 at q99 | **2.56 dB** | same real | 32.4 / 163 / 409 | **fails** (slightly worse than without folding) |
+| coarse, every 2nd channel (2.04 m), warning "fraction of noisy channels kept" | **1.78 at q95, 2.46 at q99** | 1.21 dB; 5.04 dB | 7.2 / 34 / 361 | 41.9 / 84 / 189 | **fails** the spread limit |
+
+* Slow: the spread agrees, the spectrum is 0.4-0.6 dB outside the limit. Folding is not supported by the data (they were low-passed before sampling, so AntiAlias=true is the fitting assumption, and it is still outside).
+* Coarse: the spectrum agrees; the spread of the channel level is too wide in the simulation. The white simulation alone is also too wide (q95 3.9 against 2.7 real, 1.45 times): the simulated fibre with a 2.05 m pulse
+  and 2.04 m spacing fades more than the real fibre, which was sampled every 1.02 m with the same 2 m pulse and subsampled afterwards. That is a property of the simulator's fibre at this device (not of the noise model)
+  and was not investigated further. The model adds to it (4.8 at q95).
+* **Both cases stay locked:** `AdaptNoise=true` with a slower rate or a coarser spacing raises `dasim:simulate:noiseAdaptLocked` (the validation script unlocks them with `UnlockAdapt=true`). A higher rate or a finer spacing is an error
+  (`noiseModelExtrapolation`) in any case. A different gauge works with a warning (shape only) but could not be checked on real data, because the gauge of the Brno data is unknown: not tested.
+* Detector scores of simulated quiet windows with the model stay 2-6 times those of the real windows in every case (as in the base case); the white simulation scores 11.5 against 15.3 (slow) and 24.7 against 7.2 (coarse).

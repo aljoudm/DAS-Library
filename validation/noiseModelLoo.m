@@ -2,6 +2,7 @@ function R = noiseModelLoo(variant, tag, cacheDir, resultsDir)
 %NOISEMODELLOO  Leave-one-recording-out check of the noise model on the Brno dev quiet windows (rules: NOISE_MODEL_RULES.md, addenda 2 and 3).
 %   R = noiseModelLoo("base")   model and device at 500 Hz, 1.0209523 m
 %   R = noiseModelLoo("slow")   real windows at 250 Hz (dasim's FFT low-pass, every 2nd sample); simulation with NoiseModel measured at 500 Hz + AdaptNoise
+%   R = noiseModelLoo("slowfold") same real windows as "slow", simulation with AntiAlias=false (folded)
 %   R = noiseModelLoo("coarse") real windows with every 2nd channel (2.0419 m); simulation with the model measured at 1.0209523 m + AdaptNoise
 %   Locked recordings are never read. Real windows come from detectorStudyV2's cache (tempdir/detector_v2_cache).
 arguments
@@ -21,7 +22,7 @@ for i = 1:height(M)
     base{i} = dasim.importRecording(X, SamplingRate=fs0, ChannelSpacing=sp0);
     switch variant
         case "base",   var{i} = base{i};
-        case "slow",   var{i} = dasim.importRecording(dasim.internal.decimateFft(X, fs0, 2, 2), SamplingRate=fs0/2, ChannelSpacing=sp0);
+        case {"slow", "slowfold"},   var{i} = dasim.importRecording(dasim.internal.decimateFft(X, fs0, 2, 2), SamplingRate=fs0/2, ChannelSpacing=sp0);
         case "coarse", var{i} = dasim.importRecording(X(1:2:end, :), SamplingRate=fs0, ChannelSpacing=2*sp0);
     end
 end
@@ -29,8 +30,9 @@ fsv = var{1}.fs;  spv = var{1}.z(2) - var{1}.z(1);
 nCh = size(var{1}.dL, 1);
 args = {};  anti = {};
 switch variant
-    case "slow", args = {'AdaptNoise', true}; anti = {'AntiAlias', true};
-    case "coarse", args = {'AdaptNoise', true};
+    case "slow", args = {'AdaptNoise', true, 'UnlockAdapt', true}; anti = {'AntiAlias', true};
+    case "slowfold", args = {'AdaptNoise', true, 'UnlockAdapt', true};            % same real windows, simulation folds the energy above the new Nyquist back
+    case "coarse", args = {'AdaptNoise', true, 'UnlockAdapt', true};
 end
 dev = dasim.device("generic", ChannelSpacing=spv, Resolution=max(2, spv*1.0001), PulseRate=fsv, FiberLength=nCh*spv + 0.3);
 if dev.NumChannels ~= nCh, error('noiseModelLoo:channels', 'device has %d channels, variant windows have %d', dev.NumChannels, nCh); end
@@ -64,7 +66,7 @@ for k = 1:3
         pb = zeros(size(psd, 1), nF);
         for b = 1:nF, pb(:, b) = mean(psd(:, f >= edges(b) & f < edges(b+1) + (b == nF)), 2); end
         sh = median(pb, 1);  P = [P; sh / mean(sh(fc <= band(2)))]; %#ok<AGROW>
-        sc(end+1) = dasim.detect(o).score; %#ok<AGROW>
+        sc(end+1) = dasim.detect(o, Band=band).score; %#ok<AGROW>
     end
     spread(k, :) = prc(ratios, qs);  shp(k, :) = mean(P, 1);  score(k, :) = [median(sc) prc(sc, 90) max(sc)];
 end

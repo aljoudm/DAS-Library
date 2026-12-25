@@ -172,3 +172,32 @@ nmG = dasim.noiseFromRecording({synthetic(1e-9, 0, 1), synthetic(1e-9, 10, 2), s
 verifyEqual(tc, nmG.NumRecordings, 2);  verifyEqual(tc, nmG.Fractions(1), 0.05, AbsTol=0.011);
 verifyError(tc, @() dasim.noiseFromRecording(rec, Group=[1 2]), 'dasim:noiseFromRecording:badGroup');
 end
+
+function testAdaptNoiseRules(tc)
+dev = tc.TestData.dev;                                                    % 1000 Hz, 2 m
+nm = dasim.noiseFromRecording({synthetic(1e-9, 0, 1), synthetic(2e-9, 5, 2)});
+slow = dasim.device("generic", FiberLength=400, Resolution=10, PulseRate=500);
+verifyError(tc, @() dasim.simulate(slow, [], Duration=0.2, Seed=3, NoiseModel=nm), 'dasim:simulate:noiseModelMismatch');
+% slower rate and coarser spacing FAILED their check on real data: locked
+verifyError(tc, @() dasim.simulate(slow, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true), 'dasim:simulate:noiseAdaptLocked');
+coarse = dasim.device("generic", FiberLength=400, Resolution=10, ChannelSpacing=4, PulseRate=1000);
+verifyError(tc, @() dasim.simulate(coarse, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true), 'dasim:simulate:noiseAdaptLocked');
+% the unlocked code (used by validation/noiseModelLoo.m): recorded, folding changes the colour and not the power
+a = dasim.simulate(slow, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true, UnlockAdapt=true);
+b = dasim.simulate(slow, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true, UnlockAdapt=true, AntiAlias=true);
+verifyTrue(tc, contains(a.NoiseAdapted(1), "rate"));  verifyNotEqual(tc, a.field, b.field);
+verifyLessThan(tc, abs(double(mean(abs(a.field(:)).^2) / mean(abs(b.field(:)).^2)) - 1), 0.05);
+verifyWarning(tc, @() dasim.simulate(coarse, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true, UnlockAdapt=true), 'dasim:simulate:noiseChannelSpacing');
+% exact match: nothing adapted
+c = dasim.simulate(dev, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true);
+verifyEmpty(tc, c.NoiseAdapted);
+% a faster device and a finer spacing are errors even with AdaptNoise
+fast = dasim.device("generic", FiberLength=400, Resolution=10, PulseRate=2000);
+verifyError(tc, @() dasim.simulate(fast, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true), 'dasim:simulate:noiseModelExtrapolation');
+fine = dasim.device("generic", FiberLength=400, Resolution=10, ChannelSpacing=1, PulseRate=1000);
+verifyError(tc, @() dasim.simulate(fine, [], Duration=0.2, Seed=3, NoiseModel=nm, AdaptNoise=true), 'dasim:simulate:noiseModelExtrapolation');
+% a different (known) gauge: warning, shape only
+nmG = nm;  nmG.GaugeLength = 10;
+g2 = dasim.device("generic", FiberLength=400, Resolution=10, PulseRate=1000, GaugeLength=40);
+verifyWarning(tc, @() dasim.simulate(g2, [], Duration=0.2, Seed=3, NoiseModel=nmG, AdaptNoise=true), 'dasim:simulate:noiseGaugeDiffers');
+end

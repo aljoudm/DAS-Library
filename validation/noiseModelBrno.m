@@ -1,5 +1,5 @@
 function R = noiseModelBrno(cacheDir, resultsDir, split, tag)
-%NOISEMODELBRNO  Noise model from Brno dev quiet windows against held-out quiet windows (rules: NOISE_MODEL_RULES.md).
+%NOISEMODELBRNO  (versions 1 and 2 of the study; with the current library the model is version 3, so rerunning gives other numbers - see noiseModelLoo.m)  Noise model from Brno dev quiet windows against held-out quiet windows (rules: NOISE_MODEL_RULES.md).
 %   R = noiseModelBrno(cacheDir, resultsDir, split, tag)   split 1: odd recordings estimate, even held out; split 2: swapped. tag = prefix of the csv files.
 %   cacheDir = folder of detectorStudyV2 (M.mat and the windows)
 arguments

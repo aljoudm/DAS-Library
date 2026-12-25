@@ -127,9 +127,9 @@ hit = dasim.detect(out);   dasim.plotWaterfall(out, hit)                    % id
 `examples/ex03_same_code_two_sources.m` runs this with a recording of the public Brno dataset (you download the file). Unit and gauge of that dataset are unknown and stay "unknown";
 the detector score is a ratio and needs neither. `dasim.calibrate([], Background={out1, out2, ...}, FalseAlarmRate=0.1)` takes the threshold from quiet imported recordings.
 
-**Noise model.** `nm = dasim.noiseFromRecording(quietOut)` measures the spectrum shape and the fixed noisy channels of a quiet recording; `dasim.simulate(dev, ev, NoiseModel=nm)` uses them. Estimated from the Brno dev quiet windows
+**Noise model.** `nm = dasim.noiseFromRecording(quietOut)` measures the spectrum shape and the fixed noisy channels (found inside each recording) of quiet recordings; `dasim.simulate(dev, ev, NoiseModel=nm)` uses them. Estimated from the Brno dev quiet windows
 and compared with quiet windows of other dev recordings (validation/NOISE_MODEL_RESULTS.md): the spectrum shape and the spread of the channel level agree within the rules written beforehand (1.6 dB; level spread within a factor 1.4 at every quantile), the detector scores of the simulated quiet windows do not
-(median 21 against 11). A first version that copied the whole spread of the level did not agree and was replaced, with the change documented. What the model cannot separate (unlabelled activity, noise moving along the fibre) is listed in the help of the function.
+(median 35 against 10 in a leave-one-recording-out check). The model works only for a device with the same pulse rate and channel spacing as the recording: `AdaptNoise` to a slower rate or a coarser spacing failed its check on real data and is locked. A first version that copied the whole spread of the level did not agree and was replaced, with the change documented. What the model cannot separate (unlabelled activity, noise moving along the fibre) is listed in the help of the function.
 
 ## Labelled data
 

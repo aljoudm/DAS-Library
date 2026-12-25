@@ -26,6 +26,13 @@ function rec = simulate(dev, events, opts)
 %                  its fraction of the channels (fixed for the recording, stream Seed+4) gets its noise amplitude ratio times larger, and the receiver noise is coloured in time by the measured spectrum shape. Needs dev.PulseRate and
 %                  dev.ChannelSpacing equal to those of the model. MatchLevel=true (default false) also scales the noise so that its rms in the model's band
 %                  equals nm.Level (needs Units="m" and a known gauge equal to dev.GaugeLength, else a clear error).
+%   AdaptNoise     false (default): the device must have the model's pulse rate and channel spacing (else error). true: allowed only where the model was measured
+%                  and where the adaptation passed its check on real data. STATUS (validation/NOISE_MODEL_RESULTS.md): a lower rate and a coarser spacing FAILED the check and are
+%                  LOCKED (error dasim:simulate:noiseAdaptLocked; UnlockAdapt=true, for validation/noiseModelLoo.m only, runs them anyway); a different gauge works with a warning but
+%                  could not be checked on real data (the gauge of the Brno data is unknown). Code of the locked cases: a LOWER pulse rate (spectrum of the model up to the new Nyquist frequency; AntiAlias=false (default) folds the energy between the new Nyquist
+%                  frequency and the model's limit back, as a sampler without filter would [ASSUMED]; AntiAlias=true does not fold), a COARSER spacing (warning, the fraction of
+%                  noisy channels is kept [ASSUMED]), a different gauge (warning, shape only). A higher rate or a finer spacing is an error: it was never measured.
+%                  rec.NoiseAdapted lists what was adapted (empty when nothing).
 %   Verbose        true prints progress
 %
 %   rec.field  complex single [NumChannels x pulses], measured field (sqrt(W)), rows = distance
@@ -49,6 +56,9 @@ arguments
     opts.NoisyChannels = []
     opts.NoiseModel = []
     opts.MatchLevel (1,1) logical = false
+    opts.AdaptNoise (1,1) logical = false
+    opts.AntiAlias (1,1) logical = false
+    opts.UnlockAdapt (1,1) logical = false
     opts.Verbose (1,1) logical = false
 end
 
@@ -81,15 +91,44 @@ if opts.Verbose
     fprintf('simulate: %d channels x %d pulses, %d event(s), seed %d\n', dev.NumChannels, Np, numel(events), opts.Seed);
 end
 
+noiseAdapted = strings(1, 0);
 if ~isempty(opts.NoiseModel)
     nmod = opts.NoiseModel;
     if ~isempty(opts.NoisyChannels), error('dasim:simulate:noiseOptions', 'Give NoiseModel OR NoisyChannels, not both.'); end
     if ~(isstruct(nmod) && all(isfield(nmod, {'fs', 'ChannelSpacing', 'Fractions', 'RecordingRatios', 'Freq', 'Shape', 'Level'})))
         error('dasim:simulate:badNoiseModel', 'NoiseModel must come from dasim.noiseFromRecording.');
     end
-    if abs(nmod.fs - dev.PulseRate) > 1e-6 * dev.PulseRate || abs(nmod.ChannelSpacing - dev.ChannelSpacing) > 1e-3 * dev.ChannelSpacing
-        error('dasim:simulate:noiseModelMismatch', 'The noise model was measured at %.6g Hz and %.6g m spacing; the device has %.6g Hz and %.6g m. Make the device match (PulseRate, ChannelSpacing).', ...
-            nmod.fs, nmod.ChannelSpacing, dev.PulseRate, dev.ChannelSpacing);
+    sameRate = abs(nmod.fs - dev.PulseRate) <= 1e-6 * dev.PulseRate;  sameSpacing = abs(nmod.ChannelSpacing - dev.ChannelSpacing) <= 1e-3 * dev.ChannelSpacing;
+    if ~(sameRate && sameSpacing)
+        if ~opts.AdaptNoise
+            error('dasim:simulate:noiseModelMismatch', 'The noise model was measured at %.6g Hz and %.6g m spacing; the device has %.6g Hz and %.6g m. Make the device match (PulseRate, ChannelSpacing), or use AdaptNoise=true for a slower rate or coarser spacing.', ...
+                nmod.fs, nmod.ChannelSpacing, dev.PulseRate, dev.ChannelSpacing);
+        end
+        if dev.PulseRate > nmod.fs * (1 + 1e-6)
+            error('dasim:simulate:noiseModelExtrapolation', 'AdaptNoise cannot extrapolate: the device pulse rate %.6g Hz is above the %.6g Hz of the model (frequencies above %.6g Hz were never measured).', dev.PulseRate, nmod.fs, nmod.fs/2);
+        end
+        if dev.ChannelSpacing < nmod.ChannelSpacing * (1 - 1e-3)
+            error('dasim:simulate:noiseModelExtrapolation', 'AdaptNoise cannot extrapolate: the device channel spacing %.6g m is finer than the %.6g m of the model.', dev.ChannelSpacing, nmod.ChannelSpacing);
+        end
+        % LOCKED: both adaptations failed their check on the Brno dev recordings (validation/NOISE_MODEL_RESULTS.md, addendum 3 of NOISE_MODEL_RULES.md)
+        if ~sameRate && ~opts.UnlockAdapt
+            error('dasim:simulate:noiseAdaptLocked', 'AdaptNoise to a lower pulse rate is locked: on real data (Brno, 500 -> 250 Hz) the spectrum shape differed by 2.4 dB (limit 2 dB). Use a device with the model''s pulse rate (%.6g Hz).', nmod.fs);
+        end
+        if ~sameSpacing && ~opts.UnlockAdapt
+            error('dasim:simulate:noiseAdaptLocked', 'AdaptNoise to a coarser channel spacing is locked: on real data (Brno, every 2nd channel) the spread of the channel level was 1.8 to 2.5 times that of the real windows (limit 1.5). Use a device with the model''s spacing (%.6g m).', nmod.ChannelSpacing);
+        end
+    end
+    if ~sameRate
+        noiseAdapted(end+1) = sprintf("rate %.6g -> %.6g Hz: spectrum of the model up to the new Nyquist frequency; %s", nmod.fs, dev.PulseRate, ...
+            ternary(opts.AntiAlias, "AntiAlias=true: no energy folded back (data assumed low-passed before sampling)", "AntiAlias=false: energy between the new Nyquist frequency and the model's upper limit folded back [ASSUMED: pulses sample the field without a filter]"));
+    end
+    if ~sameSpacing
+        warning('dasim:simulate:noiseChannelSpacing', 'Noise model measured at %.6g m channel spacing, device has %.6g m: the fraction of noisy channels is kept [ASSUMED].', nmod.ChannelSpacing, dev.ChannelSpacing);
+        noiseAdapted(end+1) = sprintf("channel spacing %.6g -> %.6g m: fraction of noisy channels kept [ASSUMED]", nmod.ChannelSpacing, dev.ChannelSpacing);
+    end
+    if opts.AdaptNoise && isnumeric(nmod.GaugeLength) && abs(nmod.GaugeLength - dev.GaugeLength) > 0.01 * dev.GaugeLength
+        warning('dasim:simulate:noiseGaugeDiffers', 'Noise model measured with gauge %.4g m, device has %.4g m: only the shape of the model is used; MatchLevel is not possible.', nmod.GaugeLength, dev.GaugeLength);
+        noiseAdapted(end+1) = sprintf("gauge %.4g -> %.4g m: shape only", nmod.GaugeLength, dev.GaugeLength);
     end
 end
 levelScale = 1;
@@ -215,7 +254,14 @@ if opts.Noise
             gain(noisyIdx) = single(ra);
         end
         fgrid = (0:Np-1) * dev.PulseRate / Np;  fgrid = min(fgrid, dev.PulseRate - fgrid);
-        H = sqrt(max(interp1(nmod.Freq, nmod.Shape, fgrid, 'linear', 'extrap'), 0));
+        Sm = @(g) (g <= nmod.fs/2) .* max(interp1(nmod.Freq, nmod.Shape, min(max(g, nmod.Freq(1)), nmod.Freq(end))), 0);   % measured shape, zero above the model's Nyquist
+        shapeNew = Sm(fgrid);
+        if ~opts.AntiAlias && dev.PulseRate < nmod.fs * (1 - 1e-6)                       % no filter before sampling: what lies above the new Nyquist frequency folds back
+            for kf = 1:ceil(nmod.fs / dev.PulseRate) + 1
+                shapeNew = shapeNew + Sm(kf * dev.PulseRate + fgrid) + Sm(kf * dev.PulseRate - fgrid);
+            end
+        end
+        H = sqrt(shapeNew);
         H = H / sqrt(mean(H.^2));
         n = ifft(fft(n, [], 2) .* single(H), [], 2);
     end
@@ -224,6 +270,7 @@ end
 
 rec.NoisyChannels = noisyIdx;
 rec.NoiseModelUsed = noiseModelUsed;
+rec.NoiseAdapted = noiseAdapted;
 rec.field = E;
 rec.z     = dev.Z;
 rec.t     = t;
@@ -236,4 +283,8 @@ rec.Noise = opts.Noise;
 if opts.Verbose
     fprintf('simulate: done in %.1f s\n', toc(tStart));
 end
+end
+
+function r = ternary(c, a, b)
+if c, r = a; else, r = b; end
 end

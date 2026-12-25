@@ -53,3 +53,12 @@ Judgement, once: **leave-one-recording-out on the 13 dev recordings** (model fro
 fold, seeds 2000, 2010, ...; the real windows of all folds and the simulated windows of all folds are pooled). Same metrics (1-3) and same "Close" limits as above.
 Both earlier splits were seen, so this is NOT an independent validation. If the detector scores are still too high this is reported and nothing more is tried
 (no further versions). The versions 1 and 2 numbers stay in the results file. The locked recordings are not read.
+
+## Addendum 3 (AdaptNoise: a different sampling rate or channel spacing), written before the run
+Check of `simulate(..., NoiseModel=nm, AdaptNoise=true)` on real data, same leave-one-recording-out machinery as addendum 2 (`noiseModelLoo.m`, dev only, locked not read):
+* "slow": the real held-out windows are made slower (250 Hz: the library's FFT low-pass at 0.4 x 125 Hz, every 2nd sample); the simulation uses the model measured at 500 Hz, a device with PulseRate 250 Hz,
+  AdaptNoise=true and AntiAlias=true (the real windows were filtered before sampling). Band for all metrics: 8-100 Hz. "slowfold": the same real windows against AdaptNoise=true, AntiAlias=false (folding); shown to
+  see which assumption the data support; the default of `simulate` is AntiAlias=false.
+* "coarse": every 2nd channel of the real windows (spacing 2.0419 m, 150 channels); simulation: model measured at 1.0209523 m, device spacing 2.0419 m (resolution 2.05 m, so that the pulse is not shorter than one sample), AdaptNoise=true (warning: the fraction of noisy channels is kept, [ASSUMED]).
+* Metrics 1-3 and the "Close" limits are those above (spread within a factor 1.5 at every quantile q5-max, spectrum shape within 2 dB). Detector scores are reported, not judged.
+* A case that does not agree within the limits stays **locked**: `AdaptNoise` then raises an error for that case. Which cases are locked is decided only from this check.
