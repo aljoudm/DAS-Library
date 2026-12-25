@@ -53,3 +53,10 @@ B+Base with bands 2-200 Hz and 8-60 Hz next to 8-200 Hz (baseline and detection 
 
 ## Limits fixed in advance
 One interrogator and site; hand-drawn labels (10 m tolerance); "quiet" = not labelled; pieces of one recording are not independent; recordings of one day share conditions (that is the idea and the weakness); the simulated part 4 test uses one device; dev/locked recordings are few (14 dev, 3 locked, of which one dev recording is split by curve parity for the running events).
+
+## Addendum 1 (2026-12-26, written after the dev scores of the pre-registered analysis were seen, before anything else was looked at)
+What was seen: with the pre-registered pool (matched quiet windows of the other dev recordings) **no detector found any dev event** (0 of 29 for v0, B, v0+Base, B+Base, the two other bands and the line score); the thresholds are in the thousands because some matched quiet windows have very high scores. The verdicts of this study are NOT changed by what follows; the following are **descriptive additions, labelled exploratory** and decide nothing:
+* (a) **Pool rank / AUC:** for every event the fraction of pool windows (the same pool as the threshold, same test recording) with a lower score, and its mean per class (an AUC against the matched quiet windows); no threshold is involved.
+* (b) **Old-pool counts:** the same counts (rule Q, 5 %) with the pool = the 61 old quiet windows of the other dev recordings (scored with the same baselines, same rule for left-out windows), so that the numbers can be compared with DETECTOR_V2_RESULTS. Same detectors, same events.
+* (c) **Diagnostics of the pool:** quantiles of the scores of events, matched windows and old windows and the highest matched windows by recording and block (no change of any rule).
+Part 3 (choice of band) follows the rule as written: all bands have 0 correct dev events and 9 of 172 matched false alarms, so the tie goes to 8-200 Hz; the locked part for part 3 is therefore the B+Base scores of part 2 (no further locked scoring). Part 4 on the locked events is run once, after part 2.
