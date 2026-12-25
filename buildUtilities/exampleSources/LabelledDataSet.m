@@ -5,7 +5,7 @@
 %% Write the data set
 dev  = dasim.device("generic", FiberLength=120, PulseRate=2000);
 file = fullfile(tempdir, "dasim_labelled.h5");
-info = dasim.dataset(dev, file, WindowsPerClass=4, Duration=1, Seed=1, Margin=30);
+info = dasim.makeDataset(dev, file, WindowsPerClass=4, Duration=1, Seed=1, Margin=30);
 disp(info)
 
 %% Read it back

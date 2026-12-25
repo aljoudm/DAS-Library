@@ -20,7 +20,7 @@ classdef test_calibrate_study < matlab.unittest.TestCase
         function testFalseAlarmAndDetectionRate(tc)
             p = 0.05;
             dev = dasim.device("generic", FiberLength=400, PulseRate=2000);
-            cal = dasim.calibrate(dev, FalseAlarmRate=p, NumRuns=199, Duration=2, SeedStart=100001);
+            cal = dasim.calibrateThreshold(dev, FalseAlarmRate=p, NumRuns=199, Duration=2, SeedStart=100001);
 
             nBg = 300;  fa = 0;
             for i = 1:nBg

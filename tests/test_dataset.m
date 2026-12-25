@@ -1,5 +1,5 @@
 classdef test_dataset < matlab.unittest.TestCase
-    % dasim.dataset and dasim.readDataset: 10 windows per class, read back, labels match the data.
+    % dasim.makeDataset and dasim.readDataset: 10 windows per class, read back, labels match the data.
 
     properties
         Dir
@@ -15,7 +15,7 @@ classdef test_dataset < matlab.unittest.TestCase
             tc.Dir = tempname;  mkdir(tc.Dir);
             tc.addTeardown(@() rmdir(tc.Dir, 's'));
             tc.Dev = dasim.device("generic", FiberLength=300, PulseRate=2000);
-            tc.Info = dasim.dataset(tc.Dev, fullfile(tc.Dir, 'a.h5'), WindowsPerClass=10, Seed=1);
+            tc.Info = dasim.makeDataset(tc.Dev, fullfile(tc.Dir, 'a.h5'), WindowsPerClass=10, Seed=1);
             tc.D = dasim.readDataset(fullfile(tc.Dir, 'a.h5'));
         end
     end
@@ -106,9 +106,9 @@ classdef test_dataset < matlab.unittest.TestCase
             dev = tc.Dev;
             f1 = fullfile(tc.Dir, 'r1.h5');  f2 = fullfile(tc.Dir, 'r2.h5');  f3 = fullfile(tc.Dir, 'r3.h5');
             c = ["walking" "rest"];
-            dasim.dataset(dev, f1, WindowsPerClass=3, Seed=7, Classes=c);
-            dasim.dataset(dev, f2, WindowsPerClass=3, Seed=7, Classes=c);
-            dasim.dataset(dev, f3, WindowsPerClass=3, Seed=8, Classes=c);
+            dasim.makeDataset(dev, f1, WindowsPerClass=3, Seed=7, Classes=c);
+            dasim.makeDataset(dev, f2, WindowsPerClass=3, Seed=7, Classes=c);
+            dasim.makeDataset(dev, f3, WindowsPerClass=3, Seed=8, Classes=c);
             a = dasim.readDataset(f1);  b = dasim.readDataset(f2);  d = dasim.readDataset(f3);
             verifyEqual(tc, a.dL, b.dL);
             verifyEqual(tc, a.labels, b.labels);
@@ -156,12 +156,12 @@ classdef test_dataset < matlab.unittest.TestCase
             verifyTrue(tc, all(isnan(L.speed_ms(L.class == "rest" | L.class == "background"))));
             % Moving=false: same waveform draws as before, no speed
             f = fullfile(tc.Dir, 'still.h5');
-            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=false, Seed=4);
+            dasim.makeDataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=false, Seed=4);
             S = dasim.readDataset(f).labels;
             verifyTrue(tc, all(S.speed_ms == 0));
             verifyTrue(tc, all(isnan(S.spectral_slope)) && all(~isnan(S.vehicle_speed_ms(S.class == "vehicle"))));
             f2 = fullfile(tc.Dir, 'moves.h5');
-            dasim.dataset(tc.Dev, f2, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=true, Seed=4);
+            dasim.makeDataset(tc.Dev, f2, WindowsPerClass=3, Classes=["walking" "vehicle"], Moving=true, Seed=4);
             M = dasim.readDataset(f2).labels;
             w = S.class == "walking";                                    % the walking parameters are the same with and without speed
             verifyEqual(tc, M.ring_hz(w), S.ring_hz(w));
@@ -170,7 +170,7 @@ classdef test_dataset < matlab.unittest.TestCase
 
         function testVariationOffUsesTheOriginalValues(tc)
             f = fullfile(tc.Dir, 'novar.h5');
-            dasim.dataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Variation=false, Moving=false);
+            dasim.makeDataset(tc.Dev, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Variation=false, Moving=false);
             L = dasim.readDataset(f).labels;
             verifyEqual(tc, L.ring_hz(L.class == "walking"), repmat(30, 3, 1));
             verifyEqual(tc, L.step_interval_s(L.class == "walking"), repmat(1/1.8, 3, 1), 'RelTol', 1e-12);   % CSV keeps 15 digits
@@ -180,13 +180,13 @@ classdef test_dataset < matlab.unittest.TestCase
 
         function testInvalidInputsAndSideEffects(tc)
             dev = tc.Dev;  f = fullfile(tc.Dir, 'x.h5');
-            verifyError(tc, @() dasim.dataset(dev, f, WindowsPerClass=2), 'dasim:dataset:tooFewWindows');
-            verifyError(tc, @() dasim.dataset(dev, f, Classes="tank"), 'dasim:dataset:badClass');
-            verifyError(tc, @() dasim.dataset(dev, f, Split=[0.5 0.5 0.5]), 'dasim:dataset:badSplit');
-            verifyError(tc, @() dasim.dataset(dasim.device("generic", FiberLength=60, PulseRate=2000), f), 'dasim:dataset:windowTooShort');
+            verifyError(tc, @() dasim.makeDataset(dev, f, WindowsPerClass=2), 'dasim:makeDataset:tooFewWindows');
+            verifyError(tc, @() dasim.makeDataset(dev, f, Classes="tank"), 'dasim:makeDataset:badClass');
+            verifyError(tc, @() dasim.makeDataset(dev, f, Split=[0.5 0.5 0.5]), 'dasim:makeDataset:badSplit');
+            verifyError(tc, @() dasim.makeDataset(dasim.device("generic", FiberLength=60, PulseRate=2000), f), 'dasim:makeDataset:windowTooShort');
             verifyError(tc, @() dasim.readDataset(fullfile(tc.Dir, 'nothing.h5')), 'dasim:readDataset:noFile');
             rng(5);  before = rand(1, 3);  rng(5);
-            txt = evalc('dasim.dataset(dev, fullfile(tc.Dir, ''q.h5''), WindowsPerClass=3, Classes="rest");');
+            txt = evalc('dasim.makeDataset(dev, fullfile(tc.Dir, ''q.h5''), WindowsPerClass=3, Classes="rest");');
             verifyEmpty(tc, txt);
             verifyEqual(tc, rand(1, 3), before);
         end

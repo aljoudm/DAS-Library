@@ -12,7 +12,7 @@ if ~exist('windowMargin', 'var'),     windowMargin = min(40, windowLength/4); en
 
 dev  = dasim.device("generic", FiberLength=windowLength, PulseRate=2000);
 file = fullfile(outFolder, 'sample.h5');
-info = dasim.dataset(dev, file, WindowsPerClass=windowsPerClass, Duration=windowDuration, Seed=1, Margin=windowMargin);
+info = dasim.makeDataset(dev, file, WindowsPerClass=windowsPerClass, Duration=windowDuration, Seed=1, Margin=windowMargin);
 D = dasim.readDataset(file);
 fprintf('%d windows, %d samples at %g Hz, %d channels\n', size(D.dL, 1), size(D.dL, 2), D.fs, size(D.dL, 3));
 disp(D.labels(1:8, :));

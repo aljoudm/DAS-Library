@@ -15,7 +15,7 @@ The detector is frozen: no method or tuning on the Brno data; the two detectors 
 
 ## Thresholds
 - For each device and noise state: 200 background-only runs (calibration seeds, same Duration, same noise state, same detector options). Target false-alarm rate 5 % per recording.
-- Default detector: the k-th smallest score, k = ceil((n+1)(1-0.05)) (the rule of `dasim.calibrate`). B+R: exp(median(ln s) + 1.645 x 1.4826 MAD(ln s)) (`dasim.internal.robustThreshold`).
+- Default detector: the k-th smallest score, k = ceil((n+1)(1-0.05)) (the rule of `dasim.calibrateThreshold`). B+R: exp(median(ln s) + 1.645 x 1.4826 MAD(ln s)) (`dasim.internal.robustThreshold`).
 - False alarms: 200 NEW background runs per device and noise state (test seeds, never used for thresholds), fraction above the threshold, 95 % Wilson interval.
 
 ## What is counted (per run, per detector)

@@ -83,11 +83,11 @@ end
 
 function testCalibrateRobust(tc)
 dev = dasim.device("generic", FiberLength=100, PulseRate=1000);
-c1 = dasim.calibrate(dev, FalseAlarmRate=0.2, Duration=0.5);
-c2 = dasim.calibrate(dev, FalseAlarmRate=0.2, Duration=0.5, Rule="robust");
+c1 = dasim.calibrateThreshold(dev, FalseAlarmRate=0.2, Duration=0.5);
+c2 = dasim.calibrateThreshold(dev, FalseAlarmRate=0.2, Duration=0.5, Rule="robust");
 verifyEqual(tc, c1.Scores, c2.Scores);
 verifyEqual(tc, c2.Threshold, dasim.internal.robustThreshold(c2.Scores, 0.2));
-c3 = dasim.calibrate(dev, FalseAlarmRate=0.2, Duration=0.5, BlockSeconds=0.1, Pool="max", Normalize=true);
+c3 = dasim.calibrateThreshold(dev, FalseAlarmRate=0.2, Duration=0.5, BlockSeconds=0.1, Pool="max", Normalize=true);
 verifyEqual(tc, c3.Detect.BlockSeconds, 0.1);
 verifyNotEqual(tc, c3.Scores, c1.Scores);
 end

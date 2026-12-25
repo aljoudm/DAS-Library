@@ -1,5 +1,5 @@
 classdef test_calibrate < matlab.unittest.TestCase
-    % Threshold option of dasim.detect, dasim.calibrate and the Wilson interval (fast tests).
+    % Threshold option of dasim.detect, dasim.calibrateThreshold and the Wilson interval (fast tests).
     % The long false-alarm / detection-rate study is in tests/slow/test_calibrate_study.m.
 
     methods (TestClassSetup)
@@ -33,7 +33,7 @@ classdef test_calibrate < matlab.unittest.TestCase
 
         function testCalibrateIsTheOrderStatistic(tc)
             dev = tc.smallDevice();
-            cal = dasim.calibrate(dev, FalseAlarmRate=0.25, NumRuns=7, Duration=0.5, SeedStart=500);
+            cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.25, NumRuns=7, Duration=0.5, SeedStart=500);
             verifyEqual(tc, cal.MinRuns, 3);
             verifyEqual(tc, cal.RunsToVerify, 12);
             verifyEqual(tc, numel(cal.Scores), 7);
@@ -49,14 +49,14 @@ classdef test_calibrate < matlab.unittest.TestCase
 
         function testCalibrateNeedsEnoughRuns(tc)
             dev = tc.smallDevice();
-            verifyError(tc, @() dasim.calibrate(dev), 'dasim:calibrate:noTarget');
-            verifyError(tc, @() dasim.calibrate(dev, FalseAlarmRate=0), 'dasim:calibrate:badTarget');
-            verifyError(tc, @() dasim.calibrate(dev, FalseAlarmRate=1.5), 'dasim:calibrate:badTarget');
-            verifyError(tc, @() dasim.calibrate(dev, FalseAlarmRate=0.01, NumRuns=50, Duration=0.5), 'dasim:calibrate:tooFewRuns');
-            verifyError(tc, @() dasim.calibrate(dev, FalseAlarmRate=0.5, NumRuns=0, Duration=0.5), 'dasim:calibrate:badRuns');
+            verifyError(tc, @() dasim.calibrateThreshold(dev), 'dasim:calibrateThreshold:noTarget');
+            verifyError(tc, @() dasim.calibrateThreshold(dev, FalseAlarmRate=0), 'dasim:calibrateThreshold:badTarget');
+            verifyError(tc, @() dasim.calibrateThreshold(dev, FalseAlarmRate=1.5), 'dasim:calibrateThreshold:badTarget');
+            verifyError(tc, @() dasim.calibrateThreshold(dev, FalseAlarmRate=0.01, NumRuns=50, Duration=0.5), 'dasim:calibrateThreshold:tooFewRuns');
+            verifyError(tc, @() dasim.calibrateThreshold(dev, FalseAlarmRate=0.5, NumRuns=0, Duration=0.5), 'dasim:calibrateThreshold:badRuns');
             % the message names the number
             try
-                dasim.calibrate(dev, FalseAlarmRate=0.01, NumRuns=50, Duration=0.5);
+                dasim.calibrateThreshold(dev, FalseAlarmRate=0.01, NumRuns=50, Duration=0.5);
             catch err
                 verifySubstring(tc, err.message, '99');
             end
@@ -65,7 +65,7 @@ classdef test_calibrate < matlab.unittest.TestCase
         function testCalibrateSilentAndNoSideEffects(tc)
             dev = tc.smallDevice();
             rng(11);  before = rand(1, 3);  rng(11);
-            txt = evalc('dasim.calibrate(dev, FalseAlarmRate=0.5, Duration=0.5);');
+            txt = evalc('dasim.calibrateThreshold(dev, FalseAlarmRate=0.5, Duration=0.5);');
             verifyEmpty(tc, txt);
             verifyEqual(tc, rand(1, 3), before);
         end

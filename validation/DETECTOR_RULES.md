@@ -24,7 +24,7 @@ A bad result is reported as it is and is not fixed in this step. No parameter of
 - Quiet window: 8 s x 300 channels, 5 per recording, time centres at 10, 30, 50, 70, 90 % of the recording; the channel window is the first of the fixed centres
   150, 450, 750, 1050, 1350 (clipped to the fibre) whose range plus 100 channels at each side does not touch the channel range (xmin..xmax) of any labelled curve whose rows
   fall within the time window +- 1 s. If none is free the window is skipped. Quiet windows may still contain unlabelled activity (not checked).
-- Threshold for recording R: the k-th smallest score of the quiet windows of all OTHER recordings, k = ceil((n+1)(1-0.05)) (the rule of `dasim.calibrate`, target
+- Threshold for recording R: the k-th smallest score of the quiet windows of all OTHER recordings, k = ceil((n+1)(1-0.05)) (the rule of `dasim.calibrateThreshold`, target
   false-alarm rate 5 % per 8-s window). So the threshold never sees the recording it is applied to. A fixed target of 5 % is the only choice made.
 - False alarm: a quiet window of R with score above its threshold.
 

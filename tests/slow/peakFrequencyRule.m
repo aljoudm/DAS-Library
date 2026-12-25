@@ -15,7 +15,7 @@ end
 cls = ["walking" "running" "digging" "climbing" "vehicle" "animal"];
 dev = dasim.device("generic", FiberLength=300, PulseRate=2000);
 f = fullfile(tempname, 'rule.h5');
-dasim.dataset(dev, f, WindowsPerClass=opts.WindowsPerClass, Classes=cls, Seed=opts.Seed, Variation=Variation, Moving=false);       % the study of version 0.1: sources stay in place
+dasim.makeDataset(dev, f, WindowsPerClass=opts.WindowsPerClass, Classes=cls, Seed=opts.Seed, Variation=Variation, Moving=false);       % the study of version 0.1: sources stay in place
 D = dasim.readDataset(f);
 n = size(D.dL, 1);  pk = zeros(n, 1);
 fs = D.fs;  nT = size(D.dL, 2);

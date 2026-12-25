@@ -13,14 +13,16 @@ F = [ ...
  "simulate"           "the recording (optical field) of a fibre with events; noise, noisy channels, noise model, distance"
  "process"            "optical field -> stretch of the fibre dL(position, time)"
  "detect"             "the strongest event: position and score (options for real recordings: blocks, baseline)"
- "calibrate"          "a detection threshold for a chosen false-alarm rate, from simulated or real quiet recordings"
+ "calibrateThreshold" "a detection threshold for a chosen false-alarm rate, from simulated or real quiet recordings"
  "channelBaseline"    "the quiet level of every channel, recorded before use, for detect(Baseline=...)"
  "comparePath"        "distance of a detection to the true path of an event (also for moving events)"
  "plotWaterfall"      "time against distance picture with the detection and the truth"
- "dataset"            "many labelled simulated windows for training or testing a classifier"
+ "makeDataset"        "many labelled simulated windows for training or testing a classifier"
  "readDataset"        "reads such a dataset back"
  "importRecording"    "a real recording (matrix or HDF5) in the same form as a simulated one; units and gauge are never guessed"
  "noiseFromRecording" "the noise of a real quiet recording as a model that simulate can use"
+ "evaluate"           "how well a detector (yours or a built-in one) finds labelled events: detection rate, position error, chance level"
+ "checkQuiet"         "warns when recordings called quiet are not quiet (loud channels, repeated activity, edge effect)"
  "about"              "this overview"];
 info.Version = "0.1 (development)";
 info.Functions = F;

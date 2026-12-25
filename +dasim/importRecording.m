@@ -12,7 +12,7 @@ function out = importRecording(source, opts)
 %   MATLAB dimensions after Orientation is applied) read only that part: a recording can be much larger than memory.
 %
 %   WHAT YOU MUST GIVE: SamplingRate [Hz] (slow-time sampling rate of the matrix: the pulse rate, or the rate after your own decimation) and
-%   ChannelSpacing [m]. Nothing else is needed by dasim.detect, dasim.plotWaterfall or dasim.calibrate(Background=...).
+%   ChannelSpacing [m]. Nothing else is needed by dasim.detect, dasim.plotWaterfall or dasim.calibrateThreshold(Background=...).
 %   WHAT MAY BE UNKNOWN: GaugeLength [m] and Units. If you do not give them they are stored as "unknown" and are NEVER guessed. A function that
 %   needs them stops with an error (dasim:importRecording:unknownGauge / unknownUnits via dasim.internal.requireKnown).
 %   Units: "m" (elongation, the unit of dasim.process), "nm" (converted to m), or any other text ("strain", "strain_rate", "rad", "counts", ...),

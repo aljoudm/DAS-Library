@@ -1,8 +1,8 @@
-function cal = calibrate(dev, opts)
-%DASIM.CALIBRATE  Detection threshold for a chosen false-alarm rate, from background-only recordings.
+function cal = calibrateThreshold(dev, opts)
+%DASIM.CALIBRATETHRESHOLD  Detection threshold for a chosen false-alarm rate, from background-only recordings.
 %
-%   cal = dasim.calibrate(dev, FalseAlarmRate=0.01)
-%   cal = dasim.calibrate(dev, FalseAlarmRate=0.01, NumRuns=300, Duration=2, StartDistance=10e3, SeedStart=100001)
+%   cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.01)
+%   cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.01, NumRuns=300, Duration=2, StartDistance=10e3, SeedStart=100001)
 %   hit = dasim.detect(out, Threshold=cal.Threshold)
 %
 %   Simulates NumRuns recordings WITHOUT any event (a new random fibre and noise for each, seeds
@@ -29,7 +29,7 @@ function cal = calibrate(dev, opts)
 %   normal point of 1-FalseAlarmRate (no score is removed). It has no exact guarantee; it is less moved by a few very large scores (validation/DETECTOR_V2_RULES.md).
 %   BlockSeconds, Pool, Normalize are the options of dasim.detect and are used for the calibration scores.
 %
-%   REAL BACKGROUND: cal = dasim.calibrate([], Background={out1, out2, ...}, FalseAlarmRate=0.1) takes the scores from quiet recordings imported with
+%   REAL BACKGROUND: cal = dasim.calibrateThreshold([], Background={out1, out2, ...}, FalseAlarmRate=0.1) takes the scores from quiet recordings imported with
 %   dasim.importRecording (cell array of outputs; same channels, sampling rate and length are your responsibility) instead of simulating them.
 %   The same rules and the same minimum number of recordings apply. Nothing is simulated; Duration, StartDistance, SeedStart are ignored.
 %   The threshold then holds for quiet recordings of that site and kind. Unlabelled activity inside them is part of the background.
@@ -56,30 +56,30 @@ arguments
 end
 useReal = ~isempty(opts.Background);
 if ~useReal && ~(isstruct(dev) && isscalar(dev))
-    error('dasim:calibrate:needDevice', 'Give a device from dasim.device, or [] together with Background={recordings}.');
+    error('dasim:calibrateThreshold:needDevice', 'Give a device from dasim.device, or [] together with Background={recordings}.');
 end
 p = opts.FalseAlarmRate;
 if isnan(p)
-    error('dasim:calibrate:noTarget', 'Give the false-alarm target you accept, e.g. FalseAlarmRate=0.01 (probability per recording).');
+    error('dasim:calibrateThreshold:noTarget', 'Give the false-alarm target you accept, e.g. FalseAlarmRate=0.01 (probability per recording).');
 end
 if ~(p > 0 && p < 1)
-    error('dasim:calibrate:badTarget', 'FalseAlarmRate must lie between 0 and 1 (got %g).', p);
+    error('dasim:calibrateThreshold:badTarget', 'FalseAlarmRate must lie between 0 and 1 (got %g).', p);
 end
 minRuns = ceil(1/p) - 1;
 N = opts.NumRuns;
 if isempty(N), N = minRuns; end
 if ~(isscalar(N) && isfinite(N) && N == fix(N) && N >= 1)
-    error('dasim:calibrate:badRuns', 'NumRuns must be one positive integer (for example NumRuns=100); it was %s.', mat2str(N));
+    error('dasim:calibrateThreshold:badRuns', 'NumRuns must be one positive integer (for example NumRuns=100); it was %s.', mat2str(N));
 end
 if N < minRuns
-    error('dasim:calibrate:tooFewRuns', ...
+    error('dasim:calibrateThreshold:tooFewRuns', ...
         'FalseAlarmRate %g needs at least %d background runs (got %d): with fewer the threshold cannot be below the largest score.', ...
         p, minRuns, N);
 end
 if useReal
     if numel(opts.Background) ~= N && isempty(opts.NumRuns), N = numel(opts.Background); end
     if numel(opts.Background) < N || N < minRuns
-        error('dasim:calibrate:tooFewRuns', 'FalseAlarmRate %g needs at least %d background recordings (got %d).', p, minRuns, numel(opts.Background));
+        error('dasim:calibrateThreshold:tooFewRuns', 'FalseAlarmRate %g needs at least %d background recordings (got %d).', p, minRuns, numel(opts.Background));
     end
     N = numel(opts.Background);
 else
@@ -94,7 +94,7 @@ for i = 1:N
     if useReal
         o = opts.Background{i};
         if ~(isstruct(o) && all(isfield(o, {'dL', 'z', 'fs'})))
-            error('dasim:calibrate:badBackground', 'Background{%d} is not a recording from dasim.importRecording or dasim.process.', i);
+            error('dasim:calibrateThreshold:badBackground', 'Background{%d} is not a recording from dasim.importRecording or dasim.process.', i);
         end
     else
         rec = dasim.simulate(dev, [], Duration=opts.Duration, Seed=seeds(i), StartDistance=opts.StartDistance);

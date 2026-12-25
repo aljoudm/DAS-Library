@@ -1,7 +1,7 @@
-function info = dataset(dev, file, opts)
-%DASIM.DATASET  Labelled windows of simulated DAS recordings (HDF5 + labels CSV).
+function info = makeDataset(dev, file, opts)
+%DASIM.MAKEDATASET  Labelled windows of simulated DAS recordings (HDF5 + labels CSV).
 %
-%   info = dasim.dataset(dev, "out/set1.h5", WindowsPerClass=10, Seed=1)
+%   info = dasim.makeDataset(dev, "out/set1.h5", WindowsPerClass=10, Seed=1)
 %   D    = dasim.readDataset("out/set1.h5")
 %
 %   dev is the device of ONE WINDOW, e.g. dasim.device("generic", FiberLength=300, PulseRate=2000).
@@ -74,18 +74,18 @@ arguments
 end
 known = ["walking" "running" "digging" "climbing" "vehicle" "animal" "background" "rest"];
 if ~all(ismember(opts.Classes, known)) || numel(unique(opts.Classes)) ~= numel(opts.Classes)
-    error('dasim:dataset:badClass', 'Classes must be distinct names from: %s.', strjoin(known, ", "));
+    error('dasim:makeDataset:badClass', 'Classes must be distinct names from: %s.', strjoin(known, ", "));
 end
 N = opts.WindowsPerClass;
 if N < 3
-    error('dasim:dataset:tooFewWindows', 'WindowsPerClass must be at least 3 (one window for each of train, validation, test).');
+    error('dasim:makeDataset:tooFewWindows', 'WindowsPerClass must be at least 3 (one window for each of train, validation, test).');
 end
 if abs(sum(opts.Split) - 1) > 1e-9
-    error('dasim:dataset:badSplit', 'Split must add up to 1 but adds up to %g. Give three fractions such as Split=[0.7 0.15 0.15].', sum(opts.Split));
+    error('dasim:makeDataset:badSplit', 'Split must add up to 1 but adds up to %g. Give three fractions such as Split=[0.7 0.15 0.15].', sum(opts.Split));
 end
 if isempty(opts.Duration), opts.Duration = dev.DefaultDuration; end
 if dev.FiberLength < 2*opts.Margin + 10
-    error('dasim:dataset:windowTooShort', 'FiberLength %.4g m is too short for a margin of %g m at both ends.', dev.FiberLength, opts.Margin);
+    error('dasim:makeDataset:windowTooShort', 'FiberLength %.4g m is too short for a margin of %g m at both ends.', dev.FiberLength, opts.Margin);
 end
 dec = max(1, round(dev.PulseRate / opts.OutputRate));
 fsOut = dev.PulseRate / dec;
@@ -96,7 +96,7 @@ nTest = max(1, round(opts.Split(3) * N));
 nVal  = max(1, round(opts.Split(2) * N));
 nTrain = N - nVal - nTest;
 if nTrain < 1
-    error('dasim:dataset:badSplit', 'Split leaves no training window for WindowsPerClass = %d.', N);
+    error('dasim:makeDataset:badSplit', 'Split leaves no training window for WindowsPerClass = %d.', N);
 end
 splitOfRank = [repmat("train", 1, nTrain), repmat("validation", 1, nVal), repmat("test", 1, nTest)];
 

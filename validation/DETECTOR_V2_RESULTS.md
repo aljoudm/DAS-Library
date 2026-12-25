@@ -1,7 +1,7 @@
 # Detector options for real recordings: results (rules: DETECTOR_V2_RULES.md, written before any run)
 
-Baseline (`DETECTOR_RESULTS.md`, `results/detector_*.csv`: 4 of 55 events) is kept unchanged. Everything here is an OPTION; the default of `dasim.detect`, `dasim.calibrate` and `dasim.simulate` is the old one.
-Options: `dasim.detect(out, BlockSeconds=0.5, Pool="max"|"mean", Normalize=true|false)`, `dasim.calibrate(..., Rule="robust")`, `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))`.
+Baseline (`DETECTOR_RESULTS.md`, `results/detector_*.csv`: 4 of 55 events) is kept unchanged. Everything here is an OPTION; the default of `dasim.detect`, `dasim.calibrateThreshold` and `dasim.simulate` is the old one.
+Options: `dasim.detect(out, BlockSeconds=0.5, Pool="max"|"mean", Normalize=true|false)`, `dasim.calibrateThreshold(..., Rule="robust")`, `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))`.
 Run: `[M, S] = detectorStudyV2(root); [T, Q] = detectorV2Report(M, S, "dev");` (reading the windows once takes about 25 minutes).
 
 ## 1. Choosing, dev recordings only (31 event windows, 61 quiet windows; thresholds from the quiet windows of the other dev recordings)

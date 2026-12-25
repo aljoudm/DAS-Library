@@ -45,7 +45,7 @@ function res = evaluate(detector, recordings, labels, opts)
 %   LIMITS. One decision per recording: the maximum over the cable. The quiet recordings must really be quiet (check with dasim.checkQuiet); the threshold is only as good as
 %   they are. Events in the same recording are not separated: label the recording with the one event you want found. The intervals assume independent recordings.
 %
-%   See also dasim.detect, dasim.checkQuiet, dasim.comparePath, dasim.calibrate.
+%   See also dasim.detect, dasim.checkQuiet, dasim.comparePath, dasim.calibrateThreshold.
 
 arguments
     detector

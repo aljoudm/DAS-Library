@@ -1,7 +1,7 @@
 # Rules for the detector options for real recordings (written BEFORE any run)
 
 Baseline: `DETECTOR_RULES.md`, `DETECTOR_RESULTS.md` and `results/detector_*.csv` (4 of 55 events detected). They are never overwritten; the new results go to `results/detector_v2_*.csv`.
-The default of `dasim.detect` and `dasim.calibrate` does not change; everything below is an option, off by default.
+The default of `dasim.detect` and `dasim.calibrateThreshold` does not change; everything below is an option, off by default.
 
 ## Roles of the data
 - **Choosing** uses the `dev` recordings only (window scores, thresholds, selection). Nothing from the `locked` ones (walking_2023-04-17T121933, fence_2023-04-17T123117,

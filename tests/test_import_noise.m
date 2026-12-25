@@ -76,11 +76,11 @@ for i = 1:9
     rec = dasim.simulate(tc.TestData.dev, [], Duration=2, Seed=100 + 10*i);
     bg{i} = dasim.importRecording(dasim.process(rec).dL, SamplingRate=1000, ChannelSpacing=tc.TestData.dev.ChannelSpacing, Units="m");
 end
-cal = dasim.calibrate([], Background=bg, FalseAlarmRate=0.1);
+cal = dasim.calibrateThreshold([], Background=bg, FalseAlarmRate=0.1);
 verifyEqual(tc, cal.Threshold, max(cal.Scores));                       % k = ceil(10*0.9) = 9 = the largest
 verifyEqual(tc, cal.NumRuns, 9);
-verifyError(tc, @() dasim.calibrate([], Background=bg(1:8), FalseAlarmRate=0.1), 'dasim:calibrate:tooFewRuns');
-verifyError(tc, @() dasim.calibrate([], FalseAlarmRate=0.1), 'dasim:calibrate:needDevice');
+verifyError(tc, @() dasim.calibrateThreshold([], Background=bg(1:8), FalseAlarmRate=0.1), 'dasim:calibrateThreshold:tooFewRuns');
+verifyError(tc, @() dasim.calibrateThreshold([], FalseAlarmRate=0.1), 'dasim:calibrateThreshold:needDevice');
 end
 
 function testNoiseModelRecoversNoisyChannels(tc)

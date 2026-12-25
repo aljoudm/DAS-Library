@@ -20,4 +20,4 @@ plot(pos, score, "o-"); xlabel("distance along the fibre [m]"); ylabel("detectio
 %% Read the result
 % A large position error (hundreds of metres or more) means that the detector picked a place that is not the event: the event was not detected at that distance.
 % With the weak coupling used here only the nearest distances are found. Change Coupling, PulseRate or the seed and run again; one event per distance is one random draw,
-% so repeat with other seeds before you trust a distance. dasim.calibrate gives the score threshold of a quiet recording for a chosen false-alarm rate.
+% so repeat with other seeds before you trust a distance. dasim.calibrateThreshold gives the score threshold of a quiet recording for a chosen false-alarm rate.

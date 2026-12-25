@@ -7,7 +7,7 @@ for k = 1:numel(Rs)
     snr(k) = 10*log10(mean(abs(r0.field(1:30, :)).^2, 'all') / mean(abs(r1.field(1:30, :) - r0.field(1:30, :)).^2, 'all'));     % measured SNR at the fibre start
     one = dasim.simulate(dev, dasim.event("sine", Position=200, Width=1, Amplitude=30e-9), Duration=0.2, Noise=false, Seed=1);
     a = sqrt(mean(double(dasim.process(one).dL).^2, 2));  fwhm(k) = sum(a >= max(a)/2) * dev.ChannelSpacing;                    % width of the response of a 1 m event
-    cal = dasim.calibrate(dev, FalseAlarmRate=0.02, NumRuns=49, SeedStart=100001);  ok = 0;
+    cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.02, NumRuns=49, SeedStart=100001);  ok = 0;
     for i = 1:nRun
         rec = dasim.simulate(dev, dasim.event("walking", Position=200, Coupling=1), Seed=5000 + 10*i);
         h = dasim.detect(dasim.process(rec), Threshold=cal.Threshold);  ok = ok + (h.detected && abs(h.position - 200) < 10);

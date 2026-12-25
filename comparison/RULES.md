@@ -9,7 +9,7 @@ Defaults of each tool are used; GaugeLength is not changed to improve a match (a
   Original: `das_window('walking', 0, 1, 1, cfg)` (the helper of the original repositories; the event is always at the window centre). dasim: device, event, simulate, process, detect.
 - **B, small labelled data set**: 6 intrusion classes (walking, running, digging, climbing, vehicle, animal) x 3 windows = 18 windows, 300 m, 2 s, about 500 Hz output, seeds 1, 11, 21, ...
   Original: a loop over `das_window` writing the arrays and a labels file (minimal script, columns id, class, position, snr, coupling, seed; saved as .mat and .csv).
-  dasim: one call of `dasim.dataset` (HDF5 + CSV). The scripts are in this folder: `orig_walking.m`, `dasim_walking.m`, `orig_dataset.m`, `dasim_dataset.m`.
+  dasim: one call of `dasim.makeDataset` (HDF5 + CSV). The scripts are in this folder: `orig_walking.m`, `dasim_walking.m`, `orig_dataset.m`, `dasim_dataset.m`.
 
 ## Measures (all computed by `measureComparison.m`)
 1. **Lines the user writes**: non-blank, non-comment lines of the script (including the lines that put the tool on the path).

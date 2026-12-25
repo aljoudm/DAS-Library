@@ -10,8 +10,8 @@ function rec = simulate(dev, events, opts)
 %       Seed      fibre (positions, then real, then imaginary reflection parts)
 %       Seed+1    events, ONE stream drawn in the order of the event list
 %       Seed+2    receiver noise (real parts, then imaginary parts)
-%       (Seed+3 is used by dasim.dataset for the window values, Seed+4 by NoisyChannels and NoiseModel, Seed+5 by NoiseModel.) Neighbouring seeds therefore share streams:
-%       use seeds at least 10 apart for independent runs (dasim.dataset does).
+%       (Seed+3 is used by dasim.makeDataset for the window values, Seed+4 by NoisyChannels and NoiseModel, Seed+5 by NoiseModel.) Neighbouring seeds therefore share streams:
+%       use seeds at least 10 apart for independent runs (dasim.makeDataset does).
 %
 %   dev            from dasim.device         ev   one or several dasim.event structs (or [])
 %   Duration [s]   recording length, default dev.DefaultDuration

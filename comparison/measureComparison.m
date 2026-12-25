@@ -50,7 +50,7 @@ catch err
 end
 % dataset arguments: look at the real behaviour (small calls)
 dvs = dasim.device("generic", FiberLength=120, PulseRate=2000);  f = fullfile(work, 'chk.h5');
-i1 = dasim.dataset(dvs, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Seed=2, Duration=0.5, OutputRate=250, Margin=20, Moving=false);
+i1 = dasim.makeDataset(dvs, f, WindowsPerClass=3, Classes=["walking" "vehicle"], Seed=2, Duration=0.5, OutputRate=250, Margin=20, Moving=false);
 L = i1.Table;
 d(11) = height(L) == 6;  d(12) = numel(unique(L.class)) == 2;  d(13) = numel(unique(L.position_m)) > 1;  d(14) = abs(i1.fs - 250) < 1;  d(15) = ismember("split", string(L.Properties.VariableNames)) && numel(unique(L.split)) == 3;
 T2 = table(items(:), orig(:), d(:), 'VariableNames', {'setting','originalByArgument','dasimByArgument'});

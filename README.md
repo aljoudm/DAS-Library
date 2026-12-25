@@ -44,13 +44,13 @@ Positions are distances along the fibre in metres. The shortest first run is `ex
 | `dasim.process` | Recovers the elongation dL(z,t); position axis corrected by the pulse-kernel delay |
 | `dasim.detect` | Strongest event: position and score; optional `Threshold` |
 | `dasim.comparePath` | Detected position against the true path of an event (moving or not) |
-| `dasim.calibrate` | Threshold for a chosen false-alarm rate from background-only runs |
+| `dasim.calibrateThreshold` | Threshold for a chosen false-alarm rate from background-only runs |
 | `dasim.plotWaterfall` | Waterfall and band energy per channel |
 | `dasim.channelBaseline` | Quiet level of every channel from earlier quiet recordings, for `dasim.detect(out, Baseline=base)` (off by default) |
 | `dasim.about` | Version, the functions with one line each, where to start |
 | `dasim.importRecording` | A real recording (matrix or HDF5 dataset) in the structure of `dasim.process`; unknown gauge or units are stored as "unknown" |
 | `dasim.noiseFromRecording` | Noise model measured from a quiet recording; `dasim.simulate(..., NoiseModel=nm)` uses it |
-| `dasim.dataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
+| `dasim.makeDataset`, `dasim.readDataset` | Labelled windows (HDF5 + CSV) |
 
 Event types: sine (calibration), walking, running, digging, climbing, vehicle, vehicle_static, animal, background, custom.
 
@@ -104,7 +104,7 @@ To get a yes/no answer, calibrate a threshold on background-only recordings for 
 ```matlab
 dev = dasim.device("generic", FiberLength=400, PulseRate=2000);
 out = dasim.process(dasim.simulate(dev, dasim.event("walking", Position=150, Coupling=3), Duration=2, Seed=1));
-cal = dasim.calibrate(dev, FalseAlarmRate=0.001, NumRuns=999, Duration=2);   % at least ceil(1/0.001)-1 = 999 runs
+cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.001, NumRuns=999, Duration=2);   % at least ceil(1/0.001)-1 = 999 runs
 hit = dasim.detect(out, Threshold=cal.Threshold);                            % hit.detected is true or false
 ```
 
@@ -119,7 +119,7 @@ one of 360 events with random position and coupling was found; this is only a ch
 
 ### Options for real recordings (off by default)
 `dasim.detect(out, BlockSeconds=0.5, Pool="max")` scores 0.5 s blocks and takes the best block; `Normalize=true` divides each channel by its own median block energy (it can hide an event that fills the
-whole recording); `dasim.calibrate(..., Rule="robust")` sets the threshold from the median and MAD of ln(score); `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))` adds fixed noisy channels
+whole recording); `dasim.calibrateThreshold(..., Rule="robust")` sets the threshold from the median and MAD of ln(score); `dasim.simulate(..., NoisyChannels=struct(Fraction=0.05, Boost=10))` adds fixed noisy channels
 (values assumed). On the Brno recordings (validation/DETECTOR_V2_RESULTS.md) blocks + robust threshold found 15 of 31 dev events (default: 7) and 12 of 24 on the locked check (default: 3), but the false-alarm rate on
 15 locked quiet windows was 20 %, not the 5 % aimed at; walking is still not detected (0 of 11 on dev and locked together). Normalisation did not help. The default is unchanged.
 
@@ -136,7 +136,7 @@ out = dasim.importRecording("demo.h5", Dataset="/data", SamplingRate=2000, Chann
 hit = dasim.detect(out);   dasim.plotWaterfall(out, hit)                    % identical for both
 ```
 `examples/ex03_same_code_two_sources.m` runs this with a recording of the public Brno dataset (you download the file). Unit and gauge of that dataset are unknown and stay "unknown";
-the detector score is a ratio and needs neither. `dasim.calibrate([], Background={out1, out2, ...}, FalseAlarmRate=0.1)` takes the threshold from quiet imported recordings.
+the detector score is a ratio and needs neither. `dasim.calibrateThreshold([], Background={out1, out2, ...}, FalseAlarmRate=0.1)` takes the threshold from quiet imported recordings.
 
 **Noise model.** `nm = dasim.noiseFromRecording(quietOut)` measures the spectrum shape and the fixed noisy channels (found inside each recording) of quiet recordings; `dasim.simulate(dev, ev, NoiseModel=nm)` uses them. Estimated from the Brno dev quiet windows
 and compared with quiet windows of other dev recordings (validation/NOISE_MODEL_RESULTS.md): the spectrum shape and the spread of the channel level agree within the rules written beforehand (1.6 dB; level spread within a factor 1.4 at every quantile), the detector scores of the simulated quiet windows do not
@@ -146,7 +146,7 @@ and compared with quiet windows of other dev recordings (validation/NOISE_MODEL_
 
 ```matlab
 dev  = dasim.device("generic", FiberLength=300, PulseRate=2000);
-info = dasim.dataset(dev, "data/set1.h5", WindowsPerClass=10, Seed=1);   % data/set1.h5 + data/set1.csv
+info = dasim.makeDataset(dev, "data/set1.h5", WindowsPerClass=10, Seed=1);   % data/set1.h5 + data/set1.csv
 D    = dasim.readDataset("data/set1.h5");                                % D.dL (window x time x channel), D.t, D.z, D.labels
 ```
 
@@ -165,7 +165,7 @@ larger data sets are not committed (`data/` is ignored by git except the sample)
 simulator; running, climbing, animal and background are assumed, with no source (see `dasim.event`).
 Natural variation (step interval, ring frequency, decay time, vehicle speed, engine frequency) is drawn per window from
 ranges that overlap between similar classes; **all these ranges are [ASSUMED], with no source**. So are the coupling spread
-(sigma 0.4) and the range of StartDistance (0-10 km). `Variation=false` in `dasim.dataset` gives the fixed values; in
+(sigma 0.4) and the range of StartDistance (0-10 km). `Variation=false` in `dasim.makeDataset` gives the fixed values; in
 `dasim.event` variation is off unless you pass `Params`.
 A classifier trained on this data has not seen real recordings.
 

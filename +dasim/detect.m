@@ -3,7 +3,7 @@ function hit = detect(out, opts)
 %
 %   hit = dasim.detect(out)
 %   hit = dasim.detect(out, Band=[8 200], EdgeChannels=8, Smooth=5)
-%   hit = dasim.detect(out, Threshold=cal.Threshold)        cal from dasim.calibrate
+%   hit = dasim.detect(out, Threshold=cal.Threshold)        cal from dasim.calibrateThreshold
 %
 %   Adapted from full-das das_detect.m, with a true FFT band-pass (base MATLAB) instead of
 %   butter/filtfilt. Steps:
@@ -23,7 +23,7 @@ function hit = detect(out, opts)
 %
 %   Without a Threshold the function ALWAYS returns a position, even when there is no event, and
 %   hit.detected is empty (never true). With Threshold, hit.detected = (hit.score > Threshold). Get a
-%   threshold for a chosen false-alarm rate from dasim.calibrate, with the same device, Duration,
+%   threshold for a chosen false-alarm rate from dasim.calibrateThreshold, with the same device, Duration,
 %   StartDistance and detect options.
 %
 %   The pulse rate must reach twice the upper band edge (400 Hz for the default band): otherwise a
@@ -82,7 +82,7 @@ if opts.Band(1) >= opts.Band(2)
     error('dasim:detect:badBand', 'Band must be [low high] in Hz with low < high; got [%g %g]. Example: Band=[8 200].', opts.Band(1), opts.Band(2));
 end
 if ~isempty(opts.Threshold) && ~(isvector(opts.Threshold) && isreal(opts.Threshold) && all(isfinite(opts.Threshold)) && all(opts.Threshold > 0))
-    error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrate), or a vector with one positive number per zone of the cable.');
+    error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrateThreshold), or a vector with one positive number per zone of the cable.');
 end
 if opts.Evidence == "classic" && numel(opts.Threshold) > 1
     error('dasim:detect:badThreshold', 'A vector Threshold (one per zone of the cable) belongs to Evidence="ratio". Give one number, or add Evidence="ratio" and BlockSeconds=0.5.');

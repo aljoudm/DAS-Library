@@ -8,7 +8,7 @@ for a = 1:2
         devTh = dasim.device("generic", FiberLength=400, Attenuation=atts(a), SNR=snr0(a) - 2*atts(a)*dkm(a, j));          % theory: same event at d = 0, noise raised by 2 a d
         for pass = 1:2
             if pass == 1, dev = dev0;  d = dkm(a, j) * 1e3;  else, dev = devTh;  d = 0;  end
-            cal = dasim.calibrate(dev, FalseAlarmRate=0.02, NumRuns=49, StartDistance=d, SeedStart=100001);  ok = 0;
+            cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.02, NumRuns=49, StartDistance=d, SeedStart=100001);  ok = 0;
             for i = 1:nRun
                 rec = dasim.simulate(dev, dasim.event("walking", Position=200, Coupling=3), StartDistance=d, Seed=5000 + 10*i);
                 h = dasim.detect(dasim.process(rec), Threshold=cal.Threshold);  ok = ok + (h.detected && abs(h.position - 200) < 10);

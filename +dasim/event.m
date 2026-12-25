@@ -15,7 +15,7 @@ function ev = event(type, opts)
 %
 %   Params: optional struct overriding fixed waveform parameters (StepInterval, RingFrequency, DecayTime, SwayFrequency,
 %   VehicleSpeed, EngineFrequency; see dasim.internal.eventParams for which type has which). Off by default: without
-%   Params the waveforms are those of the original. dasim.dataset draws them per window.
+%   Params the waveforms are those of the original. dasim.makeDataset draws them per window.
 %
 %   MOVING EVENTS. Speed [m/s] (default 0 = the event stays at Position, exactly as before) and Direction (+1 towards larger
 %   distance, default; -1 the other way). The source position is
