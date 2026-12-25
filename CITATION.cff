@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this toolbox, please cite it as below."
+title: "DAS Simulation Toolbox"
+type: software
+license: MIT
+authors:
+  - family-names: Almousa
+    given-names: Aljoud
+  - family-names: Almalki
+repository-code: "https://github.com/aljoudm/DAS-Library"
+abstract: "MATLAB toolbox (namespace dasim) that simulates phase-sensitive OTDR (distributed acoustic sensing) recordings of intrusion events, reads recordings made by an interrogator, and tests event detectors on both."

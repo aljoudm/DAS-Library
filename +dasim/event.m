@@ -68,13 +68,13 @@ if isempty(opts.Position)
 end
 isNum = @(x) isnumeric(x) && isscalar(x) && isreal(x) && isfinite(x);
 if ~isNum(opts.Position)
-    error('dasim:event:badValue', 'Position must be one finite number (metres).');
+    error('dasim:event:badValue', 'Position must be one finite number in metres along the fibre. Example: Position=400.');
 end
 if ~isNum(opts.Speed) || opts.Speed < 0
-    error('dasim:event:badValue', 'Speed must be one finite number >= 0 (m/s).');
+    error('dasim:event:badValue', 'Speed must be one finite number >= 0 in m/s (0 = the event stays). Example: Speed=1.5 for a walker.');
 end
 if ~(isNum(opts.Direction) && (opts.Direction == 1 || opts.Direction == -1))
-    error('dasim:event:badValue', 'Direction must be +1 or -1.');
+    error('dasim:event:badValue', 'Direction must be +1 (towards larger distance) or -1 (the other way); use Direction=1 or Direction=-1.');
 end
 if opts.Speed > 0 && ~ismember(type, ["sine" "walking" "running" "animal" "vehicle" "custom"])
     error('dasim:event:notMovable', 'Event "%s" cannot move (Speed must be 0). Moving types: sine, walking, running, animal, vehicle, custom.', type);
@@ -83,10 +83,10 @@ width = widths(k);
 if type == "vehicle" && opts.Speed > 0, width = 4; end            % [ASSUMED] width of a moving vehicle's source
 if ~isempty(opts.Width), width = opts.Width; end
 if ~isNum(width) || width <= 0
-    error('dasim:event:badValue', 'Width must be one positive number (metres).');
+    error('dasim:event:badValue', 'Width must be one positive number in metres (length of the stretched section). Example: Width=4.');
 end
 if ~isNum(opts.Coupling) || opts.Coupling < 0
-    error('dasim:event:badValue', 'Coupling must be one number >= 0.');
+    error('dasim:event:badValue', 'Coupling must be one number >= 0 (amplitude factor, 1 = the default). Use for example Coupling=0.5.');
 end
 
 % natural variation: Params overrides the fixed waveform parameters (names in dasim.internal.eventParams)
@@ -99,7 +99,7 @@ if ~isempty(opts.Params)
     for f = fieldnames(opts.Params).'
         v = opts.Params.(f{1});
         if ~isNum(v) || v <= 0
-            error('dasim:event:badParams', 'Params.%s must be one positive number.', f{1});
+            error('dasim:event:badParams', 'Params.%s must be one positive number (see help dasim.event for the unit). Remove it to use the default.', f{1});
         end
     end
     params = opts.Params;
@@ -125,7 +125,7 @@ if type == "custom"
         error('dasim:event:badValue', 'Waveform must be a real vector or a function handle.');
     end
 elseif ~isempty(opts.Waveform)
-    error('dasim:event:badValue', 'Waveform applies to type "custom" only.');
+    error('dasim:event:badValue', 'Waveform applies to type "custom" only. Use dasim.event("custom", Waveform=...), or remove Waveform.');
 end
 
 ev = struct('Type', type, 'Position', opts.Position, 'Width', width, 'Coupling', opts.Coupling, ...

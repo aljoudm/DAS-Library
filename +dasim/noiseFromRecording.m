@@ -75,7 +75,7 @@ for g = 1:nG
     nNoisy = 0;  nAll = 0;  rNoisy = [];  levs = [];  P = [];
     for i = idx
         o = rec{i};
-        if isfield(o, 'Units') && o.Units ~= units, error('dasim:noiseFromRecording:mixed', 'Recordings are in different units.'); end
+        if isfield(o, 'Units') && o.Units ~= units, error('dasim:noiseFromRecording:mixed', 'Recordings are in different units (%s and %s). Convert them to one unit (dasim.importRecording Units=...) before measuring the noise model.', string(units), string(o.Units)); end
         [r, f, psd] = dasim.internal.noiseStats(o.dL, fs, band, opts.EdgePad);
         if any(~(r > 0)), error('dasim:noiseFromRecording:flat', 'A channel has zero noise: the recording is not usable (constant channel).'); end
         l0 = median(r);  lr = log(r);  m = median(lr);  s = 1.4826 * median(abs(lr - m));

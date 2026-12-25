@@ -48,10 +48,10 @@ for i = 1:numel(userKeys)
     k = userKeys{i};  x = opts.(k);
     if isempty(x), continue; end
     if ~(isnumeric(x) && isscalar(x) && isreal(x) && isfinite(x))
-        error('dasim:device:badValue', '%s must be one finite real number.', k);
+        error('dasim:device:badValue', '%s must be one finite real number (not NaN, Inf, complex or a vector); check the value given for %s.', k, k);
     end
     if ~strcmp(k, 'SNR') && x <= 0
-        error('dasim:device:badValue', '%s must be positive (got %g).', k, x);
+        error('dasim:device:badValue', '%s must be positive (got %g). Give a value above 0 (see help dasim.device for the unit).', k, x);
     end
     given(i) = true;
 end
@@ -81,7 +81,7 @@ if isGiven('SNR'),            v.NoisePower = [];     end
 for k = setdiff(dasim.internal.profileKeys(), {'SNR', 'BackscatterCoefficient', 'PulseShape'})
     x = v.(k{1});
     if ~isempty(x) && x <= 0
-        error('dasim:device:badValue', '%s must be positive (got %g).', k{1}, x);
+        error('dasim:device:badValue', '%s must be positive (got %g). Give a value above 0 (see help dasim.device for the unit).', k{1}, x);
     end
 end
 

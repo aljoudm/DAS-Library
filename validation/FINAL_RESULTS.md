@@ -33,3 +33,13 @@ Alarms in the second column are not false alarms in the sense of the rules (ther
 * **The detector improved on the dev recordings (found 0.36 -> 0.49) does not do better on the final recordings (0.30 -> 0.26) and is not recommended as a default**; the choice of 19 attempts on 91 dev units probably fitted the dev recordings. The honest result of the improvement attempts is: nothing of what was tried helps in the final test.
 * The test says nothing about other cables, sites or interrogators; all labels are from one dataset and mostly one day.
 * A second data set (Cao et al. 2023) was not used: the terms and the size could not be read (publisher page not reachable by this tool).
+
+## Part C: the improved detector in simulation, and in the library
+`dasim.detect(out, BlockSeconds=0.5, Evidence="ratio", Persist=5, Band=[2 200], Baseline=base)` (+ vector `Threshold` for zones, `MirrorSum` for returning cables), all off by default, tests `tests/test_evidence.m`. Simulation check (`simEvidence.m`, 20 simulated sites x 20 events (walking, running, vehicle, sine; strength 0.05-3) and 100 calibration + 100 check quiet runs, assumed noisy channels, the same runs for every detector; threshold of each = its own 95 % quantile of the calibration runs):
+| detector | detected | found (within 10 m) (95 %) | quiet check runs above threshold |
+|---|---|---|---|
+| v0+Base | 0.780 | 0.768 (0.724-0.806) | 0.02 |
+| B+Base | 0.845 | 0.833 (0.793-0.866) | 0.02 |
+| ratio | 0.848 | 0.833 (0.793-0.866) | 0.03 |
+| ratio + persistence 5 | 0.833 | 0.815 (0.774-0.850) | 0.02 |
+In simulation the new evidence is not worse than B+Base beyond the interval (0.815 against 0.833). It is not better either, and on the real final recordings it was worse (FINAL section above). **No default was changed.** The two-copy option is not simulated (the simulator has no second copy).

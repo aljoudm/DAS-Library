@@ -81,7 +81,7 @@ if N < 3
     error('dasim:dataset:tooFewWindows', 'WindowsPerClass must be at least 3 (one window for each of train, validation, test).');
 end
 if abs(sum(opts.Split) - 1) > 1e-9
-    error('dasim:dataset:badSplit', 'Split must add up to 1.');
+    error('dasim:dataset:badSplit', 'Split must add up to 1 but adds up to %g. Give three fractions such as Split=[0.7 0.15 0.15].', sum(opts.Split));
 end
 if isempty(opts.Duration), opts.Duration = dev.DefaultDuration; end
 if dev.FiberLength < 2*opts.Margin + 10

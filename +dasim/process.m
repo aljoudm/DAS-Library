@@ -29,7 +29,7 @@ arguments
     opts.Verbose (1,1) logical = false
 end
 if ~all(isfield(rec, {'field', 'z', 't', 'dev'}))
-    error('dasim:process:badRecording', 'Input must be a recording from dasim.simulate.');
+    error('dasim:process:badRecording', 'Input must be a recording from dasim.simulate. Run  rec = dasim.simulate(dev, ev)  and pass rec. (For a measured recording use dasim.importRecording instead of process.)');
 end
 dev = rec.dev;
 G  = dev.GaugeSamples;

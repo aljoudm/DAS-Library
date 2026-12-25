@@ -101,7 +101,7 @@ end
 noiseAdapted = strings(1, 0);
 if ~isempty(opts.NoiseModel)
     nmod = opts.NoiseModel;
-    if ~isempty(opts.NoisyChannels), error('dasim:simulate:noiseOptions', 'Give NoiseModel OR NoisyChannels, not both.'); end
+    if ~isempty(opts.NoisyChannels), error('dasim:simulate:noiseOptions', 'Give NoiseModel OR NoisyChannels, not both. Remove one of them: NoiseModel is measured from a recording, NoisyChannels is an assumed fraction and boost.'); end
     if ~(isstruct(nmod) && all(isfield(nmod, {'fs', 'ChannelSpacing', 'Fractions', 'RecordingRatios', 'Freq', 'Shape', 'Level'})))
         error('dasim:simulate:badNoiseModel', 'NoiseModel must come from dasim.noiseFromRecording.');
     end
@@ -140,7 +140,7 @@ if ~isempty(opts.NoiseModel)
 end
 levelScale = 1;
 if opts.MatchLevel
-    if isempty(opts.NoiseModel), error('dasim:simulate:matchNeedsModel', 'MatchLevel needs NoiseModel.'); end
+    if isempty(opts.NoiseModel), error('dasim:simulate:matchNeedsModel', 'MatchLevel needs a measured noise model. Add NoiseModel=dasim.noiseFromRecording(quietRecordings), or remove MatchLevel=true.'); end
     dasim.internal.requireKnown(opts.NoiseModel, 'units', 'simulate(MatchLevel=true)');
     if isfield(opts.NoiseModel, 'Units') && opts.NoiseModel.Units ~= "m"
         error('dasim:importRecording:unknownUnits', 'simulate(MatchLevel=true) needs a noise model in metres; this one is in "%s".', opts.NoiseModel.Units);

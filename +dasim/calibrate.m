@@ -69,7 +69,7 @@ minRuns = ceil(1/p) - 1;
 N = opts.NumRuns;
 if isempty(N), N = minRuns; end
 if ~(isscalar(N) && isfinite(N) && N == fix(N) && N >= 1)
-    error('dasim:calibrate:badRuns', 'NumRuns must be one positive integer.');
+    error('dasim:calibrate:badRuns', 'NumRuns must be one positive integer (for example NumRuns=100); it was %s.', mat2str(N));
 end
 if N < minRuns
     error('dasim:calibrate:tooFewRuns', ...

@@ -7,7 +7,7 @@ arguments
     file (1,1) string
 end
 if ~isfile(file)
-    error('dasim:readDataset:noFile', 'File %s not found.', file);
+    error('dasim:readDataset:noFile', 'File %s not found. Check the path, or make the file first with dasim.dataset(dev, file).', file);
 end
 [folder, name, ~] = fileparts(file);
 csvFile = fullfile(folder, name + ".csv");

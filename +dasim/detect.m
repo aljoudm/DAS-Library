@@ -44,6 +44,13 @@ function hit = detect(out, opts)
 %                         periodic; a drift between the first and last sample is a jump that adds energy to the first and last block (with BlockSeconds the
 %                         best block was the first or the last one in 27 % of the labelled real windows, 38 % of the quiet ones; chance 12.5 %).
 %                         Does not change the result when the data have no drift (white noise). validation/EDGE_RESULTS.md.
+%     Evidence="ratio"   (needs BlockSeconds) the score of the study in validation/FROZEN.md: Z = log((E/E0)/median over the cable of the same block), smoothed over
+%                         Smooth channels, score = max over channels and blocks (a max of a log, not of a ratio: scores are not comparable with Evidence="classic")
+%     Persist=n           with Evidence="ratio": mean of Z over n neighbouring blocks before the maximum (neighbouring blocks must agree); default 1 = off
+%     MirrorSum=s         with Evidence="ratio", for cables that return along their own route: Z(c) and Z(s - c) are added (divided by sqrt 2). Most cables have no
+%                         second copy: leave empty. (validation/MIRROR_RESULTS.md)
+%     Threshold may be a vector: one threshold per equal zone of the cable (the zone of the maximum decides).  None of this is a default; on the final
+%                         recordings of validation/FINAL_RESULTS.md the ratio evidence did not find more events than the classic score.
 %   hit.Block (best block, only with BlockSeconds)
 %
 %   hit.position [m] (out.z of the maximum)   hit.score   hit.channel (index in out.z)
@@ -61,25 +68,37 @@ arguments
     opts.Normalize (1,1) logical = false
     opts.Baseline = []
     opts.EdgePad (1,1) logical = false
+    opts.Evidence (1,1) string {mustBeMember(opts.Evidence, ["classic" "ratio"])} = "classic"
+    opts.Persist (1,1) double {mustBePositive, mustBeInteger} = 1
+    opts.MirrorSum double = []
 end
 if opts.Normalize && opts.BlockSeconds == 0
     error('dasim:detect:normalizeNeedsBlocks', 'Normalize needs BlockSeconds (the background of a channel is the median of its block energies).');
 end
 if ~all(isfield(out, {'dL', 'z', 'fs'}))
-    error('dasim:detect:badInput', 'Input must be the output of dasim.process.');
+    error('dasim:detect:badInput', 'Input must be a recording: the output of dasim.process or dasim.importRecording (a struct with dL, z and fs). Run  out = dasim.process(rec)  first.');
 end
 if opts.Band(1) >= opts.Band(2)
-    error('dasim:detect:badBand', 'Band must be [low high] with low < high.');
+    error('dasim:detect:badBand', 'Band must be [low high] in Hz with low < high; got [%g %g]. Example: Band=[8 200].', opts.Band(1), opts.Band(2));
 end
-if ~isempty(opts.Threshold) && ~(isscalar(opts.Threshold) && isreal(opts.Threshold) && isfinite(opts.Threshold) && opts.Threshold > 0)
-    error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrate).');
+if ~isempty(opts.Threshold) && ~(isvector(opts.Threshold) && isreal(opts.Threshold) && all(isfinite(opts.Threshold)) && all(opts.Threshold > 0))
+    error('dasim:detect:badThreshold', 'Threshold must be one positive number (from dasim.calibrate), or a vector with one positive number per zone of the cable.');
+end
+if opts.Evidence == "classic" && numel(opts.Threshold) > 1
+    error('dasim:detect:badThreshold', 'A vector Threshold (one per zone of the cable) belongs to Evidence="ratio". Give one number, or add Evidence="ratio" and BlockSeconds=0.5.');
+end
+if opts.Evidence == "classic" && (opts.Persist > 1 || ~isempty(opts.MirrorSum))
+    error('dasim:detect:needsRatio', 'Persist and MirrorSum belong to Evidence="ratio". Add Evidence="ratio" (and BlockSeconds=0.5), or remove them.');
+end
+if opts.Evidence == "ratio" && opts.BlockSeconds == 0
+    error('dasim:detect:ratioNeedsBlocks', 'Evidence="ratio" works on short blocks. Add BlockSeconds=0.5.');
 end
 nCh = size(out.dL, 1);
 baseE0 = [];
 if ~isempty(opts.Baseline)
     bs = opts.Baseline;
     if ~(isstruct(bs) && isscalar(bs) && all(isfield(bs, {'E0', 'Floor', 'Band', 'fs', 'z'})))
-        error('dasim:detect:badBaseline', 'Baseline must come from dasim.channelBaseline.');
+        error('dasim:detect:badBaseline', 'Baseline must come from dasim.channelBaseline. Make it with  base = dasim.channelBaseline(quietRecordings)  and pass Baseline=base.');
     end
     if numel(bs.E0) ~= nCh
         error('dasim:detect:baselineMismatch', 'The baseline has %d channels, the recording has %d.', numel(bs.E0), nCh);
@@ -135,6 +154,17 @@ else
         bg = max(bg, 0.01 * median(bg));
         Eb = Eb ./ bg;
     end
+    if opts.Evidence == "ratio"
+        % evidence field Z = log((E / E0) / median over the cable of the same block); optional two-copy sum, smoothing over Smooth channels, mean over Persist blocks; score = max
+        Z = log(Eb ./ median(Eb, 1) + 1e-12);
+        if ~isempty(opts.MirrorSum)
+            pc = opts.MirrorSum - (1:nCh).';  has = pc >= 1 & pc <= nCh;
+            Z(has, :) = (Z(has, :) + Z(pc(has), :)) / sqrt(2);
+        end
+        Z = movmean(Z, opts.Smooth, 1);
+        if opts.Persist > 1, Z = movmean(Z, opts.Persist, 2); end
+        [mz, iz] = max(Z(ok, :), [], 1);  [sc, blockBest] = max(mz);  k = iz(blockBest);
+    else
     if opts.Pool == "mean"
         Eb = mean(Eb, 2);
     end
@@ -146,6 +176,7 @@ else
     end
     [sc, blockBest] = max(sk);
     k = kk(blockBest);
+    end
 end
 
 hit.position = out.z(ok(k));
@@ -160,6 +191,7 @@ hit.Baseline = ~isempty(baseE0);
 hit.Threshold = opts.Threshold;
 hit.detected  = [];
 if ~isempty(opts.Threshold)
-    hit.detected = hit.score > opts.Threshold;
+    nzn = numel(opts.Threshold);  zn = min(nzn, 1 + floor((hit.channel - 1) / (nCh / nzn)));      % zone of the cable of the maximum
+    hit.detected = hit.score > opts.Threshold(zn);
 end
 end

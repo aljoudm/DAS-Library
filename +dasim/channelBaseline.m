@@ -25,7 +25,7 @@ if ~iscell(quiet) || isempty(quiet)
     error('dasim:channelBaseline:badInput', 'Give one processed recording or a non-empty cell array of them.');
 end
 if opts.Band(1) >= opts.Band(2)
-    error('dasim:channelBaseline:badBand', 'Band must be [low high] with low < high.');
+    error('dasim:channelBaseline:badBand', 'Band must be [low high] in Hz with low < high; got [%g %g]. Example: Band=[8 200].', opts.Band(1), opts.Band(2));
 end
 nr = numel(quiet);  E0 = [];  z0 = [];  fs0 = [];  secs = 0;
 for i = 1:nr
@@ -51,10 +51,10 @@ for i = 1:nr
         error('dasim:channelBaseline:rateTooLow', 'Sampling rate %.6g Hz is too low for the band up to %.6g Hz (needs at least twice that).', q.fs, opts.Band(2));
     end
     if nS < 0.5 * q.fs
-        error('dasim:channelBaseline:tooShort', 'Recording %d is shorter than 0.5 s.', i);
+        error('dasim:channelBaseline:tooShort', 'Recording %d is shorter than 0.5 s. Use recordings of at least a few seconds, or concatenate quiet pieces of the same channels.', i);
     end
     if ~all(isfinite(q.dL(:)))
-        error('dasim:channelBaseline:notFinite', 'Recording %d contains NaN or Inf.', i);
+        error('dasim:channelBaseline:notFinite', 'Recording %d contains NaN or Inf. Remove those samples (or the channels that have them) before building a baseline.', i);
     end
     Ei = zeros(nCh, 1);  blk = 500;
     for i0 = 1:blk:nCh

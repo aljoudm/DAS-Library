@@ -52,7 +52,7 @@ end
 for k = ["SamplingRate" "ChannelSpacing"]
     v = opts.(k);
     if ~(isnumeric(v) && isscalar(v) && isfinite(v) && v > 0)
-        error('dasim:importRecording:badValue', '%s must be one positive finite number.', k);
+        error('dasim:importRecording:badValue', '%s must be one positive finite number (it was not). Give for example %s=500.', k, k);
     end
 end
 gauge = opts.GaugeLength;
@@ -71,7 +71,7 @@ if strlength(units) == 0 || lower(units) == "unknown", units = "unknown"; end
 tByC = opts.Orientation == "time-by-channels";
 if isstring(source) || ischar(source)
     file = string(source);
-    if ~isfile(file), error('dasim:importRecording:noFile', 'File %s not found.', file); end
+    if ~isfile(file), error('dasim:importRecording:noFile', 'File %s not found. Check the path (relative paths start in the current folder, see pwd).', file); end
     if opts.Dataset == "", error('dasim:importRecording:noDataset', 'For an HDF5 file give Dataset="/path/in/file".'); end
     sz = h5info(file, opts.Dataset).Dataspace.Size;            % MATLAB dimensions
     if numel(sz) ~= 2, error('dasim:importRecording:badShape', 'Dataset must be two-dimensional (size %s).', mat2str(sz)); end
