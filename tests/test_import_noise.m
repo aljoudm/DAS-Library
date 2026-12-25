@@ -88,11 +88,11 @@ nz = struct('Fraction', 0.05, 'Boost', 10);
 rec = dasim.simulate(tc.TestData.dev, [], Duration=4, Seed=21, NoisyChannels=nz);
 out = dasim.process(rec);
 nm = dasim.noiseFromRecording(out);
-verifyGreaterThan(tc, nm.Ratios(end), 5);                              % a clearly louder channel exists (boost 10, smoothed by gauge and window)
+verifyGreaterThan(tc, nm.RecordingRatios(1), 3);                       % a clearly louder channel group exists (boost 10, smoothed by gauge and window)
 verifyGreaterThan(tc, nm.NoisyFraction, 0);
 verifyEqual(tc, nm.Units, "m");  verifyEqual(tc, numel(nm.Shape), 64);  verifyEqual(tc, mean(nm.Shape), 1, RelTol=1e-9);
 clean = dasim.noiseFromRecording(dasim.process(dasim.simulate(tc.TestData.dev, [], Duration=4, Seed=31)));
-verifyLessThan(tc, clean.Ratios(end), 5);                               % no fixed noisy channels: the spread stays small
+verifyLessThan(tc, clean.NoisyFraction, 0.03);                          % no fixed noisy channels: (almost) none found
 verifyError(tc, @() dasim.noiseFromRecording(struct('a', 1)), 'dasim:noiseFromRecording:badInput');
 verifyError(tc, @() dasim.noiseFromRecording(out, Band=[8 900]), 'dasim:noiseFromRecording:badBand');
 end
@@ -133,4 +133,42 @@ nm = dasim.noiseFromRecording(imp);
 sim = dasim.process(dasim.simulate(dev, [], Duration=2, Seed=60, NoiseModel=nm, MatchLevel=true));
 lv = median(dasim.internal.noiseStats(sim.dL, sim.fs, nm.Band));
 verifyEqual(tc, lv, nm.Level, RelTol=0.15);
+end
+
+function out = synthetic(level, nNoisy, seed)
+% 100 channels, 2 m apart, 1000 Hz (the device of these tests), 4 s: white noise of rms `level`; the first nNoisy channels (spread along the fibre) are 8 times louder
+rs = RandStream('mt19937ar', 'Seed', seed);
+dL = level * randn(rs, 100, 4000);
+k = round(linspace(10, 90, nNoisy));  dL(k, :) = 8 * dL(k, :);
+out = struct('dL', dL, 'z', (0:99) * 2.0, 'fs', 1000);
+end
+
+function testLouderRecordingIsNotNoisy(tc)
+% 8 recordings without noisy channels, one of them 10 times louder: every recording is judged against its own level
+rec = cell(1, 8);
+for i = 1:8, rec{i} = synthetic(1e-9 * (1 + 9 * (i == 8)), 0, i); end
+nm = dasim.noiseFromRecording(rec);
+verifyLessThan(tc, nm.NoisyFraction, 0.01);
+verifyLessThan(tc, nm.Fractions(8), 0.03);
+end
+
+function testNoisyChannelsFoundPerRecordingAndDrawn(tc)
+% recordings with 0, 5 and 10 noisy channels of 100, at different loudness: found per recording, one drawn per simulated run
+rec = {synthetic(1e-9, 0, 1), synthetic(5e-9, 5, 2), synthetic(2e-9, 10, 3)};
+nm = dasim.noiseFromRecording(rec);
+verifyEqual(tc, nm.Fractions, [0 0.05 0.10], AbsTol=0.011);
+verifyEqual(tc, nm.RecordingRatios(2:3), [8 8], RelTol=0.2);
+dev = tc.TestData.dev;
+seen = zeros(1, 3);
+for s = 100:10:300
+    r = dasim.simulate(dev, [], Duration=0.05, Seed=s, NoiseModel=nm);
+    seen(r.NoiseModelUsed.Recording) = seen(r.NoiseModelUsed.Recording) + 1;
+    fr = nm.Fractions(r.NoiseModelUsed.Recording);
+    verifyEqual(tc, numel(r.NoisyChannels), (fr > 0) * max(1, round(fr * dev.NumChannels)));
+end
+verifyTrue(tc, all(seen > 0), 'every recording of the model should be drawn at least once in 21 runs');
+% Group: two windows of one recording are one recording
+nmG = dasim.noiseFromRecording({synthetic(1e-9, 0, 1), synthetic(1e-9, 10, 2), synthetic(2e-9, 10, 3)}, Group=[1 1 2]);
+verifyEqual(tc, nmG.NumRecordings, 2);  verifyEqual(tc, nmG.Fractions(1), 0.05, AbsTol=0.011);
+verifyError(tc, @() dasim.noiseFromRecording(rec, Group=[1 2]), 'dasim:noiseFromRecording:badGroup');
 end

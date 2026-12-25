@@ -52,3 +52,24 @@ scores 94 / 181 / 480 against real 9.0 / 34 / 51.
 Files: `results/noise_model_v1_{spread,scores,spectrum}.csv`, `results/noise_model_v2_split1_*.csv`, `results/noise_model_v2_split2_*.csv` (spread, scores, spectrum).
 Script: `validation/noiseModelBrno.m` (needs the window cache of `detectorStudyV2`, see README of this folder).
 Version 1 cannot be rerun with the current library (the model was changed); its numbers above are those of the first run and `noise_model_v1_*.csv`.
+
+## Version 3 (noisy channels found inside each recording, one fraction and ratio per recording), leave-one-recording-out on the dev recordings
+Rules: addendum 2 of `NOISE_MODEL_RULES.md`. **Not an independent validation**: splits 1 and 2 above were seen before this version was written. 13 folds (model from 12 recordings, windows of the
+13th are the real held-out windows; all 61 real windows are covered once), 6 simulated windows per fold (78), 30 white windows. Locked recordings not read.
+Fault corrected: version 2 pooled the channel rms of all recordings before removing each recording's own level (a louder recording could have ordinary channels counted as "noisy").
+Permanent test: `tests/test_import_noise.m` (8 recordings without noisy channels, one 10 times louder: noisy fraction < 1 %).
+
+| level of channel / median of its window | q5 | q25 | q50 | q75 | q95 | q99 | max |
+|---|---|---|---|---|---|---|---|
+| real held-out | 0.53 | 0.73 | 1.00 | 1.42 | 2.53 | 5.13 | 35.3 |
+| simulated white (default) | 0.57 | 0.78 | 1.00 | 1.33 | 2.34 | 4.47 | 21.4 |
+| simulated model v3 | 0.58 | 0.79 | 1.00 | 1.35 | 2.60 | 7.91 | 37.0 |
+
+* Spread: model/real 0.95-1.09 up to q95, **1.54 at q99** (limit 1.5: just outside), 1.05 at the maximum. Verdict: close except q99, which is 1.54 against 1.5.
+* Spectrum shape: rms difference 1.42 dB for the model (white noise: 4.93 dB). **Close.**
+* Detector score (median / p90 / max): real 10.4 / 42 / 694; white 10.6 / 37 / 157; **model 34.8 / 149 / 280**. **Still too high** (3 times at the median).
+  The fault of version 2 does not explain the high scores. Noisy fraction of the 13 models: 0.6-0.8 % (v2 had 0.8-2.7 %), so the pooled-level fault was real but small here.
+* Diagnosis only, no new version (`noiseModelDiagnose.m`, 30 windows per case, model from all 13 dev recordings): median / p90 of the score: white 8.8 / 57; spectrum colouring alone 11.6 / 88;
+  noisy channels alone 14.1 / 87; both 17.7 / 194. Both parts raise the score: the model puts noisy channels (fraction measured on the pooled recordings, ratio about the measured one) into
+  most simulated windows, and the colouring puts more energy at low frequency inside the detector band. The real windows score like white noise.
+  So the model reproduces the spectrum and the spread of the level, and not the detector score; use it where the spectrum matters, not to estimate false alarms. As instructed, nothing more was tried.

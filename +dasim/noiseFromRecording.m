@@ -1,44 +1,50 @@
 function nm = noiseFromRecording(rec, opts)
-%DASIM.NOISEFROMRECORDING  Noise model measured from a QUIET recording; dasim.simulate(..., NoiseModel=nm) can use it.
+%DASIM.NOISEFROMRECORDING  Noise model measured from QUIET recordings; dasim.simulate(..., NoiseModel=nm) can use it.
 %
-%   nm = dasim.noiseFromRecording(out)                 out from dasim.importRecording (or dasim.process)
-%   nm = dasim.noiseFromRecording({out1, out2})        several quiet recordings of the same kind (cell array): pooled
+%   nm = dasim.noiseFromRecording(out)                         out from dasim.importRecording (or dasim.process)
+%   nm = dasim.noiseFromRecording({out1, out2, ...})           several quiet recordings (cell array)
+%   nm = dasim.noiseFromRecording(windows, Group=[1 1 2 2 3])  windows that belong together (same recording file) share a number
 %   rec = dasim.simulate(dev, ev, Seed=5, NoiseModel=nm)
 %
-%   WHAT IS MEASURED (per recording, band-passed to Band, default [8 0.4*fs] Hz; the mean of every channel removed)
-%     Level        median over channels of the rms in the band, in the units of the recording (nm.Units; "unknown" stays "unknown")
-%     Ratios       rms of every channel divided by Level: the empirical spread of noise level along the fibre (fixed noisy channels included)
-%     NoisyFraction, NoisyRatio   channels whose log-rms lies more than 3 robust sigmas (1.4826 MAD of log rms) above the median of log rms
-%                  [ASSUMED rule]; the fraction of them and their median ratio. Used by simulate.
-%     Freq, Shape  power spectrum of the dL signal (median over the channels that are not noisy), normalised to mean 1 over Freq: the SHAPE only
-%   WHAT simulate DOES WITH IT: a fraction NoisyFraction of the channels, chosen once (stream Seed+4, fixed for the whole recording), gets a noise
-%   amplitude NoisyRatio times larger; the receiver noise is coloured in time with sqrt(Shape) (total power unchanged). The ordinary spread of the level
-%   along the fibre is NOT copied from Ratios: the simulated fibre already makes it (fading of the backscatter); copying it would count it twice
-%   (first version, see validation/NOISE_MODEL_RESULTS.md). The absolute level is
-%   the device's own unless simulate(..., MatchLevel=true), which needs Units="m" and a known gauge equal to the device's (clear error otherwise).
+%   Everything is measured INSIDE each recording (each group of windows), band-passed to Band (default [8 0.4*fs] Hz), the mean of each channel removed:
+%     level     median over channels of the rms in the band: only used to compare channels of the SAME window; a louder recording is not "noisy"
+%     noisy     channels whose log-rms lies more than 3 robust sigmas (1.4826 MAD of log rms) above the median of log rms of their own window [ASSUMED rule]
+%     Fractions fraction of noisy channels, one per recording (group)        RecordingRatios  median rms of the noisy channels / level, one per recording
+%     Freq, Shape  spectrum shape: median over the not-noisy channels, normalised to mean 1 over Freq for each recording, then the median over recordings
+%     Level     median over recordings of the level (units of the recording); used only by simulate(MatchLevel=true)
+%   WHAT simulate DOES WITH IT: it draws ONE recording of the model (separate stream Seed+5) and takes its fraction and ratio: that fraction of the channels,
+%   chosen once (stream Seed+4, fixed for the whole simulated recording), gets a noise amplitude "ratio" times larger. The receiver noise is coloured in time
+%   with sqrt(Shape) (total power unchanged). The ordinary spread of the level along the fibre is NOT copied: the simulated fibre makes it itself (fading).
+%   The absolute level is the device's own unless simulate(..., MatchLevel=true) (needs Units="m" and a known gauge equal to the device's).
+%   Version history: validation/NOISE_MODEL_RESULTS.md (v1 copied the spread; v2 pooled the recordings before removing each one's level; this is v3).
 %
-%   WHAT IT CANNOT SEPARATE. The measured quantity is everything in a quiet recording: receiver noise, laser phase noise, wind, traffic far away, a
-%   person walking out of the labelled windows, interrogator drifts. They are one number per channel and one spectrum here. In particular:
-%   (1) unlabelled real activity inside the "quiet" recording is counted as noise (the model is then a little too loud and too spiky);
-%   (2) noise that is correlated between neighbouring channels or moves along the fibre is treated as independent per channel and stationary;
-%   (3) a channel that was noisy only during part of the recording looks like a milder noisy channel for all of it;
-%   (4) the spectrum is that of the signal after the device's own gauge and processing, so it is only valid for a simulated device with the
-%       same sampling rate, channel spacing and gauge (simulate checks sampling rate and spacing, and the gauge when it is known);
-%   (5) the absolute level is only transferable if the unit is known; with unknown units only the SHAPE along the fibre and in frequency is used;
-%   (6) recordings are pooled: if noisy channels exist in some recordings only, the pooled model puts them into every simulated recording (on Brno
-%       this made the detector scores of simulated windows 2 to 10 times larger than those of real quiet windows, see NOISE_MODEL_RESULTS.md).
+%   WHAT IT CANNOT SEPARATE. The measured quantity is everything in a quiet recording: receiver noise, laser phase noise, wind, far traffic, a person walking
+%   outside the labelled windows, interrogator drifts. In particular:
+%   (1) unlabelled real activity inside the "quiet" recording is counted as noise;
+%   (2) noise correlated between neighbouring channels or moving along the fibre is treated as independent per channel and stationary;
+%   (3) a channel noisy only during part of the recording looks mildly noisy all the time;
+%   (4) valid for the same sampling rate, channel spacing and gauge (simulate checks rate and spacing; AdaptNoise relaxes it for justified cases);
+%   (5) the absolute level is only transferable if the unit is known;
+%   (6) with few recordings the fractions per recording are few numbers: the model can only reproduce what those recordings showed.
 %
-%   nm.fs, nm.ChannelSpacing, nm.GaugeLength, nm.Units, nm.Band, nm.Level, nm.Ratios, nm.NoisyFraction, nm.NoisyRatio, nm.Freq, nm.Shape,
-%   nm.NumRecordings, nm.NumChannelsMeasured, nm.Duration, nm.Cannot (text of the list above)
+%   nm.fs, nm.ChannelSpacing, nm.GaugeLength, nm.Units, nm.Band, nm.Level, nm.Fractions, nm.RecordingRatios, nm.NoisyFraction (mean of Fractions),
+%   nm.NoisyRatio (median of the ratios of recordings that have noisy channels, NaN if none), nm.Freq, nm.Shape, nm.NumRecordings, nm.NumWindows,
+%   nm.NumChannelsMeasured, nm.Duration, nm.AntiAliased (true if the data were low-passed below their Nyquist frequency: the measured spectrum then has no energy
+%   near fs/2), nm.Cannot
 
 arguments
     rec
     opts.Band (1,2) double = [NaN NaN]
+    opts.Group double = []
 end
 if isstruct(rec), rec = {rec}; end
 if ~iscell(rec) || isempty(rec), error('dasim:noiseFromRecording:badInput', 'Give a recording (struct) or a cell array of recordings from dasim.importRecording.'); end
+nW = numel(rec);
+grp = opts.Group(:).';
+if isempty(grp), grp = 1:nW; end
+if numel(grp) ~= nW, error('dasim:noiseFromRecording:badGroup', 'Group needs one number per window (%d given, %d windows).', numel(grp), nW); end
 o1 = rec{1};
-for i = 1:numel(rec)
+for i = 1:nW
     o = rec{i};
     if ~(isstruct(o) && all(isfield(o, {'dL', 'z', 'fs'})))
         error('dasim:noiseFromRecording:badInput', 'Recording %d is not from dasim.importRecording or dasim.process.', i);
@@ -52,38 +58,49 @@ band = opts.Band;  if any(isnan(band)), band = [8 0.4 * fs]; end
 if band(1) >= band(2) || band(2) > fs/2
     error('dasim:noiseFromRecording:badBand', 'Band must be [low high] with low < high <= fs/2 = %g Hz.', fs/2);
 end
-units = "unknown";  gauge = "unknown";
-if isfield(o1, 'Units'), units = o1.Units; else, units = "m"; end        % a dasim.process output is in metres
+units = "m";  if isfield(o1, 'Units'), units = o1.Units; end            % a dasim.process output is in metres
+gauge = "unknown";
 if isfield(o1, 'GaugeLength'), gauge = o1.GaugeLength; elseif isfield(o1, 'dev') && isfield(o1.dev, 'GaugeLength'), gauge = o1.dev.GaugeLength; end
 
 nF = 64;  edges = linspace(0, fs/2, nF + 1);
-rmsAll = [];  P = [];  nT = 0;  dur = 0;
-for i = 1:numel(rec)
-    o = rec{i};
-    if isfield(o, 'Units') && o.Units ~= units, error('dasim:noiseFromRecording:mixed', 'Recordings are in different units.'); end
-    [r, f, psd] = dasim.internal.noiseStats(o.dL, fs, band);
-    rmsAll = [rmsAll; r];                                                  %#ok<AGROW>
-    pb = zeros(size(psd, 1), nF);
-    for b = 1:nF, pb(:, b) = mean(psd(:, f >= edges(b) & f < edges(b + 1) + (b == nF) * 1), 2); end
-    P = [P; pb];                                                           %#ok<AGROW>
-    nT = nT + size(o.dL, 2);  dur = dur + size(o.dL, 2) / fs;
+groups = unique(grp, 'stable');  nG = numel(groups);
+frac = zeros(1, nG);  ratio = ones(1, nG);  lev = zeros(1, nG);  shp = zeros(nG, nF);
+nCh = 0;  dur = 0;
+for g = 1:nG
+    idx = find(grp == groups(g));
+    nNoisy = 0;  nAll = 0;  rNoisy = [];  levs = [];  P = [];
+    for i = idx
+        o = rec{i};
+        if isfield(o, 'Units') && o.Units ~= units, error('dasim:noiseFromRecording:mixed', 'Recordings are in different units.'); end
+        [r, f, psd] = dasim.internal.noiseStats(o.dL, fs, band);
+        if any(~(r > 0)), error('dasim:noiseFromRecording:flat', 'A channel has zero noise: the recording is not usable (constant channel).'); end
+        l0 = median(r);  lr = log(r);  m = median(lr);  s = 1.4826 * median(abs(lr - m));
+        noisy = lr > m + 3 * s;
+        nNoisy = nNoisy + sum(noisy);  nAll = nAll + numel(r);  rNoisy = [rNoisy; r(noisy) / l0]; %#ok<AGROW>
+        levs(end+1) = l0; %#ok<AGROW>
+        pb = zeros(size(psd, 1), nF);
+        for b = 1:nF, pb(:, b) = mean(psd(:, f >= edges(b) & f < edges(b + 1) + (b == nF)), 2); end
+        P = [P; pb(~noisy, :)]; %#ok<AGROW>
+        nCh = nCh + numel(r);  dur = dur + size(o.dL, 2) / fs;
+    end
+    frac(g) = nNoisy / nAll;
+    if ~isempty(rNoisy), ratio(g) = median(rNoisy); end
+    lev(g) = median(levs);
+    sh = median(P, 1);  shp(g, :) = sh / mean(sh);
 end
-if any(~(rmsAll > 0)), error('dasim:noiseFromRecording:flat', 'A channel has zero noise: the recording is not usable (constant channel).'); end
-lr = log(rmsAll);  m = median(lr);  s = 1.4826 * median(abs(lr - m));
-noisy = lr > m + 3 * s;
-Level = median(rmsAll);
-ok = ~noisy;
-shape = median(P(ok, :), 1);
-shape = shape / mean(shape);
+shape = median(shp, 1);  shape = shape / mean(shape);
 
 nm.fs = fs;  nm.ChannelSpacing = sp;  nm.GaugeLength = gauge;  nm.Units = units;  nm.Band = band;
-nm.Level = Level;
-nm.Ratios = sort(rmsAll(:)' / Level);
-nm.NoisyFraction = mean(noisy);
-if any(noisy), nm.NoisyRatio = median(rmsAll(noisy)) / Level; else, nm.NoisyRatio = NaN; end
+nm.Level = median(lev);
+nm.Fractions = frac;  nm.RecordingRatios = ratio;
+nm.NoisyFraction = mean(frac);
+hasN = frac > 0;
+if any(hasN), nm.NoisyRatio = median(ratio(hasN)); else, nm.NoisyRatio = NaN; end
 nm.Freq = (edges(1:end-1) + edges(2:end)) / 2;
 nm.Shape = shape;
-nm.NumRecordings = numel(rec);  nm.NumChannelsMeasured = numel(rmsAll);  nm.Duration = dur;
+nm.NumRecordings = nG;  nm.NumWindows = nW;  nm.NumChannelsMeasured = nCh;  nm.Duration = dur;
+nm.AntiAliased = shape(end) < 0.05 * max(shape);
 nm.Cannot = ["unlabelled activity in the 'quiet' recording is counted as noise"; "noise correlated between channels or moving along the fibre is treated as independent and stationary"; ...
-             "a channel noisy only part of the time looks mildly noisy all the time"; "valid only for the same sampling rate, channel spacing and gauge"; "absolute level transferable only with known units"; "pooled noisy channels are put into every simulated recording"];
+             "a channel noisy only part of the time looks mildly noisy all the time"; "valid for the same sampling rate, channel spacing and gauge unless AdaptNoise is used"; ...
+             "absolute level transferable only with known units"; "only as many noisy-channel patterns as there are recordings"];
 end

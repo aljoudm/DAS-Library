@@ -44,3 +44,12 @@ so copying the spread counted it twice. Version 2 copies only the **fixed noisy 
 the robust rule in the help of `noiseFromRecording`) and the spectrum shape. This is a change of the design of the model, made after seeing split 1.
 Therefore version 2 is judged on **split 2** (swapped roles: the former held-out recordings estimate the model, the former estimate recordings are
 held out), and split 1 is shown too but marked as seen. The criteria of "Close" above are unchanged. The model has no tunable parameter.
+
+## Addendum 2 (version 3 of the model: per-recording noisy channels), written before the run
+Fault found by the user in version 2: the channel rms of all recordings was pooled before each recording's own level was removed, so an ordinary channel
+of a louder recording could count as "noisy". Version 3 finds the noisy channels inside each recording (window), keeps one fraction and one ratio per
+recording (windows of one recording file are grouped), and `simulate` draws one recording of the model per simulated run (stream Seed+5).
+Judgement, once: **leave-one-recording-out on the 13 dev recordings** (model from 12 recordings, tested on the windows of the 13th; 6 simulated windows per
+fold, seeds 2000, 2010, ...; the real windows of all folds and the simulated windows of all folds are pooled). Same metrics (1-3) and same "Close" limits as above.
+Both earlier splits were seen, so this is NOT an independent validation. If the detector scores are still too high this is reported and nothing more is tried
+(no further versions). The versions 1 and 2 numbers stay in the results file. The locked recordings are not read.

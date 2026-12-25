@@ -10,7 +10,7 @@ function rec = simulate(dev, events, opts)
 %       Seed      fibre (positions, then real, then imaginary reflection parts)
 %       Seed+1    events, ONE stream drawn in the order of the event list
 %       Seed+2    receiver noise (real parts, then imaginary parts)
-%       (Seed+3 is used by dasim.dataset for the window values, Seed+4 by NoisyChannels.) Neighbouring seeds therefore share streams:
+%       (Seed+3 is used by dasim.dataset for the window values, Seed+4 by NoisyChannels and NoiseModel, Seed+5 by NoiseModel.) Neighbouring seeds therefore share streams:
 %       use seeds at least 10 apart for independent runs (dasim.dataset does).
 %
 %   dev            from dasim.device         ev   one or several dasim.event structs (or [])
@@ -22,8 +22,8 @@ function rec = simulate(dev, events, opts)
 %   NoisyChannels  struct(Fraction=0.05, Boost=10) or [] (default, off). Fixed noisy channels, as in real recordings (fading points, bad
 %                  connectors): a fraction of the channels, chosen once from the Seed (a separate random stream Seed+4), get a receiver noise
 %                  amplitude Boost times larger for the whole recording. Values [ASSUMED], not fitted to any recording. Off = identical to before.
-%   NoiseModel     struct from dasim.noiseFromRecording (default [] = off; not together with NoisyChannels). A fraction nm.NoisyFraction of the channels (fixed for
-%                  the recording, stream Seed+4) gets a noise amplitude nm.NoisyRatio times larger, and the receiver noise is coloured in time by the measured spectrum shape. Needs dev.PulseRate and
+%   NoiseModel     struct from dasim.noiseFromRecording (default [] = off; not together with NoisyChannels). One recording of the model is drawn (stream Seed+5);
+%                  its fraction of the channels (fixed for the recording, stream Seed+4) gets its noise amplitude ratio times larger, and the receiver noise is coloured in time by the measured spectrum shape. Needs dev.PulseRate and
 %                  dev.ChannelSpacing equal to those of the model. MatchLevel=true (default false) also scales the noise so that its rms in the model's band
 %                  equals nm.Level (needs Units="m" and a known gauge equal to dev.GaugeLength, else a clear error).
 %   Verbose        true prints progress
@@ -84,7 +84,7 @@ end
 if ~isempty(opts.NoiseModel)
     nmod = opts.NoiseModel;
     if ~isempty(opts.NoisyChannels), error('dasim:simulate:noiseOptions', 'Give NoiseModel OR NoisyChannels, not both.'); end
-    if ~(isstruct(nmod) && all(isfield(nmod, {'fs', 'ChannelSpacing', 'Ratios', 'Freq', 'Shape', 'Level'})))
+    if ~(isstruct(nmod) && all(isfield(nmod, {'fs', 'ChannelSpacing', 'Fractions', 'RecordingRatios', 'Freq', 'Shape', 'Level'})))
         error('dasim:simulate:badNoiseModel', 'NoiseModel must come from dasim.noiseFromRecording.');
     end
     if abs(nmod.fs - dev.PulseRate) > 1e-6 * dev.PulseRate || abs(nmod.ChannelSpacing - dev.ChannelSpacing) > 1e-3 * dev.ChannelSpacing
@@ -186,7 +186,7 @@ for m = 1:Np
 end
 
 %% ---- receiver noise (coherent detection) ----
-noisyIdx = [];
+noisyIdx = [];  noiseModelUsed = [];
 if opts.Noise
     sNoise = RandStream('mt19937ar', 'Seed', opts.Seed + 2);
     nz = size(E, 1);
@@ -207,9 +207,12 @@ if opts.Noise
     if ~isempty(opts.NoiseModel)
         sN = RandStream('mt19937ar', 'Seed', opts.Seed + 4);
         nmod = opts.NoiseModel;
-        if nmod.NoisyFraction > 0 && nmod.NoisyRatio > 1                 % fixed noisy channels as measured (the simulated fibre makes the ordinary spread by itself, from fading)
-            noisyIdx = sort(randperm(sN, nz, max(1, round(nmod.NoisyFraction * nz))));
-            gain(noisyIdx) = single(nmod.NoisyRatio);
+        iRec = randi(RandStream('mt19937ar', 'Seed', opts.Seed + 5), numel(nmod.Fractions));      % one recording of the model per simulated recording (stream Seed+5)
+        fr = nmod.Fractions(iRec);  ra = nmod.RecordingRatios(iRec);
+        noiseModelUsed = struct('Recording', iRec, 'Fraction', fr, 'Ratio', ra);
+        if fr > 0 && ra > 1                                               % fixed noisy channels as measured in that recording (the simulated fibre makes the ordinary spread by itself, from fading)
+            noisyIdx = sort(randperm(sN, nz, max(1, round(fr * nz))));
+            gain(noisyIdx) = single(ra);
         end
         fgrid = (0:Np-1) * dev.PulseRate / Np;  fgrid = min(fgrid, dev.PulseRate - fgrid);
         H = sqrt(max(interp1(nmod.Freq, nmod.Shape, fgrid, 'linear', 'extrap'), 0));
@@ -220,6 +223,7 @@ if opts.Noise
 end
 
 rec.NoisyChannels = noisyIdx;
+rec.NoiseModelUsed = noiseModelUsed;
 rec.field = E;
 rec.z     = dev.Z;
 rec.t     = t;
