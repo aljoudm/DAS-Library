@@ -26,3 +26,6 @@ This is information, not a tuned result: a threshold from a robust quantile, a n
 Recordings used before: `dev` (36 event windows) and `locked` (19) roles as in README.md; the dev recordings fixed parameters of the simulator (walking ring frequency, speed ranges,
 moving-vehicle spectrum). The detector was never run on them before and no result of this study enters the simulator.
 Limits: another interrogator and site, unknown units and gauge, hand-drawn labels, a 10 m tolerance chosen beforehand, quiet windows are only "not labelled", few events per class, fence events last 0.3-0.5 s inside 8 s.
+
+
+Where the windows lie on the cable (added 2026-12-26, from detector_windows.csv): 57 of the 76 quiet windows start at channel 600 or beyond, but only 6 of the 55 event windows do. The threshold, the false-alarm rate and the AUC therefore compare quiet windows from one part of the cable with event windows from another part; the false-alarm rates are not rates at the places of the events. In the wrong-position events the same fixed channels win in several recordings (channel 53 in walking, walking2 and fence; channels 91-99 in running and fence; 304 in walking); 10 of the 11 walking events have the maximum in the wrong place.

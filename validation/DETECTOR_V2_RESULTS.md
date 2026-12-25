@@ -50,3 +50,6 @@ The 4/55 of the first study (`DETECTOR_RESULTS.md`) used another protocol (leave
 - Limits: 8 combinations were compared on 31 dev events (some selection effect); the locked recordings had been seen before; one interrogator, hand-drawn labels, a 10 m tolerance chosen beforehand; the robust rule is not exact for 5 %.
 
 Note (2026-12-25): the noisy-channel simulations in section 3 were run when the option used the random stream Seed+3; it now uses Seed+4 (Seed+3 belongs to the dataset metadata), so the chosen channels of a given seed differ. Those runs were not repeated; the large study (`LARGE_STUDY_RULES.md`) uses Seed+4.
+
+
+Where the windows lie on the cable (added 2026-12-26, from detector_windows.csv): 57 of the 76 quiet windows start at channel 600 or beyond, but only 6 of the 55 event windows do. The threshold, the false-alarm rate and the AUC therefore compare quiet windows from one part of the cable with event windows from another part; the false-alarm rates are not rates at the places of the events. In the wrong-position events the same fixed channels win in several recordings (channel 53 in walking, walking2 and fence; channels 91-99 in running and fence; 304 in walking); 10 of the 11 walking events have the maximum in the wrong place.
