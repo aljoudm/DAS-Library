@@ -33,3 +33,12 @@ These are marginal effects of random factors that may be correlated by chance; n
 Estimated from a small trial; blocks (device x group) run in separate MATLAB processes, each saving progress and resuming; if the estimate is above 6 hours the runs are reduced and the report says so.
 ## Limits
 Simulated data only; 400 m window; the noisy-channel values are assumed; "strength" is an amplitude factor, not a measured SNR; the distance acts only through the round-trip loss; group 3 differs in rate and spacing.
+
+## Addendum 1 (written before the fair re-analysis; no new event runs, no detector change)
+Fault found: the B+R robust threshold gave 8-17 % false alarms against the 5 % target, so B+R and default rates were not comparable.
+Re-analysis from the SAVED scores only (events: `scoreDefault`, `scoreB`; background: `bgCal` 60 and `bgTest` 40 runs per distance, device and group; nothing is simulated again):
+* the 100 background runs of every distance, device, group and detector are split in two halves by index: odd = SET half (50 runs), even = CHECK half (50 runs; seeds are different between halves, all spaced by 10);
+* BOTH detectors use the same rule: threshold = k-th smallest of the SET half, k = ceil((n+1)(1-0.05)) = 49 of 50, per distance (0..30 km), interpolated in log between distances as before. No robust rule for either;
+* false-alarm check: exceedances of the CHECK half (350 runs per device, group and detector), Wilson interval; target 5 %. If a cell is outside the interval of 5 % it is reported, not corrected;
+* then the detection rates of ALL event runs are recomputed with these thresholds (old tables kept side by side), with 95 % Wilson intervals; paired difference B+R minus default (same runs) with a McNemar-type exact interval is reported;
+* if the advantage of B+R disappears, that is the result.

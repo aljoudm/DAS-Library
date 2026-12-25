@@ -40,3 +40,16 @@ Strong events, clean: median 0.7 m, 95th percentile 5-7 m (strength above 0.4). 
 * The measured model comes from the Brno dev recordings only (13 recordings, no unit, no gauge); group 3 runs on a matching device (500 Hz, 1.02 m).
 * The simulator's strength has no absolute scale; only ratios between runs are meaningful. Nothing here was checked against real recorded events (the locked recordings were not read).
 * The tail of the position error is a property of "detected" noise peaks and depends on the threshold; the false-alarm rate is not repeated for the correct-detection counts.
+
+## Addendum 1: fair comparison of the two detectors (`monteCarloFair.m`; rules: `MONTE_CARLO_RULES.md` Addendum 1)
+No event run was simulated again; the saved scores were used. Both detectors got the same rule: 5 % quantile of the SET half (50 background runs per distance), checked on the other half (350 runs per device, group and detector; `results/monte_carlo_fair_falsealarms.csv`).
+**False alarms on the CHECK half: 1.1-6.6 % for both detectors** (target 5 %): cells above 5 % are device 1 group 2 (6.0 %) and group 3 (6.3-6.6 %), all inside the 95 % interval of 5 % (the lowest bound is 4.0 %); the other cells are at or below 5 % (lowest 1.1 % [0.4-2.9], device 3 group 3 both detectors; conservative, fewer false alarms than the target). The two detectors now have the same false-alarm rate to within the noise of the check, so their detection rates can be compared.
+Correct-detection rate over all runs, old (thresholds of the Monte Carlo: default 5 % quantile of 60 runs, B+R robust rule) and new (both quantile of 50), % with 95 % Wilson interval; difference = B+R minus default on the same event runs, with the exact interval from the discordant pairs (it does not include the uncertainty of the thresholds, which is the main source of uncertainty: use the two Wilson intervals instead):
+| group | default old | default new | B+R old | B+R new | difference new |
+|---|---|---|---|---|---|
+| all (10,002) | 18.7 | 17.5 [16.8-18.3] | 28.3 | 21.5 [20.7-22.3] | +4.0 [3.8 to 4.1] points |
+| clean | 37.4 | 36.2 [34.6-37.9] | 47.5 | 43.1 [41.4-44.8] | +6.8 |
+| assumed noisy channels | 5.9 | 5.4 [4.7-6.2] | 11.5 | 8.5 [7.6-9.5] | +3.1 |
+| measured noise model | 12.7 | 10.9 [9.9-12.0] | 25.8 | 13.0 [11.9-14.2] | +2.1 |
+**Result:** about half of the old advantage of B+R was the false-alarm excess (old +9.6 points, new +4.0). A smaller advantage remains in every group and the intervals of the two detectors do not overlap for all runs, the clean group and the noisy-channel group; in the measured-model group the intervals overlap (10.9 [9.9-12.0] against 13.0 [11.9-14.2]: they just touch). By strength (`monte_carlo_fair_rates.csv`): B+R is ahead at every strength from 0.054 up in the clean group (for example 0.15-0.40: 23.3 against 35.3; 0.40-1.1: 61.1 against 73.4); at the weakest strengths both are near 0 and at the strongest clean bin 93.8 against 98.3.
+The thresholds are interpolated between 7 distances and each rests on 50 runs per distance, so every rate above carries that threshold uncertainty; the same 100 background runs were used here as in the Monte Carlo (halves swapped to a new rule), so this is not a fully independent check either.
