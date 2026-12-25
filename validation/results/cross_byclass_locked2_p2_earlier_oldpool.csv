@@ -1,0 +1,5 @@
+role,mode,detector,class,events,correct,lo,hi,wrongPosition,missed,AUC
+locked,earlier,v0,all,0,0,0,0.793450685622763,0,0,NaN
+locked,earlier,B,all,0,0,0,0.793450685622763,0,0,NaN
+locked,earlier,v0+Base,all,0,0,0,0.793450685622763,0,0,NaN
+locked,earlier,B+Base,all,0,0,0,0.793450685622763,0,0,NaN

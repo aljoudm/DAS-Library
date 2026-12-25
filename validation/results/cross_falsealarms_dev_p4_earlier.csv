@@ -1,0 +1,5 @@
+role,mode,detector,quietKind,windows,falseAlarms,rate,lo,hi
+dev,earlier,B+Base,matched,156,9,0.0576923076923077,0.0306457421637955,0.105998774107764
+dev,earlier,B+Base,old,53,0,0,0,0.0675819885765419
+dev,earlier,Line+Base,matched,156,10,0.0641025641025641,0.0351885827447088,0.113968331841756
+dev,earlier,Line+Base,old,53,0,0,0,0.0675819885765419

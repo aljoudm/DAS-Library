@@ -1,0 +1,31 @@
+condition,eventType,detector,runs,correct,rate,lo,hi,wrongPosition,missed_or_p
+assumed noisy channels,walking,"B+Base",200,132,0.66,0.591884955268363,0.722084540290912,4,64
+assumed noisy channels,walking,"Line+Base",200,118,0.59,0.520764590336921,0.655843250915171,3,79
+assumed noisy channels,walking,"McNemar line vs B+Base: only line correct 0, only B+Base 14",200,NaN,NaN,NaN,NaN,NaN,0.0001220703125
+assumed noisy channels,running,"B+Base",200,167,0.835,0.777342184609405,0.880031446717827,0,33
+assumed noisy channels,running,"Line+Base",200,155,0.775,0.712258767643395,0.827376302849109,0,45
+assumed noisy channels,running,"McNemar line vs B+Base: only line correct 0, only B+Base 12",200,NaN,NaN,NaN,NaN,NaN,0.00048828125
+assumed noisy channels,vehicle,"B+Base",200,200,1,0.981154673622733,1,0,0
+assumed noisy channels,vehicle,"Line+Base",200,199,0.995,0.972226295602107,0.999116831284399,0,1
+assumed noisy channels,vehicle,"McNemar line vs B+Base: only line correct 0, only B+Base 1",200,NaN,NaN,NaN,NaN,NaN,1
+assumed noisy channels,sine (static),"B+Base",200,161,0.805,0.744559556253873,0.853944794655995,2,37
+assumed noisy channels,sine (static),"Line+Base",200,164,0.82,0.760885249712751,0.867053741405798,2,34
+assumed noisy channels,sine (static),"McNemar line vs B+Base: only line correct 3, only B+Base 0",200,NaN,NaN,NaN,NaN,NaN,0.25
+assumed noisy channels,all four types,"B+Base",800,660,0.825,0.797134083552032,0.849759646914279,6,134
+assumed noisy channels,all four types,"Line+Base",800,636,0.795,0.765646989102076,0.821533473936575,5,159
+assumed noisy channels,all four types,"McNemar line vs B+Base: only line correct 3, only B+Base 27",800,NaN,NaN,NaN,NaN,NaN,8.43033194541921e-06
+measured noise model,walking,"B+Base",200,191,0.955,0.91670329599818,0.976147456998507,1,8
+measured noise model,walking,"Line+Base",200,181,0.905,0.856398388351801,0.938336897282613,2,17
+measured noise model,walking,"McNemar line vs B+Base: only line correct 0, only B+Base 10",200,NaN,NaN,NaN,NaN,NaN,0.001953125
+measured noise model,running,"B+Base",200,198,0.99,0.964278238283823,0.997253341866456,1,1
+measured noise model,running,"Line+Base",200,196,0.98,0.949712913094173,0.992195573583651,0,4
+measured noise model,running,"McNemar line vs B+Base: only line correct 1, only B+Base 3",200,NaN,NaN,NaN,NaN,NaN,0.625
+measured noise model,vehicle,"B+Base",200,200,1,0.981154673622733,1,0,0
+measured noise model,vehicle,"Line+Base",200,200,1,0.981154673622733,1,0,0
+measured noise model,vehicle,"McNemar line vs B+Base: only line correct 0, only B+Base 0",200,NaN,NaN,NaN,NaN,NaN,1
+measured noise model,sine (static),"B+Base",200,198,0.99,0.964278238283823,0.997253341866456,0,2
+measured noise model,sine (static),"Line+Base",200,198,0.99,0.964278238283823,0.997253341866456,0,2
+measured noise model,sine (static),"McNemar line vs B+Base: only line correct 0, only B+Base 0",200,NaN,NaN,NaN,NaN,NaN,1
+measured noise model,all four types,"B+Base",800,787,0.98375,0.972397248033771,0.990479189237238,2,11
+measured noise model,all four types,"Line+Base",800,775,0.96875,0.954275072389737,0.978744731167442,2,23
+measured noise model,all four types,"McNemar line vs B+Base: only line correct 1, only B+Base 13",800,NaN,NaN,NaN,NaN,NaN,0.0018310546875
