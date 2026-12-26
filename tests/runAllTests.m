@@ -13,8 +13,9 @@ if opts.IncludeSlow
 end
 runner = matlab.unittest.TestRunner.withTextOutput('OutputDetail', matlab.unittest.Verbosity.Detailed);
 results = runner.run(suite);
-if any([results.Failed]) || any([results.Incomplete])
-    error('runAllTests:failed', '%d test(s) failed, %d incomplete.', nnz([results.Failed]), nnz([results.Incomplete]));
+% a test that errors is Failed and Incomplete; a test filtered by an assumption (for example: a toolbox is not installed here) is only Incomplete and is not a failure
+if any([results.Failed])
+    error('runAllTests:failed', '%d test(s) failed.', nnz([results.Failed]));
 end
-fprintf('\nAll %d tests passed.\n', numel(results));
+fprintf('\nAll %d tests passed (%d filtered by an assumption).\n', nnz([results.Passed]), nnz([results.Incomplete]));
 end

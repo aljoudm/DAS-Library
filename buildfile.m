@@ -6,7 +6,9 @@ function plan = buildfile
 %   buildtool package     release/DAS_Simulation_Toolbox.mltbx (contains toolbox/ only)
 import matlab.buildtool.tasks.*
 plan = buildplan(localfunctions);
-plan("check") = CodeIssuesTask("toolbox", Description="Static code analysis of the toolbox folder");
+if ~isempty(meta.class.fromName("matlab.buildtool.tasks.CodeIssuesTask"))      % CodeIssuesTask exists from R2023a
+    plan("check") = CodeIssuesTask("toolbox", Description="Static code analysis of the toolbox folder");
+end
 plan("test") = TestTask("tests", IncludeSubfolders=false, Description="Fast tests");
 plan("testSlow") = TestTask("tests", IncludeSubfolders=true, Description="All tests including the slow ones");
 plan.DefaultTasks = "test";
