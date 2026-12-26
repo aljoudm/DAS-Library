@@ -17,7 +17,7 @@ hit = dasim.detect(out);                                            % hit.positi
 dasim.plotWaterfall(out, hit)
 ```
 
-Positions are distances along the fibre in metres. The shortest first run is `toolbox/examples/ex00_start_here.m` (about 10 seconds); a complete script is `toolbox/examples/ex01_first_event.m`; `dasim.about()` lists the functions and where to start.
+Positions are distances along the fibre in metres. The shortest first run is the Live Script `toolbox/doc/GettingStarted.mlx` (about 10 seconds); a complete one is `toolbox/examples/FirstEvent.mlx`; `dasim.about()` lists the functions and where to start.
 
 ## Functions
 
@@ -121,7 +121,7 @@ X = double(out.dL);   if isfile("demo.h5"), delete("demo.h5"); end;   h5create("
 out = dasim.importRecording("demo.h5", Dataset="/data", SamplingRate=2000, ChannelSpacing=2);   % source line 2: a recording from a file (for a real one add Decimate=...)
 hit = dasim.detect(out);   dasim.plotWaterfall(out, hit)                    % identical for both
 ```
-`toolbox/examples/ex03_same_code_two_sources.m` runs this with a recording of the public Brno dataset (you download the file). Unit and gauge of that dataset are unknown and stay "unknown";
+The Live Script `toolbox/examples/LoadOwnRecording.mlx` shows this with a recording you load yourself. Unit and gauge of that dataset are unknown and stay "unknown";
 the detector score is a ratio and needs neither. `dasim.calibrateThreshold([], Background={out1, out2, ...}, FalseAlarmRate=0.1)` takes the threshold from quiet imported recordings.
 
 **Noise model.** `nm = dasim.noiseFromRecording(quietOut)` measures the spectrum shape and the fixed noisy channels (found inside each recording) of quiet recordings; `dasim.simulate(dev, ev, NoiseModel=nm)` uses them. Estimated from the Brno dev quiet windows
@@ -212,7 +212,7 @@ Both error if any test fails. From a shell: `matlab -batch "cd tests; runAllTest
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](../../license.txt).
 
 ## Large simulated study
 `validation/LARGE_STUDY_RULES.md` and `LARGE_STUDY_RESULTS.md`: 2400 event runs (8 event types, 3 devices, random positions, 5 strengths, noisy channels off and on) and 2400 background runs, default detector against B+R. Clean fibre: all events found within the device limit from Coupling 0.3 (B+R) or 1 (default); with the assumed noisy channels the rate falls to 37-58 % even at Coupling 1.

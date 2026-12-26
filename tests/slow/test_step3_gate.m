@@ -21,16 +21,13 @@ verifyGreaterThanOrEqual(tc, R.withinFraction, 0.95);
 verifyTrue(tc, R.scoresAboveBg, 'an event score is not above the highest background score');
 end
 
-function testExample01InCleanSession(tc)
-% a new MATLAB process, nothing loaded: the example must run and save its figure
+function testFirstEventInCleanSession(tc)
+% a new MATLAB process, nothing loaded: the first example (plain source of FirstEvent.mlx) must run
 assumeTrue(tc, isempty(getenv('GITHUB_ACTIONS')), 'a second MATLAB process has no licence on the hosted runners');
-png = fullfile(tempdir, 'ex01_first_event.png');
-if isfile(png), delete(png); end
+src = fullfile(tc.TestData.root, '..', 'buildUtilities', 'exampleSources', 'FirstEvent.m');
 exe = fullfile(matlabroot, 'bin', 'matlab');
-cmd = sprintf('"%s" -batch "cd(''%s''); ex01_first_event"', exe, fullfile(tc.TestData.root, 'examples'));
+cmd = sprintf('"%s" -batch "addpath(''%s''); set(0,''DefaultFigureVisible'',''off''); run(''%s'')"', exe, fullfile(tc.TestData.root, '..', 'toolbox'), src);
 [status, txt] = system(cmd);
 verifyEqual(tc, status, 0, txt);
-verifyTrue(tc, isfile(png), 'the example did not save its figure');
-info = dir(png);
-verifyGreaterThan(tc, info.bytes, 20e3);
+verifySubstring(tc, txt, 'detected');
 end

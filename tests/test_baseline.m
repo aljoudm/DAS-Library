@@ -125,6 +125,6 @@ for i = 1:size(info.Functions, 1)
 end
 verifyNotEmpty(tc, which('dasim.about'));
 txt = evalc('dasim.about()');
-verifySubstring(tc, txt, 'ex00_start_here');
+verifySubstring(tc, txt, 'GettingStarted');
 verifyEmpty(tc, evalc('x = dasim.about();'));
 end
