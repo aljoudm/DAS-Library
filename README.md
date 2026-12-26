@@ -10,7 +10,7 @@ The toolbox does not control or replace an interrogator: it simulates one, and i
 **What it does not do.** It is not a processing package for recorded data (see [Which tool should I use?](docs/explanations/which-tool.md)), does not read vendor file formats, has no position-resolved model of the ground, and its simulated events are model assumptions, not measurements.
 
 ## Install
-Download the repository (Code, Download ZIP, or `git clone`), open MATLAB in its folder and run `addpath("toolbox")`. Or build an installable package with `buildtool package` (needs R2023a or later) and double-click `release/DAS_Simulation_Toolbox.mltbx`. Base MATLAB only. The release on which the tests passed is listed in [docs/RELIABILITY.md](docs/RELIABILITY.md); no other release is promised.
+Download the repository (Code, Download ZIP, or `git clone`), open MATLAB in its folder and run `addpath("toolbox")`. Or build an installable package with `buildtool package` (needs R2023a or later) and double-click `release/DAS_Simulation_Toolbox.mltbx`. Base MATLAB only; R2022a or later (the tests pass on R2022a to the latest release on Linux, Windows and macOS, see [docs/RELIABILITY.md](docs/RELIABILITY.md)).
 
 ## Five-line example
 ```matlab

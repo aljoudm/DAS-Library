@@ -34,7 +34,7 @@
     </param.matlab.path>
     <param.java.path />
     <param.support.packages />
-    <param.release.start>R2026a</param.release.start>
+    <param.release.start>R2022a</param.release.start>
     <param.release.end>latest</param.release.end>
     <param.release.current.only>false</param.release.current.only>
     <param.compatiblity.windows>true</param.compatiblity.windows>

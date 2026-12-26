@@ -5,7 +5,7 @@ The toolbox was installed as `.mltbx` into a clean MATLAB path (`restoredefaultp
 | # | where | guess | change |
 |---|---|---|---|
 | 1 | README, Install | "double-click the .mltbx": there is no release to download | now: download the repository and `addpath("toolbox")`, or build the package (R2023a or later) |
-| 2 | README, Install | "Tested on R2026a": is that the only release? | now points to `docs/RELIABILITY.md`, which lists the releases that passed |
+| 2 | README, Install | "Tested on R2026a": is that the only release? | now: R2022a or later, with the table of releases in `docs/RELIABILITY.md` |
 | 3 | Tutorial 1, step 3 | the 100 Hz pulse-rate example printed nothing: what should one see? | the code prints the frequency at which the 100 Hz vibration appears |
 | 4 | Tutorial 1 | what is a `Seed`, and where are unknown words explained? | one sentence and a link to the glossary |
 | 5 | Tutorial 1 | which folder to be in for `addpath("toolbox")` | said in the first lines |
