@@ -22,7 +22,9 @@ if W <= L
     R.AmpLo = 1 - R.AmpTol;
     R.cAmp = double(abs(R.AmpRatio - 1) <= R.AmpTol);
     [~, ci] = max(max(abs(out.dL), [], 2));  Xc = abs(fft(double(out.dL(ci, :))));  [~, kmax] = max(Xc(2:floor(Np/2)));
-    R.cFreq = double(abs(kmax - nc) <= 1);
+    R.cFreqV1 = double(abs(kmax - nc) <= 1);
+    Xs = sum(abs(X(:, 2:floor(Np/2))), 1);  [~, ksum] = max(Xs);                       % summed spectrum of the middle channels (a single fading channel may carry harmonics)
+    R.cFreq = double(abs(ksum - nc) <= 1);
 else
     rec = dasim.simulate(dev, [], Duration=dur, Seed=seed + 3, Noise=false);          % section does not fit on the fibre: amplitude and frequency not tested
 end
@@ -37,6 +39,10 @@ if numel(idx) >= 50
     se = 5.57 / (sqrt(neff) * std(z(idx))) * 1000;
     R.PowSlope = slope;  R.PowExp = expct;  R.PowSE = se;
     tol = 4 * se + 0.02 * abs(expct);
+    R.cPowerV1 = double(abs(slope - expct) <= tol);
+    pos = P > 0;  R.ZeroChannels = sum(~pos);                                       % a channel that receives no light at all cannot enter a logarithm
+    pf = polyfit(z(idx(pos)), y(pos), 1);  slope = pf(1) * 1000;
+    R.PowSlope = slope;
     R.cPower = double(abs(slope - expct) <= tol);
     R.PowInformative = double(tol <= 0.5 * abs(expct));
 else
@@ -57,5 +63,12 @@ for i = 1:numel(tr)
 end
 R.PosLim = lim;
 R.EdgeZone = double(lim > max(G, Rz) + 0.5 * tr(1).Width + 2 * dz + 1e-9);
-R.cPos = double(R.PosErr <= lim);
+R.cPosV1 = double(R.PosErr <= lim);
+zoneEnd = 8 * dz + (Geff + Reff) / 2;                                              % channels that detect leaves out, plus what the event spreads
+pth = tr(1).Path(:);
+if all(min(pth, L - pth) < zoneEnd) && numel(tr) == 1
+    R.cPos = -1;                                                                   % the whole event is inside the channels that detect ignores: not applicable
+else
+    R.cPos = R.cPosV1;
+end
 end

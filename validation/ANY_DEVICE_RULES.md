@@ -70,3 +70,18 @@ Only a real error of the toolbox is corrected (wrong number without message, mis
 
 ## 6. Not tested (decided before the run)
 Real instruments; vendor file formats; frequency-dependent noise models; the dependence of the backscatter coefficient on wavelength (the toolbox warns that it is not updated); polarisation fading; non-uniform fibre (splices, connectors); recordings longer than 4 s or larger than 40e6 samples; the detectors of the validation studies (only the default `detect`); run time.
+
+## 7. Amendments before the second run (the first run used sections 1-6 unchanged)
+The first run showed five places where a check of this document, not the toolbox, was wrong. They are changed for the second run; the verdicts of the first rules are kept as columns `cFreqV1`, `cPosV1`, `cPowerV1` and `TooShort`, so that the second run can also be judged by the first rules (`adSummary`).
+1. **Pos**: not applicable when the whole event (every point of its path) lies within 8 dz + (G_eff + R_eff)/2 of an end. `dasim.detect` leaves 8 channels out at each end (documented), so an event there has no energy in the searched channels and the returned position is meaningless.
+2. **Freq**: the bin with the largest summed spectrum of the middle channels (a single channel in a fade carries harmonics: ID 131).
+3. **Power**: channels that receive exactly zero power are left out of the fit and counted (`ZeroChannels`); in the first run 26 fits gave NaN because of them. They occur when the resolution holds fewer than about 10 scatterers (the toolbox now warns, see 8).
+4. **Too short**: a recording with fewer than 17 channels after the gauge cannot be searched by `detect` (it stops with `dasim:detect:tooFewChannels`, a clear message): Pos, Plot and Eval are not applicable then; SnrW and SnrP are not applicable when fewer than 20 channels remain.
+5. Nothing else changes: ranges, seeds, limits and the 220 settings are the same.
+
+## 8. Corrections made between the runs (B5)
+Each has a test in `tests/test_anydevice.m` that failed on the toolbox of the first run. Warnings and errors only; no number of any result changes (fingerprint, section 5: `results/anydevice_fingerprint_after.csv` equals `..._before.csv` in all 30 calls).
+* `dasim.simulate` warns `dasim:simulate:phaseBeyondLimit` when the elongation over one gauge length of an event exceeds pi/k (before: silently wrong values).
+* `dasim.simulate` warns `dasim:simulate:aboveNyquist` when a tone of an event (sine frequency, ring, engine or sway frequency) is at or above half the pulse rate (before: aliased silently).
+* `dasim.device` warns `dasim:device:fewScatterers` when a resolution cell holds fewer than 10 scatterers (before: channels with zero light, silently); stops with `dasim:device:badValue` for a wavelength outside 0.4-2.5 micrometres and a group index of 1 or less (or above 2.5); warns `dasim:device:implausible` for attenuation above 1 dB/km, peak power above 10 W and a sampling rate above 10 GHz (these limits are assumptions, A).
+* Messages that did not say what to do now do (`fiberTooShort`, `gaugeTooShort`, `outsideFiber`, sine parameters); `simulate`, `plotWaterfall`, `comparePath` and `detect(Band=...)` stop with a `dasim:` message instead of a generic MATLAB one.

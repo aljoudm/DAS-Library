@@ -1,0 +1,21 @@
+Case,Input,Recovered,UserToldByWarningOrFlag,WarningId,SilentWrong
+"S1 elongation 0.3 x limit",1.01511007722695e-07,1.01386139953308e-07,0,,0
+"S1 elongation 0.9 x limit",3.04533023168086e-07,3.04465831491728e-07,0,,0
+"S1 elongation 1.1 x limit",3.7220702831655e-07,2.44952928258279e-08,0,,1
+"S1 elongation 1.5 x limit",5.07555038613477e-07,1.02351004358669e-07,0,,1
+"S1 elongation 3 x limit",1.01511007722695e-06,5.8444912759851e-08,0,,1
+"S1 elongation 10 x limit",3.38370025742318e-06,4.56574843737564e-08,0,,1
+"S2 vibration 300 Hz at 1000 Hz pulse rate",300,300,0,,0
+"S2 vibration 450 Hz at 1000 Hz pulse rate",450,450,0,,0
+"S2 vibration 550 Hz at 1000 Hz pulse rate",550,450,0,,1
+"S2 vibration 700 Hz at 1000 Hz pulse rate",700,300,0,,1
+"S2 vibration 900 Hz at 1000 Hz pulse rate",900,100,0,,1
+"S2 vibration 1100 Hz at 1000 Hz pulse rate",1100,100,0,,1
+"S2b digging (ring 120 Hz) at 150 Hz pulse rate",120,NaN,0,,1
+"S3 width 100 m, gauge 20 m",3e-08,7.11711244705838e-09,0,,1
+"S3 width 1 m, gauge 20 m",3e-08,3.00000012766808e-08,0,,0
+"S3 width 50 m, gauge 2 m",3e-08,1.95320052831761e-09,0,,1
+"S3 width 3 m, gauge 100 m",3e-08,3.00000029241625e-08,0,,0
+"S4 100 nm vibration at 3 Hz, band 8-200 Hz",200,247.25,1, detected=false,0
+"S4 100 nm vibration at 300 Hz, band 8-200 Hz",200,247.25,1, detected=false,0
+"S4 100 nm vibration at 450 Hz, band 8-200 Hz",200,247.25,1, detected=false,0

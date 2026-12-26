@@ -18,10 +18,13 @@ function fig = plotWaterfall(out, hit, opts)
 %   See also dasim.detect, dasim.process.
 
 arguments
-    out (1,1) struct
+    out
     hit = []
     opts.Truth = []
     opts.Visible (1,1) logical = true
+end
+if ~(isstruct(out) && isscalar(out) && all(isfield(out, {'dL', 'z', 't'})))
+    error('dasim:plotWaterfall:badInput', 'Input must be a recording: the output of dasim.process or dasim.importRecording. Run  out = dasim.process(rec)  first.');
 end
 if isempty(hit), hit = dasim.detect(out); end
 nm = 1e9;  ul = 'nm';  ul2 = 'nm^2';

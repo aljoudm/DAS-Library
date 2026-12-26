@@ -11,14 +11,18 @@ given = ~isnan(s.SNR);
 [rp, ~] = adCallCatch(@() adMakeDev(s, 2, 1));
 if rp.ok
     mP = adSnr(rp.out, seed);
+    if isfinite(mP.snr)
     R.SnrPDelta = mP.snr - m0.snr;  expP = 10 * log10(2);  if given, expP = 0; end
     R.cSnrP = double(abs(R.SnrPDelta - expP) <= 4.34 * 4 * sqrt(2 / (m0.K * m0.Np)) + 0.1);
+    end
 end
 [rw, ~] = adCallCatch(@() adMakeDev(s, 1, 2));
 if rw.ok
     mW = adSnr(rw.out, seed);
     R.SnrWDelta = mW.snr - m0.snr;  expW = 20 * log10(2);  if given, expW = 0; end
-    R.cSnrW = double(abs(R.SnrWDelta - expW) <= 4.34 * 4 * sqrt(2 / min(m0.Keff, mW.Keff)) + 0.1);
+    if isfinite(mW.snr)
+        R.cSnrW = double(abs(R.SnrWDelta - expW) <= 4.34 * 4 * sqrt(2 / min(m0.Keff, mW.Keff)) + 0.1);
+    end
 end
 end
 

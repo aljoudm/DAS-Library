@@ -92,6 +92,13 @@ for k = setdiff(dasim.internal.profileKeys(), {'SNR', 'BackscatterCoefficient', 
     end
 end
 
+% impossible values of physical quantities (usually a wrong unit): stop with the correction
+if v.Wavelength < 0.4e-6 || v.Wavelength > 2.5e-6
+    error('dasim:device:badValue', 'Wavelength %.4g m is not the wavelength of light in a fibre (0.4 to 2.5 micrometres). Give it in metres, for example Wavelength=1550e-9.', v.Wavelength);
+end
+if v.GroupIndex <= 1 || v.GroupIndex > 2.5
+    error('dasim:device:badValue', 'GroupIndex %.4g is impossible: light in glass is slower than in vacuum, so the index is above 1 (about 1.45-1.47 for silica fibre). Check the value and its unit.', v.GroupIndex);
+end
 if ~isempty(prof.referenceWavelength) && abs(v.Wavelength - prof.referenceWavelength) > 1e-9 * prof.referenceWavelength
     warning('dasim:device:wavelengthNotUpdated', ...
         ['Wavelength %.6g nm differs from %.6g nm, where GroupIndex and BackscatterCoefficient of profile "%s" hold. ' ...
@@ -129,17 +136,30 @@ G  = round(v.GaugeLength / dz_adc);                 % gauge length in samples
 Nw = round(dz_res / dz_adc);                        % averaging window = one pulse [samples]
 Nz = floor(L / dz_adc);                             % samples per trace
 if G < 1
-    error('dasim:device:gaugeTooShort', 'GaugeLength %.4g m is shorter than one channel spacing (%.4g m).', ...
-        v.GaugeLength, dz_adc);
+    error('dasim:device:gaugeTooShort', 'GaugeLength %.4g m is shorter than one channel spacing (%.4g m). Use a gauge length of at least %.4g m, or a finer ChannelSpacing.', ...
+        v.GaugeLength, dz_adc, dz_adc);
 end
 if Nz <= G + Nw
-    error('dasim:device:fiberTooShort', 'FiberLength %.4g m is too short for gauge %.4g m and resolution %.4g m (only %d samples).', ...
+    error('dasim:device:fiberTooShort', 'FiberLength %.4g m is too short for gauge %.4g m and resolution %.4g m (only %d samples). Lengthen the fibre, or shorten GaugeLength and Resolution; check that the lengths are in metres.', ...
         L, v.GaugeLength, dz_res, Nz);
 end
 if ~any(strcmpi(v.PulseShape, {'rect', 'gauss'}))
     error('dasim:device:badValue', 'PulseShape must be "rect" or "gauss" (got "%s").', v.PulseShape);
 end
 
+if v.Attenuation > 1
+    warning('dasim:device:implausible', 'Attenuation %.4g dB/km is far above that of single-mode fibre (0.17-0.35 dB/km at 1550 nm); the unit is dB per km, not dB per m. Check the value.', v.Attenuation);
+end
+if v.PeakPower > 10
+    warning('dasim:device:implausible', 'PeakPower %.4g W is far above what a fibre carries in a pulse (the instruments in the literature use well below 10 W; nonlinear effects set in). The unit is W, not mW. Check the value.', v.PeakPower);
+end
+if fs > 10e9
+    warning('dasim:device:implausible', 'ChannelSpacing %.4g m means a sampling rate of %.3g GHz, above what a digitiser reaches. Check the unit: ChannelSpacing is in metres.', dz_adc, fs/1e9);
+end
+if v.ScatterersPerMetre * dz_res < 10
+    warning('dasim:device:fewScatterers', ['A resolution of %.4g m holds only %.1f scatterers (ScatterersPerMetre = %g): the speckle statistics of the simulation are then not those of a real fibre, ' ...
+        'and some channels receive no light at all (their elongation is returned as zero). Use a resolution of at least %.3g m, or raise ScatterersPerMetre.'], dz_res, v.ScatterersPerMetre * dz_res, v.ScatterersPerMetre, 10 / v.ScatterersPerMetre);
+end
 alpha_dB = v.Attenuation;
 alpha    = alpha_dB / (10*log10(exp(1))) / 1e3;     % power attenuation [1/m]
 R_bs     = v.BackscatterCoefficient;

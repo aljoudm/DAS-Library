@@ -56,7 +56,7 @@ function rec = simulate(dev, events, opts)
 %   See also dasim.process, dasim.event, dasim.device, dasim.noiseFromRecording.
 
 arguments
-    dev (1,1) struct
+    dev
     events = []
     opts.Duration = []
     opts.Seed = 1
@@ -73,8 +73,8 @@ arguments
 end
 
 %% ---- checks ----
-if ~all(isfield(dev, {'NumChannels', 'Oversampling', 'NoisePower', 'StrainPhaseFactor', 'DefaultDuration'}))
-    error('dasim:simulate:badDevice', 'First input must be a device from dasim.device.');
+if ~(isstruct(dev) && isscalar(dev) && all(isfield(dev, {'NumChannels', 'Oversampling', 'NoisePower', 'StrainPhaseFactor', 'DefaultDuration'})))
+    error('dasim:simulate:badDevice', 'First input must be a device from dasim.device. Make one with  dev = dasim.device("generic")  and pass dev.');
 end
 if isempty(opts.Duration), opts.Duration = dev.DefaultDuration; end
 if ~(isnumeric(opts.Duration) && isscalar(opts.Duration) && isfinite(opts.Duration) && opts.Duration > 0)
@@ -208,6 +208,21 @@ for i = 1:numel(events)
 end
 ramp  = [rampS{:}];
 phi_t = vertcat(phiS{:});
+
+% two ways in which the recovered numbers would be wrong without any message: a phase change beyond +-pi (the phase wraps), and a vibration above half the pulse rate (it is aliased)
+maxDL = pi / dev.StrainPhaseFactor;  Geff = dev.GaugeSamples * dev.ChannelSpacing;
+for i = 1:numel(events)
+    gaugeDL = max(abs(truth(i).dL)) * min(1, Geff / truth(i).Width);     % elongation over one gauge length at the strongest moment
+    if gaugeDL > maxDL
+        warning('dasim:simulate:phaseBeyondLimit', ['Event "%s": the elongation over one gauge length reaches about %.3g nm, above the limit of %.3g nm (a phase change of pi): ' ...
+            'dasim.process returns wrapped, wrong values for it. Lower Coupling or Amplitude, or (for a wide event) use a shorter GaugeLength.'], truth(i).Type, gaugeDL * 1e9, maxDL * 1e9);
+    end
+    fq = eventTones(events(i));
+    if any(fq >= dev.PulseRate / 2)
+        warning('dasim:simulate:aboveNyquist', ['Event "%s" has a vibration at %.4g Hz, but a pulse rate of %.4g Hz shows frequencies only up to %.4g Hz: it is aliased and appears at a wrong frequency. ' ...
+            'Raise PulseRate (the limit for this fibre is %.4g Hz) or lower the frequency.'], truth(i).Type, max(fq), dev.PulseRate, dev.PulseRate / 2, dev.PulseRateMax);
+    end
+end
 p = dasim.internal.pulseShape(dev);
 
 %% ---- waterfall: one trace per pulse ----
@@ -303,4 +318,20 @@ end
 
 function r = ternary(c, a, b)
 if c, r = a; else, r = b; end
+end
+
+function f = eventTones(e)
+% frequencies [Hz] of the tones of an event: the sine frequency, and the ring, engine and sway frequencies of the typed events
+f = [];
+if strcmp(char(e.Type), 'sine'), f = e.Frequency; end
+if ~ismember(string(e.Type), ["walking" "running" "digging" "climbing" "vehicle" "vehicle_static" "animal"]), return, end
+q = dasim.internal.eventParams(e.Type).Default;
+if isfield(e, 'Params') && isstruct(e.Params)
+    for n = fieldnames(e.Params).'
+        q.(n{1}) = e.Params.(n{1});
+    end
+end
+for n = ["RingFrequency" "EngineFrequency" "SwayFrequency"]
+    if isfield(q, n), f(end+1) = q.(n); end %#ok<AGROW>
+end
 end

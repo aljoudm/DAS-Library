@@ -73,7 +73,7 @@ function hit = detect(out, opts)
 
 arguments
     out (1,1) struct
-    opts.Band (1,2) double {mustBePositive} = [8 200]
+    opts.Band = [8 200]
     opts.EdgeChannels (1,1) double {mustBeNonnegative, mustBeInteger} = 8
     opts.Smooth (1,1) double {mustBePositive, mustBeInteger} = 5
     opts.Threshold double = []
@@ -98,6 +98,9 @@ if ~all(isfield(out, {'dL', 'z', 'fs'}))
 end
 if ~all(isfinite(out.dL), 'all')
     error('dasim:detect:nonFinite', 'The recording contains %d NaN or Inf values (first at channel %d, sample %d). Remove or repair them first (for example by cutting that part out); the detector does not guess.', nnz(~isfinite(out.dL)), find(any(~isfinite(out.dL), 2), 1), find(any(~isfinite(out.dL), 1), 1));
+end
+if ~(isnumeric(opts.Band) && isequal(size(opts.Band), [1 2]) && all(isfinite(opts.Band)) && all(opts.Band > 0))
+    error('dasim:detect:badBand', 'Band must be two positive numbers [low high] in Hz, for example Band=[8 200].');
 end
 if opts.Band(1) >= opts.Band(2)
     error('dasim:detect:badBand', 'Band must be [low high] in Hz with low < high; got [%g %g]. Example: Band=[8 200].', opts.Band(1), opts.Band(2));

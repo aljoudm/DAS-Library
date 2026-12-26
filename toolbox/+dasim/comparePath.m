@@ -25,8 +25,14 @@ function r = comparePath(hit, truth)
 %   See also dasim.detect, dasim.evaluate.
 
 arguments
-    hit (1,1) struct
-    truth (1,1) struct
+    hit
+    truth
+end
+if ~(isstruct(hit) && isscalar(hit) && isfield(hit, 'position'))
+    error('dasim:comparePath:badInput', 'First input must be the result of dasim.detect (a struct with the field position). Run  hit = dasim.detect(out)  first.');
+end
+if ~(isstruct(truth) && isscalar(truth) && all(isfield(truth, {'Width', 'Path', 'OnFiber', 'dL', 'Position'})))
+    error('dasim:comparePath:badInput', 'Second input must be one entry of rec.truth from dasim.simulate, for example  dasim.comparePath(hit, rec.truth(1)).');
 end
 w = truth.Width / 2;
 p = truth.Path(truth.OnFiber);

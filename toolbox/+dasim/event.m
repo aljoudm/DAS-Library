@@ -117,7 +117,7 @@ if type == "sine"
     if ~isempty(opts.Frequency), freq = opts.Frequency; end
     if ~isempty(opts.Amplitude), amp  = opts.Amplitude; end
     if ~isNum(freq) || freq <= 0 || ~isNum(amp)
-        error('dasim:event:badValue', 'Frequency must be positive and Amplitude one finite number.');
+        error('dasim:event:badValue', 'Frequency must be one positive number in Hz and Amplitude one finite number in metres (for example Frequency=100, Amplitude=30e-9).');
     end
 elseif ~isempty(opts.Frequency) || ~isempty(opts.Amplitude)
     error('dasim:event:badValue', 'Frequency and Amplitude apply to type "sine" only.');

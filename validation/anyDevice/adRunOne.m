@@ -7,6 +7,10 @@ na = NaN;
 for f = ["Size" "Axes" "Finite" "Seed" "Amp" "Freq" "Pos" "Power" "NoisePow" "SnrP" "SnrW" "SnrLevel" "Save" "Dascore" "Plot" "Quiet" "Eval"]
     R.("c" + f) = -1;                                      % -1 not run / not applicable, 1 passed, 0 failed
 end
+for f = ["FreqV1" "PosV1" "PowerV1"]
+    R.("c" + f) = -1;                                      % verdicts under the rules of the first run (amended rules: see ANY_DEVICE_RULES.md, section 7)
+end
+R.TooShort = 0;  R.ZeroChannels = NaN;
 for f = ["AmpRatio" "AmpTol" "AmpLo" "PosErr" "PosLim" "PowSlope" "PowExp" "PowSE" "SnrMeas" "SnrExp" "SnrPDelta" "SnrWDelta" "NoisePowRatio" "FoundNoisy" "ClearNoisy" "ClearWrong" "ClearRatio" "EdgeZone"]
     R.(f) = na;
 end
@@ -76,8 +80,11 @@ clear rec2 rec3 out2
 
 %% detection on the noisy recording (information; "clear" events must be at the right position)
 hit = [];
-[rd, ~] = adCallCatch(@() dasim.detect(out, Band=band));
-if rd.ok, hit = rd.out; else, R.Status = "failed"; R.Fail = "detect: " + rd.id + ": " + rd.msg; end
+R.TooShort = double(size(out.dL, 1) < 17);                  % detect leaves out 8 channels at each end: it needs 17 (dasim:detect:tooFewChannels)
+if R.TooShort == 0
+    [rd, ~] = adCallCatch(@() dasim.detect(out, Band=band));
+    if rd.ok, hit = rd.out; else, R.Status = "failed"; R.Fail = "detect: " + rd.id + ": " + rd.msg; end
+end
 tr = rec.truth;
 if ~isempty(hit)
     [R.FoundNoisy, R.ClearRatio, R.ClearNoisy, R.ClearWrong] = adNoisyEvent(hit, tr, dev, out.z);
@@ -86,11 +93,11 @@ end
 
 %% plot, checkQuiet, evaluate
 R.cPlot = 0;
-try
+if R.TooShort, R.cPlot = -1; else, try
     fg = dasim.plotWaterfall(out, hit, Truth=tr, Visible=false);  close(fg);  R.cPlot = 1;
 catch e
     R.Fail = strtrim(R.Fail + " plotWaterfall: " + string(e.message));
-end
+end, end
 R.cQuiet = 0;
 try
     q = dasim.checkQuiet({out}, Warn=false);  R.cQuiet = double(isstruct(q) && isfield(q, 'Problems'));
@@ -98,12 +105,12 @@ catch e
     R.Fail = strtrim(R.Fail + " checkQuiet: " + string(e.identifier) + " " + string(e.message));
 end
 R.cEval = 0;
-try
+if R.TooShort, R.cEval = -1; else, try
     ee = dasim.evaluate(@(o) dasim.detect(o, Band=band), {out}, {tr(1)}, Threshold=1);
     R.cEval = double(isstruct(ee) && isfield(ee, 'FoundRate'));
 catch e
     R.Fail = strtrim(R.Fail + " evaluate: " + string(e.identifier) + " " + string(e.message));
-end
+end, end
 
 %% DASCore export and own-format read-back
 R = adSaveChecks(R, s, dev, rec, out, ev, dur, seed);
