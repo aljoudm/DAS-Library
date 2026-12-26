@@ -95,7 +95,9 @@ for i = 1:n
     else
         cls = "SILENT";  msg = "";  id = "";
     end
-    rows(i, :) = {i, C{i, 1}, C{i, 2}, cls, id + " | " + replace(msg, newline, " ")};
+    msg = replace(replace(msg, newline, " "), string(fileparts(which('dasim.version'))), "<toolbox>\+dasim");      % no local path in the file
+    msg = regexprep(msg, '[A-Za-z]:[^ ]*profiles', '<toolbox>\\profiles');
+    rows(i, :) = {i, C{i, 1}, C{i, 2}, cls, id + " | " + msg};
 end
 T = cell2table(rows, 'VariableNames', {'Case', 'Description', 'Kind', 'Outcome', 'IdAndMessage'});
 if nargin > 0, writetable(T, resultCsv); end

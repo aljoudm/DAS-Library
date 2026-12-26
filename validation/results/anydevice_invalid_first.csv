@@ -25,7 +25,7 @@ Case,Description,Kind,Outcome,IdAndMessage
 24,"FiberLength as a vector",type,STOP (dasim),"dasim:device:badValue | FiberLength must be one finite real number (not NaN, Inf, complex or a vector); check the value given for FiberLength."
 25,"FiberLength NaN",type,STOP (dasim),"dasim:device:badValue | FiberLength must be one finite real number (not NaN, Inf, complex or a vector); check the value given for FiberLength."
 26,"PulseWidth and Resolution both given",contradiction,STOP (dasim),"dasim:device:orPair | Give PulseWidth OR Resolution, not both (they determine each other)."
-27,"unknown profile name",type,STOP (dasim),"dasim:device:unknownProfile | Profile ""nosuchdevice"" not found (looked for C:\Users\aljou\OneDrive\Desktop\DAS Library\toolbox\profiles\nosuchdevice.json). Use ""generic"" or the path of a .json profile."
+27,"unknown profile name",type,STOP (dasim),"dasim:device:unknownProfile | Profile ""nosuchdevice"" not found (looked for <toolbox>\profiles\nosuchdevice.json). Use ""generic"" or the path of a .json profile."
 28,"event type misspelt",type,STOP (dasim),"dasim:event:unknownType | Unknown event type ""walkin"". Use one of: sine, walking, digging, vehicle, running, climbing, animal, background, custom, vehicle_static."
 29,"event Position negative",sign,STOP (dasim),"dasim:event:outsideFiber | Event ""walking"" at -20 m (section 5 m wide) lies outside the fibre (0 to 500 m)."
 30,"event Position 5000 on a 500 m fibre",impossible,STOP (dasim),"dasim:event:outsideFiber | Event ""walking"" at 5000 m (section 5 m wide) lies outside the fibre (0 to 500 m)."
