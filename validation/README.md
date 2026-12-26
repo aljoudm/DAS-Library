@@ -1,6 +1,6 @@
 # validation: simulated event waveforms against real recordings
 
-Not part of the library (`+dasim`); nothing here is needed to use it.
+Not part of the toolbox (`+dasim`); nothing here is needed to use it.
 
 **Data:** public Brno DAS dataset. Tomasov, Zaviska, Dejdar, Klicnik, Horvath, Munster (2025), *Comprehensive Dataset for Event Classification
 Using Distributed Acoustic Sensing (DAS) Systems*, Scientific Data, doi 10.1038/s41597-025-05088-4; data doi 10.6084/m9.figshare.27004732, licence CC BY.

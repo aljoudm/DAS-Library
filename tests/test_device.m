@@ -220,7 +220,7 @@ d = dasim.device(f, FiberLength=2000, PulseRate=2000);
 verifyEqual(tc, d.Resolution, 10, 'RelTol', 1e-12);
 end
 
-%% ---------------------------------------------------------------- library rules
+%% ---------------------------------------------------------------- toolbox rules
 function testSilentAndNoGlobalSideEffects(tc)
 s0 = rng;
 out = evalc('d = dasim.device("generic", FiberLength=2000, PulseRate=2000);');  %#ok<NASGU>
@@ -244,7 +244,7 @@ files = dir(fullfile(tc.TestData.root, '+dasim', '**', '*.m'));
 paths = fullfile({files.folder}, {files.name});
 [~, prods] = matlab.codetools.requiredFilesAndProducts(paths);
 names = string({prods.Name});
-verifyEmpty(tc, names(names ~= "MATLAB"), 'library uses a toolbox: ' + strjoin(names, ", "));
+verifyEmpty(tc, names(names ~= "MATLAB"), 'toolbox uses a MATLAB toolbox: ' + strjoin(names, ", "));
 % forbidden calls (text scan, also catches calls in code paths that were not executed)
 banned = ["clc", "clear", "close all", "parfor", "butter", "filtfilt", "prctile", "decimate"];
 for i = 1:numel(paths)

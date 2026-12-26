@@ -1,6 +1,6 @@
 function prof = loadProfile(profile)
 %LOADPROFILE  Read and check a device profile (JSON).
-%   prof = dasim.internal.loadProfile("generic")        profile in the library's profiles folder
+%   prof = dasim.internal.loadProfile("generic")        profile in the toolbox's profiles folder
 %   prof = dasim.internal.loadProfile("path/my.json")   any profile file
 %
 %   prof.name, prof.value.<Key>, prof.tag.<Key>, prof.unit.<Key>, prof.note.<Key>.

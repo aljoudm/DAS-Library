@@ -1,10 +1,10 @@
 function varargout = about()
-%DASIM.ABOUT  Version, the functions of the library with one line each, and where to start.
+%DASIM.ABOUT  Version, the functions of the toolbox with one line each, and where to start.
 %
 %   dasim.about()            prints the overview
 %   info = dasim.about()     returns it as a struct (Version, Functions, Start) and prints nothing
 %
-%   The library simulates a phase-sensitive OTDR (DAS) recording of intrusion events and reads real recordings; it does not control or replace an
+%   The toolbox simulates a phase-sensitive OTDR (DAS) recording of intrusion events and reads real recordings; it does not control or replace an
 %   interrogator. Base MATLAB only.
 %
 %   Example
@@ -28,8 +28,11 @@ F = [ ...
  "noiseFromRecording" "the noise of a real quiet recording as a model that simulate can use"
  "evaluate"           "how well a detector (yours or a built-in one) finds labelled events: detection rate, position error, chance level"
  "checkQuiet"         "warns when recordings called quiet are not quiet (loud channels, repeated activity, edge effect)"
+ "version"            "the version of the toolbox (stored in every saved result)"
+ "reproduce"          "repeats a simulated recording from the information stored in it"
  "about"              "this overview"];
-info.Version = "0.1 (development)";
+info.Version = dasim.version();
+
 info.Functions = F;
 info.Start = ["examples/ex00_start_here.m: the shortest first run (about 10 seconds)", ...
               "examples/ex01_first_event.m, ex02_dataset.m, ex03_same_code_two_sources.m", ...

@@ -3,7 +3,7 @@ function [nm, info] = noiseModelD(root)
 %   Weighting: each RECORDING is one group and counts once (its noisy fraction and ratio, its normalised spectrum shape and its level are measured inside the recording and then the median
 %   over recordings is taken); a recording with more windows does not count more. Windows of a recording with hidden activity are dropped; a recording with no window left drops out.
 %   Same 61 dev quiet windows as the old model A (crossSetup, role dev, kind quiet), nothing from the locked recordings.
-arguments, root (1,1) string = "C:/data/das_brno", end
+arguments, root (1,1) string = string(getenv("DASIM_BRNO_DIR")), end
 C = crossSetup(root);  M = C.M;  H = load(fullfile(tempdir, 'cross_baseline2', 'hidden_masks.mat'));  R0 = C.rec;  W = C.W;
 hid = false(height(M), 1);
 for i = 1:height(M)

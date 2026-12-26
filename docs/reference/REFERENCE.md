@@ -1,10 +1,10 @@
 # DAS Simulation Toolbox: reference
 
-MATLAB library that simulates phase-sensitive OTDR (distributed acoustic sensing, DAS) recordings of
+MATLAB toolbox that simulates phase-sensitive OTDR (distributed acoustic sensing, DAS) recordings of
 intrusion events, finds the events, and exports labelled data. Namespace: `+dasim`.
 Base MATLAB only (no toolboxes). Version 0.1.
 
-The library does not control or replace an interrogator: it simulates one, and it reads recordings that an interrogator has made.
+The toolbox does not control or replace an interrogator: it simulates one, and it reads recordings that an interrogator has made.
 
 ## Short example
 
@@ -201,6 +201,7 @@ Two gates are reported separately: the static gate (180 runs, `tests/slow/runGat
 One command runs everything (several minutes):
 
 ```matlab
+% not run (runs the whole test suite)
 cd tests
 runAllTests(IncludeSlow=true)    % fast tests (about 1 minute) + slow tests: position study, gate, calibration study, peak-frequency check, example
 runAllTests                      % fast tests only

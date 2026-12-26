@@ -50,6 +50,11 @@ function hit = detect(out, opts)
 %     Persist=n           with Evidence="ratio": mean of Z over n neighbouring blocks before the maximum (neighbouring blocks must agree); default 1 = off
 %     MirrorSum=s         with Evidence="ratio", for cables that return along their own route: Z(c) and Z(s - c) are added (divided by sqrt 2). Most cables have no
 %                         second copy: leave empty. (validation/MIRROR_RESULTS.md)
+%     Alarms=true         (needs BlockSeconds) return a list of several alarms instead of one answer: a struct array (column) with position [m], score, time [s], channel, Block, BlockRange, rank,
+%                         strongest first; empty if none. Score Z = log(E / local median of E over +-LocalWindow of the same block), smoothed over Smooth channels. Threshold (one number on Z)
+%                         keeps the alarms above it, without Threshold the MaxAlarms strongest are returned. On the Brno recordings the first three alarms found 0.61 of the events within 10 m
+%                         against 0.31 for random alarms (validation/MULTI_ALARM_RESULTS.md); one cable, recordings seen during development.
+%     LocalWindow=w       (50 m) half-width of the local median for Alarms.   MinSeparation=d (10 m) minimum distance of two alarms.   MaxAlarms=n (5).
 %     Threshold may be a vector: one threshold per equal zone of the cable (the zone of the maximum decides).  None of this is a default; on the final
 %                         recordings of validation/FINAL_RESULTS.md the ratio evidence did not find more events than the classic score.
 %   hit.Block (best block, only with BlockSeconds)
@@ -90,6 +95,9 @@ if opts.Normalize && opts.BlockSeconds == 0
 end
 if ~all(isfield(out, {'dL', 'z', 'fs'}))
     error('dasim:detect:badInput', 'Input must be a recording: the output of dasim.process or dasim.importRecording (a struct with dL, z and fs). Run  out = dasim.process(rec)  first.');
+end
+if ~all(isfinite(out.dL), 'all')
+    error('dasim:detect:nonFinite', 'The recording contains %d NaN or Inf values (first at channel %d, sample %d). Remove or repair them first (for example by cutting that part out); the detector does not guess.', nnz(~isfinite(out.dL)), find(any(~isfinite(out.dL), 2), 1), find(any(~isfinite(out.dL), 1), 1));
 end
 if opts.Band(1) >= opts.Band(2)
     error('dasim:detect:badBand', 'Band must be [low high] in Hz with low < high; got [%g %g]. Example: Band=[8 200].', opts.Band(1), opts.Band(2));

@@ -10,3 +10,4 @@ data/*
 paper_pack/
 release/
 *.mltbx
+build/

@@ -1,7 +1,7 @@
 function Z = finalZone(root)
 %FINALZONE  Same-zone comparison of the final test (Part 2.1): events and quiet tiles are compared only where BOTH exist, i.e. tile centres in [lo hi] channels (zone = channel range of the quiet tiles).
 %   Detection against the 5 % threshold of the quiet tiles of that zone (dev pool, same zone, other recordings), AUC of event units against quiet tiles of the zone; bootstrap over curves. No new tuning.
-arguments, root (1,1) string = "C:/data/das_brno", end
+arguments, root (1,1) string = string(getenv("DASIM_BRNO_DIR")), end
 outDir = fullfile(fileparts(mfilename('fullpath')), 'results');
 D = tileData(root);  R = D.R;  T = D.T;
 mk = @(n, ty, bd, pl, bs, pe, zn, mi) struct('name', n, 'type', ty, 'band', bd, 'pool', pl, 'base', bs, 'persist', pe, 'zones', zn, 'mirror', mi, 'band2', 0, 'dp', 0);

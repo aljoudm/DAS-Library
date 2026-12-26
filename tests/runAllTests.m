@@ -1,5 +1,5 @@
 function results = runAllTests(opts)
-%RUNALLTESTS  Run the tests of the library in this MATLAB session.
+%RUNALLTESTS  Run the tests of the toolbox in this MATLAB session.
 %   results = runAllTests()                    fast tests only (about 1 minute)
 %   results = runAllTests(IncludeSlow=true)    also the slow tests in tests/slow (several minutes)
 %   Errors if any test fails. From a shell:  matlab -batch "cd tests; runAllTests(IncludeSlow=true)"

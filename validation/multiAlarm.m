@@ -2,7 +2,7 @@ function out = multiAlarm(root, stage)
 %MULTIALARM  Part 3 of the task (rules: MULTI_ALARM_RULES.md, written before any score).  stage "failures": why the basic detector v0 misses events (step 1);  stage "nested": the multi-alarm detector
 %   by nested leave-one-recording-out over all 16 recordings, with the basic detector v0 on the same units (steps 2-6).  All 16 recordings were seen before.
 arguments
-    root (1,1) string = "C:/data/das_brno"
+    root (1,1) string = string(getenv("DASIM_BRNO_DIR"))
     stage (1,1) string {mustBeMember(stage, ["failures" "nested"])} = "nested"
 end
 resDir = fullfile(fileparts(mfilename('fullpath')), 'results');

@@ -101,6 +101,7 @@ for j = 1:numel(ev)
     chance(j) = mean(max(max(r(1) - ok, ok - r(2)), 0) <= opts.Tolerance);
 end
 det = score(ev) > thr;  near = dist <= opts.Tolerance;  found = det & near;
+res.Version = dasim.version();  res.Options = opts;       % version and all options are stored
 res.Threshold = thr;
 res.DetectionRate = wl(sum(det), numel(ev));
 res.FoundRate = wl(sum(found), numel(ev));

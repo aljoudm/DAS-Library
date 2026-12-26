@@ -180,6 +180,8 @@ for w = 1:nW
         h5writeatt(file, '/t', 'unit', 's');
         h5writeatt(file, '/z', 'unit', 'm');
         h5writeatt(file, '/', 'sample_rate_Hz', fsOut);
+        h5writeatt(file, '/', 'toolbox_version', char(dasim.version()));
+        h5writeatt(file, '/', 'options_json', jsonencode(rmfield(opts, intersect(fieldnames(opts), {'NoiseModel'}))));
         h5writeatt(file, '/', 'note', 'Simulated waveforms; several event waveforms are assumptions with no source. See labels CSV.');
         created = true;
     end

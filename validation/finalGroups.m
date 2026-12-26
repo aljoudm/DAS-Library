@@ -3,7 +3,7 @@ function G = finalGroups(root)
 %   (FROZEN.md) and compared with the saved final_final_summary.csv (counts must agree, else error); then
 %   (1) where are the quiet tiles (channel range) next to the event tiles, per recording and for dev/final;
 %   (2) the final test in two groups: A = manipulation + openingclosing, B = longboard + longboardroad + regularshit; v0 etc. by group with a bootstrap over labelled CURVES (clusters), 4000 resamples.
-arguments, root (1,1) string = "C:/data/das_brno", end
+arguments, root (1,1) string = string(getenv("DASIM_BRNO_DIR")), end
 outDir = fullfile(fileparts(mfilename('fullpath')), 'results');
 D = tileData(root);  R = D.R;  T = D.T;
 mk = @(n, ty, bd, pl, bs, pe, zn, mi) struct('name', n, 'type', ty, 'band', bd, 'pool', pl, 'base', bs, 'persist', pe, 'zones', zn, 'mirror', mi, 'band2', 0, 'dp', 0);

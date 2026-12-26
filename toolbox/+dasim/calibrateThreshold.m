@@ -118,6 +118,8 @@ end
 sorted = sort(scores);
 k = ceil((N + 1) * (1 - p));
 
+cal.Version         = dasim.version();      % version and all options are stored
+cal.Options         = opts;
 cal.Threshold       = sorted(k);
 if opts.Rule == "robust", cal.Threshold = dasim.internal.robustThreshold(scores, p); end
 cal.FalseAlarmRate  = p;

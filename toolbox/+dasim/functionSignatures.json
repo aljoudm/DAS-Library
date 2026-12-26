@@ -13,7 +13,22 @@
     {"name":"EdgePad","kind":"namevalue","type":["logical","scalar"]},
     {"name":"Evidence","kind":"namevalue","type":["choices={'classic','ratio'}"]},
     {"name":"Persist","kind":"namevalue","type":["numeric","scalar","integer","positive"]},
-    {"name":"MirrorSum","kind":"namevalue","type":["numeric"]}
+    {"name":"MirrorSum","kind":"namevalue","type":["numeric"]},
+    {"name":"Alarms","kind":"namevalue","type":["logical","scalar"]},
+    {"name":"LocalWindow","kind":"namevalue","type":["numeric","scalar","positive"]},
+    {"name":"MinSeparation","kind":"namevalue","type":["numeric","scalar","positive"]},
+    {"name":"MaxAlarms","kind":"namevalue","type":["numeric","scalar","integer","positive"]}
+  ]},
+"dasim.exportDASCore": {
+  "inputs": [
+    {"name":"out","kind":"required","type":["struct"]},
+    {"name":"file","kind":"required","type":["string","scalar"]},
+    {"name":"StartTime","kind":"namevalue","type":["datetime"]},
+    {"name":"Overwrite","kind":"namevalue","type":["logical","scalar"]}
+  ]},
+"dasim.reproduce": {
+  "inputs": [
+    {"name":"rec","kind":"required","type":["struct"]}
   ]},
 "dasim.evaluate": {
   "inputs": [

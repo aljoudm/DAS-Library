@@ -1,14 +1,16 @@
 # DAS Simulation Toolbox
 
-MATLAB toolbox (namespace `dasim`) that simulates phase-sensitive OTDR (distributed acoustic sensing, DAS) recordings of intrusion events, reads recordings that were made by an interrogator, finds events, and tests detectors on simulated and on measured recordings. Base MATLAB only, no other toolbox.
+MATLAB toolbox (namespace `dasim`, base MATLAB only) that simulates phase-sensitive OTDR (distributed acoustic sensing, DAS) recordings of intrusion events, reads recordings made by an interrogator, finds events, and tests detectors on simulated and measured data.
 
 The toolbox does not control or replace an interrogator: it simulates one, and it reads recordings that an interrogator has made.
 
 ![A simulated walking person on a 1 km fibre: time against position, with the detected and the true position](images/first_event.png)
 
+**For whom.** Students and researchers who want to see how pulse length, gauge length and distance shape a DAS recording, build labelled data sets for a classifier, or test a detector fairly.
+**What it does not do.** It is not a processing package for recorded data (see [Which tool should I use?](docs/explanations/which-tool.md)), does not read vendor file formats, has no position-resolved model of the ground, and its simulated events are model assumptions, not measurements.
+
 ## Install
-Build the package with `buildtool package` (it writes `release/DAS_Simulation_Toolbox.mltbx`, no release has been made yet) and double-click it in MATLAB, or run `matlab.addons.toolbox.installToolbox("release/DAS_Simulation_Toolbox.mltbx")`. Without the package: add the folder `toolbox` to the path with `addpath("toolbox")`.
-Tested on MATLAB R2026a; other releases have not been tested yet (the CI workflow runs several).
+Build the package with `buildtool package` and double-click `release/DAS_Simulation_Toolbox.mltbx`, or add the folder: `addpath("toolbox")`. Tested on MATLAB R2026a; the other releases are tested by the GitHub Actions workflow (see `docs/RELIABILITY.md` for the result).
 
 ## Five-line example
 ```matlab
@@ -18,14 +20,12 @@ out = dasim.process(rec);                                           % elongation
 hit = dasim.detect(out);                                            % hit.position [m], hit.score
 dasim.plotWaterfall(out, hit, Truth=rec.truth)
 ```
-Positions are distances along the fibre in metres.
+
+## What a detection result on real recordings looks like
+On 16 public recordings from one cable (Brno data set) the default detector found 40 % of the labelled events within 10 m (95 % interval over recordings 22-60 %): 88 % for tampering with the cable and opening manholes, 10 % for longboards and general background activity, where other activity is always present. An alarm list (`Alarms=true`) found 61 % (41-77 %) with its first three alarms, where random alarms would find 31 %. These recordings were seen during development; the numbers hold for this cable only ([details and limits](validation/MULTI_ALARM_RESULTS.md)).
 
 ## Where to go next
-* `toolbox/doc/GettingStarted.mlx` (opens after install) and the Live Scripts in `toolbox/examples`: first event, choose a pulse and gauge length, how far can I detect, make a labelled data set, load your own recording, test your own detector.
-* `help dasim.detect`, `dasim.evaluate`, `dasim.checkQuiet`, ... : every function documents its inputs with units, outputs, an example and its limits.
-* [docs/REFERENCE.md](docs/REFERENCE.md): all functions, the event types, what is validated and what is not.
-* [validation/](validation/): studies against measured recordings, with their rules, limits and negative results (start with `FINAL_RESULTS.md`).
-* [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/BEST_PRACTICES.md](docs/BEST_PRACTICES.md), [docs/PLAN_STRUCTURE.md](docs/PLAN_STRUCTURE.md).
+[Tutorials](docs/tutorials), [how-to pages](docs/how-to), [explanations](docs/explanations), [reference](docs/reference), [validation studies](validation/), [reliability table](docs/RELIABILITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md). `help dasim.detect` documents every function with units, an example and limits.
 
 ## Cite and license
-See `CITATION.cff`. MIT license, `license.txt`.
+`CITATION.cff` (Almousa, Almalki). MIT license, `license.txt`.
