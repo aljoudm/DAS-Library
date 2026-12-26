@@ -6,6 +6,7 @@
 A detector has two errors: it can miss an event, and it can raise an alarm when there is none. Both numbers are needed, and both need an interval, because a rate from 20 runs is not a rate from 2000 runs. The threshold must be chosen from quiet data only, at a stated false-alarm rate, before looking at events. Then the detector is run once on data that were not used to choose anything.
 
 ## Step 1: a threshold from quiet data
+**Why quiet data first.** The threshold says how large a score must be before an alarm is raised, and it is set so that quiet recordings raise an alarm only at the false-alarm rate you accept. If the "quiet" recordings contain a passing car, a loud channel or an unnoticed footstep, the threshold comes out too high and real events are missed, or the false-alarm rate you report is wrong, and nothing in the numbers shows it. So check the quiet data first: see [how to check that quiet data are quiet](../how-to/check-quiet-data.md) (`dasim.checkQuiet`). Simulated quiet data, as below, need no check.
 ```matlab
 dev = dasim.device("generic", FiberLength=500, PulseRate=1000);
 cal = dasim.calibrateThreshold(dev, FalseAlarmRate=0.05, NumRuns=60, Duration=1, Seed=1000);

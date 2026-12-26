@@ -22,6 +22,7 @@ hit = dasim.detect(out);
 fprintf("detected at %.1f m, true position 200 m, score %.1f\n", hit.position, hit.score);
 dasim.plotWaterfall(out, hit, Truth=rec.truth);
 ```
+**How to read the figure.** Top panel: the horizontal axis is the position along the fibre [m], the vertical axis is time [s], and the colour is the size of the recovered elongation |dL| [nm] (blue is small, red is large). An event that stays at one place is a vertical stripe; each footstep of the walker is a short bright mark on it. The red triangle on the upper edge is the position that `detect` found. The white triangle on the lower edge is the true position (`Truth=rec.truth`); only a simulation knows it, a real recording has none. A moving event would also show a white dotted line, its true path. Bottom panel: vibration energy of each channel on a logarithmic axis; the red line is the detected position, and the dashed grey lines mark the part of the fibre that `detect` searches (the channels at both ends are left out).
 
 ## Step 3: the pulse rate limits what can be seen
 The fibre is 500 m, so light needs about 5 microseconds for the round trip. The pulse must come back before the next one leaves, so the pulse rate has an upper limit; and a vibration of frequency f is only seen if the pulse rate is above 2f.

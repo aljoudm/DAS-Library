@@ -8,5 +8,5 @@ authors:
     given-names: Aljoud
   - family-names: Almalki
     given-names: Yomna
-repository-code: "https://github.com/aljoudm/DAS-Library"
+repository-code: "https://github.com/aljoudm/dasSimulation"
 abstract: "MATLAB toolbox (namespace dasim) that simulates phase-sensitive OTDR (distributed acoustic sensing) recordings of intrusion events, reads recordings made by an interrogator, and tests event detectors on both."

@@ -84,7 +84,7 @@ GroupIndex and BackscatterCoefficient hold at 1550 nm only: changing `Wavelength
 ## Detection with a threshold
 
 `dasim.detect(out)` always returns the strongest position, even for a fibre at rest; `hit.detected` is then empty, never true.
-To get a yes/no answer, calibrate a threshold on background-only recordings for a false-alarm rate you choose
+Check the quiet recordings with `dasim.checkQuiet` first ([why](../how-to/check-quiet-data.md)): a loud channel or hidden activity in them makes the threshold wrong without any message. To get a yes/no answer, calibrate a threshold on background-only recordings for a false-alarm rate you choose
 (a probability per recording, not per hour):
 
 ```matlab

@@ -23,6 +23,11 @@ function r = comparePath(hit, truth)
 %   LIMITS. detect gives one position for the whole recording: for a moving event it is a point of the path, not a position at a time.
 %
 %   See also dasim.detect, dasim.evaluate.
+
+arguments
+    hit (1,1) struct
+    truth (1,1) struct
+end
 w = truth.Width / 2;
 p = truth.Path(truth.OnFiber);
 if isempty(p), p = truth.Path; end
