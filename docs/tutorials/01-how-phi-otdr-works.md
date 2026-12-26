@@ -1,6 +1,6 @@
 # Tutorial 1: how phase-sensitive OTDR works
 
-**Class time:** about 45 minutes. **You need:** MATLAB and this toolbox on the path (`addpath("toolbox")`).
+**Class time:** about 45 minutes. **You need:** MATLAB and this toolbox on the path (`addpath("toolbox")` from the folder of the repository). Words in *italics* or unknown words: see the [glossary](../glossary.md). A `Seed` is a number that fixes the random noise: the same seed gives the same recording.
 
 ## Idea in five sentences
 An interrogator sends short light pulses into a fibre. Each stretch of fibre scatters a little light back, and the light from one stretch of fibre adds up to a pattern that depends on the exact positions of the scatterers. When the ground shakes, the fibre stretches by a tiny length, the pattern changes, and the phase of the returning light shifts. The time at which the light comes back tells where it was scattered (round trip at the speed of light in glass), so one pulse gives one sample for every channel along the fibre. Repeating the pulse (the pulse rate) turns the samples into a recording: time against position.
@@ -26,10 +26,15 @@ dasim.plotWaterfall(out, hit, Truth=rec.truth);
 ## Step 3: the pulse rate limits what can be seen
 The fibre is 500 m, so light needs about 5 microseconds for the round trip. The pulse must come back before the next one leaves, so the pulse rate has an upper limit; and a vibration of frequency f is only seen if the pulse rate is above 2f.
 ```matlab
-slow = dasim.device("generic", FiberLength=500, PulseRate=100);
-r2 = dasim.process(dasim.simulate(slow, dasim.event("sine", Position=200, Frequency=100), Duration=2, Seed=1));
+for pr = [100 2000]
+    d = dasim.device("generic", FiberLength=500, PulseRate=pr);
+    o = dasim.process(dasim.simulate(d, dasim.event("sine", Position=200, Frequency=100), Duration=2, Seed=1));
+    [~, c] = max(max(abs(o.dL), [], 2));                       % strongest channel
+    x = double(o.dL(c, :));  X = abs(fft(x - mean(x)));  [~, k] = max(X(1:floor(end/2)));
+    fprintf("pulse rate %4d Hz: the 100 Hz vibration appears at %.0f Hz\n", pr, (k-1) * o.fs / numel(x));
+end
 ```
-A 100 Hz vibration sampled at 100 Hz is not resolved; compare with `PulseRate=2000`.
+At a pulse rate of 100 Hz the 100 Hz vibration is not resolved (it appears at a wrong frequency or not at all); at 2000 Hz it appears at 100 Hz.
 
 ## Exercise 1
 Simulate the same walking event at `Seed = 1, 11, 21`. Does the detected position change? Report the three positions and their spread.

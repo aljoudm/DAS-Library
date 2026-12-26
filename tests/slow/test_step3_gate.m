@@ -23,6 +23,7 @@ end
 
 function testExample01InCleanSession(tc)
 % a new MATLAB process, nothing loaded: the example must run and save its figure
+assumeTrue(tc, isempty(getenv('GITHUB_ACTIONS')), 'a second MATLAB process has no licence on the hosted runners');
 png = fullfile(tempdir, 'ex01_first_event.png');
 if isfile(png), delete(png); end
 exe = fullfile(matlabroot, 'bin', 'matlab');

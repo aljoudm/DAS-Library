@@ -7,7 +7,7 @@ function plan = buildfile
 import matlab.buildtool.tasks.*
 plan = buildplan(localfunctions);
 plan("check") = CodeIssuesTask("toolbox", Description="Static code analysis of the toolbox folder");
-plan("test") = TestTask("tests", Description="Fast tests");
+plan("test") = TestTask("tests", IncludeSubfolders=false, Description="Fast tests");
 plan("testSlow") = TestTask("tests", IncludeSubfolders=true, Description="All tests including the slow ones");
 plan.DefaultTasks = "test";
 end
@@ -21,6 +21,6 @@ end
 
 function packageTask(~)
 % Package toolbox/ as release/DAS_Simulation_Toolbox.mltbx
-addpath("buildUtilities");
+addpath("buildUtilities", "toolbox");
 packageToolbox();
 end

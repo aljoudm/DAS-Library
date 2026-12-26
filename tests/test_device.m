@@ -232,6 +232,7 @@ end
 
 function testToolboxCheckCanDetectAToolbox(tc)
 % positive control: the checker used below must flag a file that calls butter (Signal Processing Toolbox)
+assumeTrue(tc, exist('butter', 'file') > 0, 'the Signal Processing Toolbox is not installed here, so the checker cannot name it');
 d = tempname;  mkdir(d);  cleaner = onCleanup(@() rmdir(d, 's'));
 f = fullfile(d, 'usesToolbox.m');
 writelines(["function y = usesToolbox(x)"; "[b,a] = butter(2, 0.3);"; "y = filter(b, a, x);"; "end"], f);

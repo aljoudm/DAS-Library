@@ -71,7 +71,8 @@ classdef test_dataset < matlab.unittest.TestCase
             verifyLessThanOrEqual(tc, max(L.start_distance_m), 10e3);
             verifyEqual(tc, numel(unique(L.seed)), 80);                                    % a new fibre every window
             % SNR falls with distance along the fibre
-            verifyLessThan(tc, corr(L.start_distance_m, L.snr_db), -0.5);
+            cc = corrcoef(L.start_distance_m, L.snr_db);
+            verifyLessThan(tc, cc(1, 2), -0.5);
         end
 
         function testNoFibreInTwoSplits(tc)

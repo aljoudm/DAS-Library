@@ -44,14 +44,14 @@ tc.verifyGreaterThanOrEqual(n, 1, 'README.md has no runnable code block.');
 end
 
 function testLiveScriptsRun(tc)
-f = dir(fullfile(tc.TestData.root, 'toolbox', 'examples', '*.mlx'));  g = dir(fullfile(tc.TestData.root, 'toolbox', 'doc', '*.mlx'));
-f = [f; g];
-tc.verifyGreaterThanOrEqual(numel(f), 6);
-tmp = tempname;  mkdir(tmp);  cleanup = onCleanup(@() rmdir(tmp, 's'));
-for i = 1:numel(f)
-    m = fullfile(tmp, erase(f(i).name, '.mlx') + ".m");
-    matlab.internal.liveeditor.openAndConvert(fullfile(f(i).folder, f(i).name), char(m));
-    runCode(tc, fileread(m), "Live Script " + f(i).name);
+% The Live Scripts are built from the plain .m sources in buildUtilities (buildtool examples). The sources run here; every source has its .mlx file.
+src = [dir(fullfile(tc.TestData.root, 'buildUtilities', 'exampleSources', '*.m')); dir(fullfile(tc.TestData.root, 'buildUtilities', 'docSources', '*.m'))];
+tc.verifyGreaterThanOrEqual(numel(src), 6);
+for i = 1:numel(src)
+    name = erase(src(i).name, '.m');
+    hasMlx = isfile(fullfile(tc.TestData.root, 'toolbox', 'examples', name + ".mlx")) || isfile(fullfile(tc.TestData.root, 'toolbox', 'doc', name + ".mlx"));
+    tc.verifyTrue(hasMlx, "no Live Script for the source " + name);
+    runCode(tc, fileread(fullfile(src(i).folder, src(i).name)), "Live Script source " + src(i).name);
 end
 end
 
