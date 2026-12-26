@@ -131,6 +131,9 @@ calls = {
     @() dasim.checkQuiet(struct('a', 1))
     @() dasim.readDataset(fullfile(tempdir, 'does_not_exist.h5'))
     @() dasim.reproduce(struct('a', 1))
+    @() dasim.fiber(struct('a', 1))
+    @() dasim.plotWaterfall(struct('a', 1), Visible=false)
+    @() dasim.exportDASCore(struct('a', 1), fullfile(tempdir, 'x.h5'))
     @() dasim.makeDataset(dev, fullfile(tempdir, 'x.h5'), WindowsPerClass=1)
     };
 for i = 1:numel(calls)

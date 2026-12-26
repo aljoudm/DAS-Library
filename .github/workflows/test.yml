@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # R2022a has no buildtool (R2022b+): its job runs the tests with runAllTests
+          # R2022a has no buildtool; buildtool of R2022b has no TestTask (R2023a+): both run the tests with runAllTests
           - { os: ubuntu-latest, release: R2022a }
           - { os: ubuntu-latest, release: R2022b }
           - { os: ubuntu-latest, release: R2023b }
@@ -29,13 +29,13 @@ jobs:
       - uses: matlab-actions/setup-matlab@v2
         with:
           release: ${{ matrix.release }}
-      - name: Tests with runAllTests (R2022a)
-        if: matrix.release == 'R2022a'
+      - name: Tests with runAllTests (R2022a, R2022b)
+        if: matrix.release == 'R2022a' || matrix.release == 'R2022b'
         uses: matlab-actions/run-command@v2
         with:
           command: cd tests; runAllTests
       - name: Tests with buildtool
-        if: matrix.release != 'R2022a'
+        if: matrix.release != 'R2022a' && matrix.release != 'R2022b'
         uses: matlab-actions/run-build@v2
         with:
           tasks: test
